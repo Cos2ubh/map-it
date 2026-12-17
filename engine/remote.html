@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>map-it · Remote</title>
+<style>
+:root{color-scheme:dark;--ink:#f2f4f4;--dim:#a4a8ae;--accent:#bbf6cb;--line:#34363c}
+*{box-sizing:border-box}
+body{margin:0;background:#101114;color:var(--ink);font:15px system-ui,sans-serif}
+main{width:min(100%,600px);padding:clamp(20px,5vw,36px);margin:auto}
+header,section,.row,label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-bottom:22px;border-bottom:1px solid var(--line)}
+header strong{letter-spacing:-.6px;font-size:20px;display:flex;gap:10px;align-items:center}
+svg{width:26px;height:26px}
+small,.readout,output{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+small{margin-right:auto}
+#link{color:var(--dim);font-size:13px}
+#link.live{color:var(--accent)}
+h1{font-size:clamp(30px,7vw,46px);margin:10px 0;letter-spacing:-.045em;line-height:1.13}
+#phase{margin-top:30px;font:12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent)}
+#note{min-height:44px;color:var(--dim);line-height:1.5;margin:6px 0 16px}
+button,input{cursor:pointer;accent-color:var(--accent);touch-action:manipulation}
+button{color:inherit;background:#26282e;font:600 14px system-ui;min-height:46px;border:0;border-radius:12px;padding:0 16px}
+button:active{transform:scale(.97)}
+button:hover{filter:brightness(1.13)}
+:disabled{opacity:.42;cursor:default}
+fieldset{border:0;padding:0;min-width:0;margin:0}
+input{margin:0;width:100%;height:34px}
+section{margin:20px 0 32px;gap:8px}
+section button{padding:0 10px;flex:1}
+#fields{border-top:1px solid var(--line);margin:18px 0;padding-top:18px}
+#fields[hidden],fieldset[hidden]{display:none}
+#play{background:var(--accent);color:#142219;flex:2;min-height:56px;font-size:17px}
+label{min-height:54px}
+label span{min-width:82px}
+output{min-width:42px;text-align:right}
+#mute[aria-pressed=true]{color:var(--accent)}
+footer{border-top:1px solid var(--line);margin-top:26px;padding-top:20px}
+footer .row{margin-bottom:18px;flex-wrap:wrap}
+#phone{display:block;margin:18px auto}
+#phone[hidden],#pair[hidden]{display:none}
+#pair{text-align:center;background:#202227;border-radius:16px;padding:16px}
+img{display:block;margin:auto;max-width:90%}
+a{display:block;overflow-wrap:anywhere;color:var(--accent);font-size:13px;margin:12px 0}
+</style>
+<main>
+<header><strong><svg viewBox="0 0 30 30" fill="none" stroke="#bbf6cb" stroke-width="2.2" stroke-linejoin="round"><path d="M3 8l8-5 8 5 8-5v19l-8 5-8-5-8 5ZM11 3v19M19 8v19"/></svg>map-it</strong><small>Remote</small><span id="link">Connecting</span></header>
+<div id="phase">Standby</div><h1 id="title">Output</h1>
+<p id="note" role="status"></p>
+<section id="fields" hidden aria-label="Test fields">
+<button id="test">Test</button><button id="swap">Swap</button><button id="black">Black</button>
+</section>
+<fieldset disabled>
+<div class="row readout"><span id="pos">0:00</span><span id="end">—</span></div>
+<input id="seek" aria-label="Timeline" type="range" min="0" max="10" step=".01" value="0">
+<section>
+<button id="restart">Restart</button><button id="play">Play</button><button id="stop">Stop</button>
+</section>
+<label><span>Brightness</span><input id="brightness" type="range" min="0" max="1" step=".01" value=".6"><output id="light">60%</output></label>
+<label><span>Volume</span><input id="volume" type="range" min="0" max="1" step=".01" value=".5"><output id="level">50%</output></label>
+<div class="row"><small id="audio">Silent</small><button id="mute">Mute</button></div>
+</fieldset>
+<footer><div class="row readout"><span id="pixels">—</span><span id="full">—</span><span id="fps">—</span></div>
+<button id="phone" hidden>Pair phone</button>
+<div id="pair" hidden><img alt="Pairing QR code"><a></a><small>Anyone with this link on the local network can control playback until the server restarts.</small></div>
+</footer></main>
+<script type="module" src="/remote.js"></script></html>
