@@ -36,7 +36,7 @@ export const uniforms = {
   whirl: {value: 0}, caustic: {value: 0}, bsoloT: {value: -1}, bsoloB: {value: 0}, bLight: {value: 0},
   tvQ: {value: [0, 1, 2, 3].map(() => new T.Vector2())},
   tvBox: v4(480, 315, 290, 188), psBox: v4(735, 646, 75, 102), subBox: v4(74, 708, 73, 102),
-  bottleBox: v4(795, 891, 33, 118),
+  bottleBox: v4(795, 891, 33, 118), curtainBox: v4(1410, 401, 508, 400),
 }
 
 const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x) }
@@ -75,6 +75,7 @@ export function frame({seconds: t, uniforms: u, surfaces}) {
     if (by.ps) u.psBox.value.set(...by.ps)
     if (by.subwoofer) u.subBox.value.set(...by.subwoofer)
     if (by.bottle) u.bottleBox.value.set(...by.bottle)
+    if (by.curtain) u.curtainBox.value.set(...by.curtain)
     boxesSet = true
   }
   TVQ.forEach((p, i) => u.tvQ.value[i].set(p[0], p[1]))
@@ -167,7 +168,7 @@ uniform float beatEnv, beatCount, energy, low, gapCut, gapBlink, ribbon, ribbonF
   storm, lightning, waterY, splash, sun, night, burst, crashX, flash, fadeAll, hue, bottleGlow, jelly, seaOn, whirl, caustic,
   bsoloT, bsoloB, bLight;
 uniform vec2 tvQ[4];
-uniform vec4 tvBox, psBox, subBox, bottleBox;
+uniform vec4 tvBox, psBox, subBox, bottleBox, curtainBox;
 
 const int CURTAIN = ${ID.curtain}, MARBLE = ${ID.marble}, TV = ${ID.tv}, SLATS = ${ID.slats},
   SHELF1 = ${ID.shelf1}, SHELF2 = ${ID.shelf2}, CABINET = ${ID.cabinet}, PS = ${ID.ps},
@@ -490,7 +491,12 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
 
   // ===== Light pours out of the bottle (intro): a ribbon to the curtain =====
   if (ribbon >= 0.) {
-    vec2 p0 = bTop, p1 = vec2(730., 560.), p2 = vec2(1010., 260.), p3 = vec2(1420., 430.);
+    // An arch from the bottle's neck up and over onto the curtain, from the scanned outlines (on the
+    // s08 scan this is the original hand-placed curve: (730,560), (1010,260), (1420,430)).
+    vec2 p0 = bTop, p3 = curtainBox.xy + curtainBox.zw * vec2(.019, .073);
+    vec2 dv = p3 - p0;
+    float dl = length(dv);
+    vec2 p1 = p0 + vec2(-.0237 * dv.x, -.312 * dl), p2 = p0 + .3917 * dv + vec2(0., -.514 * dl);
     float g = 0.;
     for (int i = 0; i < 28; i++) {
       float u = float(i) / 27. * ribbon;
