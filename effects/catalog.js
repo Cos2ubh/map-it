@@ -200,6 +200,17 @@ export const catalog = {
   return c * (.5 + 1.5 * on) * cp[k].x + pal(k, row * .1) * on * .3;
 }`},
 
+  riser: {
+    about: 'An EDM build-up: light climbs every surface from the bottom, faster and faster, stuttering into the drop.', suits: ['all'],
+    params: {seconds: 16, _: 0, __: 0, ___: 0},
+    glsl: `vec3 fx_riser(Px p, int k) {
+  float x = clamp(cA[k].y / max(1., cp[k].x), 0., 1.), h = 1. - p.bp.y;     // build progress; height on the surface
+  float fill = smoothstep(x * 1.1, x * 1.1 - .15, h);
+  float stripes = .5 + .5 * sin((h * 12. - cA[k].y * (2. + 14. * x * x)) * 2.094);
+  float stutter = mix(1., .35 + .65 * step(.5, fract(mBeatN * (1. + floor(x * 4.)))), x);   // 1, 2, 4, 8 flashes a beat
+  return mix(C0(k), C1(k), x) * fill * (.25 + .75 * stripes) * stutter * (.3 + 1.5 * x * x);
+}`},
+
   // ---------- particles and light ----------
   stars: {
     about: 'Twinkling stars, brighter on hi-hats.', suits: ['wall1', 'wall2', 'all'],
