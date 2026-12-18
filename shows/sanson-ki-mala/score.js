@@ -23,8 +23,9 @@ export const BSOLO = [121.0, 141.0]     // 20 s bottle-only solo: the diya alone
 
 /* global __LAYOUT__ */
 const layout = __LAYOUT__
-export const NAMES = ['curtain', 'marble', 'tv', 'slats', 'shelf1', 'shelf2', 'cabinet', 'ps', 'sofaseat', 'sofaback1', 'sofaback2', 'bottle', 'mac', 'controller']
+export const NAMES = ['curtain', 'door', 'marble', 'tv', 'slats', 'shelf1', 'shelf2', 'cabinet', 'ps', 'sofaseat', 'sofaback1', 'sofaback2', 'bottle', 'mac', 'controller']
 export const ID = Object.fromEntries(NAMES.map(n => [n, layout.surfaces.find(s => s.name === n)?.id ?? 0]))
+if (!ID.curtain) ID.curtain = ID.door   // no curtain in the room: the door is the big canvas now
 export const MAX_ID = Math.max(12, ...layout.surfaces.map(s => s.id)) + 1
 
 const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x) }

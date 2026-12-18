@@ -118,6 +118,15 @@ export function frame({seconds: t, uniforms: u, surfaces}) {
   }
 }
 
+// The big canvas: the door when the room has one (the owner wants the waves and fire on it), else the curtain
+/* global __LAYOUT__ */
+const CANVAS_BOX = (() => {
+  const s = __LAYOUT__.surfaces.find(x => x.id === (ID.door || ID.curtain))
+  if (!s) return [1410, 401, 508, 400]
+  const xs = s.outline.map(p => p[0]), ys = s.outline.map(p => p[1])
+  return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2, (Math.max(...xs) - Math.min(...xs)) / 2, (Math.max(...ys) - Math.min(...ys)) / 2]
+})()
+
 export const shader = /* glsl */`
 uniform sampler2D feat;
 uniform float sec[7], eq[${NS + 1}], bounce[3], shockR[3], shockA[3], hit[${MAX_ID}];
@@ -125,7 +134,8 @@ uniform float beatEnv, beatCount, energy, gapCut, gapFlash, mala, veinReach, pet
   shatterT, diya, flash, fadeAll, hue, low, bsoloT, bsoloB;
 uniform vec4 tvBox, psBox, bottleBox;
 
-const int CURTAIN = ${ID.curtain}, MARBLE = ${ID.marble}, TV = ${ID.tv}, SLATS = ${ID.slats},
+const vec4 CANVAS = vec4(${CANVAS_BOX.map(v => v.toFixed(1)).join(', ')});   // centre, half size
+const int CURTAIN = ${ID.door || ID.curtain}, MARBLE = ${ID.marble}, TV = ${ID.tv}, SLATS = ${ID.slats},
   SHELF1 = ${ID.shelf1}, SHELF2 = ${ID.shelf2}, CABINET = ${ID.cabinet}, PS = ${ID.ps},
   SEAT = ${ID.sofaseat}, BACK1 = ${ID.sofaback1}, BACK2 = ${ID.sofaback2}, BOTTLE = ${ID.bottle},
   MAC = ${ID.mac}, CTL = ${ID.controller};
@@ -311,7 +321,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     float fold = detail;
     c += mix(SAPPHIRE, ROSE, .3) * fold * .2 * (sec[2] + sec[3]);
     if (fire > 0.) {
-      float up = (1080. - P.y) / 700.;
+      float up = (CANVAS.y + CANVAS.w - P.y) / (1.4 * CANVAS.w);   // flames rise from the canvas's own bottom edge
       float n = fbm(vec2(P.x * .008, P.y * .006 + s * 1.6)) + .35 * fold;
       float fl = smoothstep(0., .5, n * 1.5 - up * (1.1 - .6 * energy));
       vec3 fc = mix(RUBY, mix(SAFFRON, vec3(1., .9, .4), fl), fl);
