@@ -6,11 +6,14 @@ into `show/`, which the bench and `npm run build` use.
 
 Some files stay on the machine that made the show and are git-ignored:
 - `track.mp3` is the song itself.
-- `features.js` is a per-pixel texture of the room, generated from that room's scan.
-- `<name>.html` is the exported standalone show, which embeds the audio.
+- `<name>.html` is an exported standalone show. It embeds the audio and freezes the scan it was
+  built on, so it goes stale after a rescan.
 
-Surfaces are looked up by name from the scanned layout. So a show runs in any room that has
-surfaces with the same names; surfaces a room doesn't have are simply skipped.
+**A show is choreography for named objects, not for one scan.** Surfaces are looked up by name
+(`hero`, `slab`, `seat1`...) from `scene/layout.json`, which the bench and build inject at load
+time. So after a rescan the same show plays on the new outlines; surfaces a room doesn't have are
+simply skipped. The room's appearance texture, `show/features.js`, belongs to the scan too:
+regenerate it with `tools/features.py` after each scan. `use-show` keeps it when switching shows.
 
 | Show | Length | Music | What happens |
 |---|---|---|---|
