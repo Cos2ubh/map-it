@@ -1,0 +1,400 @@
+// map-it show launcher: a local page that lists the shows in shows/ and plays one on the projector.
+// Play always runs the library code on the newest approved scan: it copies the show into show/
+// (tools/use-show.mjs), reloads the bench output so it rebuilds against scene/, moves it fullscreen
+// onto the projector and starts it. YouTube shows open the video and run tools/ytsync.mjs.
+// It starts the bench server and the output Edge itself when they aren't running.
+//   npm run shows   (or double-click Shows.cmd)   ->   http://127.0.0.1:8430/   (this computer only)
+// SHOWS_VOLUME=0..1 sets the playback level (default 1); OUT_X is the projector's left edge if the
+// browser can't read the screen layout; SHOWS_WINDOWED=1 plays in the output window wherever it is
+// (no projector needed, for checks).
+import http from 'node:http'
+import {spawn} from 'node:child_process'
+import {createHash} from 'node:crypto'
+import {readFileSync, existsSync, statSync, readdirSync} from 'node:fs'
+import path from 'node:path'
+import {createRequire} from 'node:module'
+import {root, listShows, useShow} from '../tools/use-show.mjs'
+
+const require = createRequire(path.join(root, 'package.json'))
+const {chromium} = require('playwright-core')
+const PORT = Number(process.env.SHOWS_PORT ?? 8430), HOST = '127.0.0.1:' + PORT
+const BENCH = 'http://127.0.0.1:8420', CDP = 'http://127.0.0.1:9333'       // bench server, output Edge
+const YT_CDP = process.env.YT_CDP ?? 'http://127.0.0.1:9334'                    // YouTube's Chrome (Premium profile)
+const VOLUME = Math.min(1, Math.max(0, Number(process.env.SHOWS_VOLUME ?? 1)))
+const WINDOWED = process.env.SHOWS_WINDOWED === '1'
+const here = path.join(root, 'launcher')
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+const readJson = f => { try { return JSON.parse(readFileSync(f, 'utf8')) } catch { return null } }
+const log = (...a) => console.log(new Date().toTimeString().slice(0, 8), ...a)
+
+// ---------- the library, read live from disk ----------
+function signature() {
+  const files = ['scene/verification.json', 'scene/layout.json', 'show/features.js'].map(f => path.join(root, f))
+  for (const id of listShows()) for (const f of readdirSync(path.join(root, 'shows', id))) files.push(path.join(root, 'shows', id, f))
+  const h = createHash('sha1')
+  for (const f of files) { try { const s = statSync(f); h.update(f + s.size + ':' + s.mtimeMs) } catch { h.update(f) } }
+  return h.digest('hex').slice(0, 12)
+}
+function scenesOf(score) {
+  const block = score.match(/export const SCENES\s*=\s*\{([\s\S]*?)\n\}/)?.[1] ?? ''
+  return [...block.matchAll(/^\s*(\w+)\s*:\s*\[\s*([\d.]+)\s*,\s*([\d.]+)\s*\]/gm)].map(m => ({name: m[1], from: +m[2], to: +m[3]}))
+}
+function readLibrary() {
+  const scan = readJson(path.join(root, 'scene', 'verification.json')) ?? {}
+  const layout = readJson(path.join(root, 'scene', 'layout.json')) ?? {surfaces: []}
+  const shows = listShows().map(id => {
+    const dir = path.join(root, 'shows', id), card = readJson(path.join(dir, 'card.json')) ?? {}
+    const index = readFileSync(path.join(dir, 'index.js'), 'utf8')
+    const score = existsSync(path.join(dir, 'score.js')) ? readFileSync(path.join(dir, 'score.js'), 'utf8') : ''
+    const imports = [...new Set([...(index + score).matchAll(/from '\.\/([^']+)'/g)].map(m => m[1]))]
+    const solo = score.match(/BSOLO\s*=\s*\[\s*([\d.]+)\s*,\s*([\d.]+)\s*\]/)
+    return {
+      id, order: card.order ?? 99,
+      title: index.match(/export const title\s*=\s*['"]([^'"]+)/)?.[1] ?? id,
+      subtitle: card.subtitle ?? '', glyph: card.glyph ?? '', tagline: card.tagline ?? '',
+      colors: card.colors ?? ['#7dd3fc', '#a78bfa', '#f472b6'],
+      duration: Number(score.match(/DURATION\s*=\s*([\d.]+)/)?.[1]) || null,
+      scenes: scenesOf(score), solo: solo ? [+solo[1], +solo[2]] : null,
+      music: card.music ?? {source: imports.includes('track.mp3') ? 'track' : /renderAudio/.test(index) ? 'generated' : 'silent'},
+      missing: imports.filter(f => f !== 'features.js' && !existsSync(path.join(dir, f))),
+    }
+  }).sort((a, b) => a.order - b.order || a.title.localeCompare(b.title))
+  return {shows, scan: {series: scan.series ?? null, check: scan.check ?? null, approved: scan.approved === true,
+    objects: layout.surfaces?.length ?? 0, texture: existsSync(path.join(root, 'show', 'features.js'))}}
+}
+let cache = {version: null, lib: null}
+function library() {
+  const version = signature()
+  if (version !== cache.version) {
+    cache = {version, lib: readLibrary()}
+    if (cache.lib) log('library', version, cache.lib.shows.map(s => s.id).join(', '))
+  }
+  return {...cache.lib, version}
+}
+
+// ---------- the bench server (port 8420) ----------
+async function benchStatus() {
+  try { return await (await fetch(BENCH + '/status', {signal: AbortSignal.timeout(1500)})).json() } catch { return null }
+}
+async function command(action, extra = {}) {
+  const res = await fetch(BENCH + '/command', {method: 'POST', signal: AbortSignal.timeout(35000),
+    headers: {'X-Map-It': '1', 'Content-Type': 'application/json'}, body: JSON.stringify({action, ...extra})})
+  const body = await res.json().catch(() => ({}))
+  if (!res.ok) throw Error(body.error ?? action + ' failed')
+  return body
+}
+
+// ---------- the output Edge (DevTools on 9333) ----------
+const conns = {}
+async function isUp(url) {
+  try { await fetch(url + '/json/version', {signal: AbortSignal.timeout(1200)}); return true } catch { return false }
+}
+const cdpUp = () => isUp(CDP)
+async function connect(url) {
+  if (conns[url]?.isConnected()) return conns[url]
+  const b = await chromium.connectOverCDP(url, {timeout: 8000})
+  b.on('disconnected', () => { if (conns[url] === b) delete conns[url] })
+  return (conns[url] = b)
+}
+const edge = () => connect(CDP), chrome = () => connect(YT_CDP)
+const pages = async b => b.contexts().flatMap(c => c.pages())
+const isOutput = u => (u.startsWith(BENCH + '/') && !u.includes('remote')) || u.startsWith('file:')
+const outputPage = async () => (await pages(await edge())).find(p => isOutput(p.url())) ?? null
+const youtubePage = async () => (await isUp(YT_CDP)) ? (await pages(await chrome())).find(p => p.url().includes('youtube.com/watch')) ?? null : null
+
+function runProcess(label, cmd, args, ms) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(cmd, args, {cwd: root, windowsHide: true})
+    let out = ''
+    child.stdout.on('data', d => { out += d })
+    child.stderr.on('data', d => { out += d })
+    const timer = setTimeout(() => { child.kill(); reject(Error(label + ' timed out')) }, ms)
+    child.on('exit', code => { clearTimeout(timer); code === 0 ? resolve(out) : reject(Error(out.trim().split('\n').pop() || 'exit ' + code)) })
+  })
+}
+
+// ---------- one play at a time ----------
+const CANCEL = Symbol('cancel')
+const run = {id: null, phase: 'idle', step: '', error: null, token: 0, warn: null}
+let benchChild = null, ytChild = null, ytEndedAt = 0
+
+async function until(token, fn, ms, message) {
+  const end = Date.now() + ms
+  for (;;) {
+    if (token !== run.token) throw CANCEL
+    const v = await fn()
+    if (v) return v
+    if (Date.now() > end) throw Error(message)
+    await sleep(300)
+  }
+}
+
+async function ensureBench(token) {
+  if (await benchStatus()) return
+  benchChild = spawn(process.execPath, ['server.js'], {cwd: root, stdio: 'ignore', windowsHide: true})
+  benchChild.on('exit', () => { benchChild = null })
+  await until(token, async () => !!(await benchStatus()), 15000, 'The show server did not start')
+}
+
+async function ensureOutput(token) {
+  if (!(await cdpUp())) {
+    if (process.platform !== 'win32') throw Error('Start the output browser with DevTools on port 9333 (see tools/open-output.ps1)')
+    await runProcess('Opening the projector window', 'powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(root, 'tools', 'open-output.ps1')], 60000)
+    await until(token, cdpUp, 20000, 'The projector window did not open')
+  }
+  let page = await outputPage()
+  if (!page) {
+    const s = await (await edge()).newBrowserCDPSession()
+    await s.send('Target.createTarget', {url: BENCH + '/', newWindow: true})
+    await s.detach()
+    page = await until(token, outputPage, 10000, 'The projector window did not open')
+  }
+  return page
+}
+
+// The projector is the screen that isn't the laptop's. Ask the browser for the screen layout
+// (Window Management API, granted over DevTools); fall back to OUT_X.
+async function screens(page) {
+  const s = await (await edge()).newBrowserCDPSession()
+  for (const p of ['windowManagement', 'windowPlacement']) {
+    try { await s.send('Browser.grantPermissions', {permissions: [p], origin: BENCH}); break } catch {}
+  }
+  await s.detach()
+  return page.evaluate(async () => {
+    try {
+      const d = await Promise.race([getScreenDetails(), new Promise((_, no) => setTimeout(no, 3000))])
+      return d.screens.map(x => ({left: x.left, top: x.top, width: x.width, height: x.height, primary: x.isPrimary,
+        availLeft: x.availLeft, availTop: x.availTop, availWidth: x.availWidth, availHeight: x.availHeight}))
+    } catch { return screen.isExtended === false ? [] : null }
+  })
+}
+
+async function toProjector(page, list) {
+  const proj = list?.find(s => !s.primary)
+  if (list && !proj) throw Error('The projector screen isn\'t connected. Turn it on, press Win+P and pick Extend.')
+  const left = proj?.left ?? Number(process.env.OUT_X ?? 1920), top = proj?.top ?? 0
+  const ps = await page.context().newCDPSession(page)
+  const {targetInfo} = await ps.send('Target.getTargetInfo')
+  await ps.detach()
+  const s = await (await edge()).newBrowserCDPSession()
+  const {windowId} = await s.send('Browser.getWindowForTarget', {targetId: targetInfo.targetId})
+  await page.bringToFront()
+  await page.evaluate(() => document.fullscreenElement && document.exitFullscreen()).catch(() => {})
+  await s.send('Browser.setWindowBounds', {windowId, bounds: {windowState: 'normal'}})
+  await s.send('Browser.setWindowBounds', {windowId, bounds: {left: left + 40, top: top + 40, width: 1280, height: 720}})
+  await sleep(700)
+  await page.keyboard.press('KeyF')          // a trusted key: page fullscreen, and it unlocks audio
+  await sleep(400)
+  await s.send('Browser.setWindowBounds', {windowId, bounds: {windowState: 'fullscreen'}})
+  await sleep(700)
+  await s.detach()
+  const x = await page.evaluate(() => screenX)
+  if (proj && Math.abs(x - left) > 8) throw Error('The show window did not move onto the projector (it is at x=' + x + ').')
+}
+
+// YouTube plays in Chrome, in a profile signed in with a Premium account (no ads). Once the video is
+// ready its window is minimised out of the way; the sound keeps playing and ytsync reads the clock.
+async function ensureYouTube(token, url) {
+  const id = new URL(url).searchParams.get('v')
+  const yt = (...args) => runProcess('Opening YouTube in Chrome', process.execPath, [path.join(root, 'tools', 'yt.mjs'), ...args], 60000)
+  const account = JSON.parse((await yt('account')).trim().split('\n').pop())
+  if (token !== run.token) throw CANCEL
+  if (!account.loggedIn) {
+    await yt('signin')
+    throw Error('Sign in to YouTube in the Chrome window with your Premium account (only once), then press Play again.')
+  }
+  if (!account.premium) run.warn = 'This YouTube account has no Premium, so ads may play.'
+  const open = await youtubePage()
+  if (!open || !open.url().includes(id)) {
+    const watch = setInterval(async () => {                // say so when YouTube makes us wait for an ad
+      const v = await ytState().catch(() => null)
+      if (token === run.token && run.phase === 'starting')
+        run.step = v?.ad ? 'YouTube is playing an ad (muted). The show starts right after it' : 'Opening the song on YouTube'
+    }, 1000)
+    try { await runProcess('Loading YouTube', process.execPath, [path.join(root, 'tools', 'yt.mjs'), 'load', url], 200000) }
+    finally { clearInterval(watch) }
+  }
+  const page = await until(token, youtubePage, 15000, 'YouTube did not open')
+  const ps = await page.context().newCDPSession(page)
+  const {targetInfo} = await ps.send('Target.getTargetInfo')
+  await ps.detach()
+  const s = await (await chrome()).newBrowserCDPSession()
+  const {windowId} = await s.send('Browser.getWindowForTarget', {targetId: targetInfo.targetId})
+  await s.send('Browser.setWindowBounds', {windowId, bounds: {windowState: 'minimized'}})
+  await s.detach()
+  return page
+}
+
+function startSync(from = 0) {
+  ytChild?.kill()
+  const child = spawn(process.execPath, [path.join(root, 'tools', 'ytsync.mjs'), String(from)],
+    {cwd: root, windowsHide: true, env: {...process.env, YT_VOLUME: String(VOLUME)}})
+  child.stdout.on('data', d => log('ytsync', String(d).trim()))
+  child.stderr.on('data', d => log('ytsync', String(d).trim()))
+  child.on('exit', () => { if (ytChild === child) { ytChild = null; ytEndedAt = Date.now() } })
+  ytChild = child
+}
+
+async function stopAll() {
+  if (ytChild) { const c = ytChild; ytChild = null; c.kill() }
+  const yt = await youtubePage().catch(() => null)
+  await yt?.evaluate(() => document.querySelector('video')?.pause()).catch(() => {})
+  if ((await benchStatus())?.live) await command('stop').catch(() => {})
+}
+
+async function play(id) {
+  const show = library().shows.find(s => s.id === id)
+  const token = ++run.token
+  Object.assign(run, {id, phase: 'starting', step: 'Getting ready', error: null, warn: null})
+  const step = text => { if (token !== run.token) throw CANCEL; run.step = text; log(show.title + ':', text) }
+  try {
+    await stopAll()
+    step('Starting the show server')
+    await ensureBench(token)
+    step('Opening the projector window')
+    const page = await ensureOutput(token)
+    step('Loading ' + show.title + ' on the latest scan')
+    const {missing} = useShow(id)
+    if (missing.length) throw Error('Missing ' + missing.join(', '))
+    await page.goto(BENCH + '/', {waitUntil: 'load', timeout: 60000})          // fresh: new code, newest scan
+    await until(token, async () => {
+      const st = await benchStatus()
+      if (!st?.live) return false
+      if (st.title === 'Empty stage') throw Error('No approved scan. Ask Claude to rescan and verify the room.')
+      if (st.error) throw Error(st.error)
+      return st.title === show.title && st.ready
+    }, 120000, 'The show took too long to load')
+    if (WINDOWED) await page.keyboard.press('Shift')                         // a trusted key unlocks audio
+    else {
+      step('Finding the projector')
+      const list = await screens(page)
+      step('Going full screen on the projector')
+      await toProjector(page, list)
+    }
+    await command('off').catch(() => {})                                      // camera off, just in case
+    await command('volume', {value: VOLUME})
+    if (show.music.source === 'youtube') {
+      step('Opening the song on YouTube (Chrome)')
+      await ensureYouTube(token, show.music.url)
+      step('Syncing to YouTube')
+      startSync(0)
+      await until(token, async () => (await benchStatus())?.mode === 'playing', 60000, 'YouTube did not start')
+    } else {
+      await command('restart')
+      await until(token, async () => (await benchStatus())?.mode === 'playing', 5000, 'The show did not start')
+      const st = await benchStatus()
+      if (st.audio && st.audio !== 'running' && show.music.source !== 'silent') run.warn = 'Sound is ' + st.audio + '. Click the projector window once.'
+    }
+    if (token !== run.token) return
+    Object.assign(run, {phase: 'live', step: '', warn: run.warn})
+    log(show.title + ': playing')
+  } catch (error) {
+    if (error === CANCEL) return
+    Object.assign(run, {phase: 'error', step: '', error: error.message})
+    log(show.title + ': failed:', error.message)
+  }
+}
+
+async function pause() {
+  const show = library().shows.find(s => s.id === run.id)
+  if (!show || run.phase !== 'live') return
+  if (show.music.source === 'youtube') await (await youtubePage())?.evaluate(() => document.querySelector('video')?.pause())
+  else await command('pause')
+}
+
+async function resume() {
+  const show = library().shows.find(s => s.id === run.id)
+  if (show.music.source === 'youtube') {
+    const yt = await youtubePage()
+    if (!yt) return play(show.id)
+    if (!ytChild) startSync(await yt.evaluate(() => document.querySelector('video')?.currentTime ?? 0))
+    else await yt.evaluate(() => document.querySelector('video')?.play())
+  } else await command('play')
+}
+
+// What the page shows: derived from the bench and YouTube each time, so pressing Space on the
+// projector or closing a window is reflected too.
+let ytCache = {at: 0, v: null}
+async function ytState() {
+  if (Date.now() - ytCache.at < 300) return ytCache.v
+  const yt = await youtubePage().catch(() => null)
+  const v = yt ? await yt.evaluate(() => {
+    const v = document.querySelector('video'), mp = document.querySelector('#movie_player')
+    return v ? {t: v.currentTime, paused: v.paused, ad: !!mp?.classList.contains('ad-showing')} : null
+  }).catch(() => null) : null
+  ytCache = {at: Date.now(), v}
+  return v
+}
+async function state() {
+  const lib = library(), show = lib.shows.find(s => s.id === run.id)
+  const out = {id: run.id, phase: run.phase, step: run.step, error: run.error, warn: run.warn, time: null, version: lib.version}
+  if (!show || run.phase !== 'live') return out
+  if (show.music.source === 'youtube') {
+    const v = ytChild ? await ytState() : null
+    out.phase = !ytChild ? 'ended' : v?.paused && !v.ad ? 'paused' : 'playing'
+    out.time = v?.t ?? null
+    if (v?.ad) out.step = 'A YouTube ad is on. The show waits.'
+  } else {
+    const st = await benchStatus()
+    if (!st?.live || st.title !== show.title) out.phase = 'idle'
+    else {
+      out.phase = {playing: 'playing', paused: 'paused', finished: 'ended'}[st.mode] ?? 'idle'
+      out.time = st.time
+    }
+  }
+  return out
+}
+
+// ---------- http ----------
+const files = {'/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8']}
+const server = http.createServer(async (req, res) => {
+  const send = (code, body, type = 'application/json; charset=utf-8') => {
+    res.writeHead(code, {'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+      'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'"})
+    res.end(type.startsWith('application/json') ? JSON.stringify(body) : body)
+  }
+  if (![HOST, 'localhost:' + PORT].includes(req.headers.host) || req.headers['sec-fetch-site'] === 'cross-site')
+    return send(403, {error: 'forbidden'})
+  const url = new URL(req.url, 'http://' + HOST)
+  try {
+    if (req.method === 'GET') {
+      if (files[url.pathname]) return send(200, readFileSync(path.join(here, files[url.pathname][0])), files[url.pathname][1])
+      if (url.pathname === '/api/library') return send(200, library())
+      if (url.pathname === '/api/state') return send(200, await state())
+      return send(404, {error: 'not found'})
+    }
+    if (req.method !== 'POST' || req.headers['x-shows'] !== '1') return send(403, {error: 'forbidden'})
+    let body = ''
+    for await (const chunk of req) { body += chunk; if (body.length > 4096) return send(413, {error: 'too large'}) }
+    const {id} = body ? JSON.parse(body) : {}
+    if (url.pathname === '/api/play') {
+      const show = library().shows.find(s => s.id === id)
+      if (!show) return send(404, {error: 'no show called ' + id})
+      if (show.missing.length) return send(409, {error: 'Missing ' + show.missing.join(', ')})
+      const now = await state()
+      if (now.id === id && now.phase === 'paused') await resume()
+      else play(id)                                   // runs in the background; the page follows /api/state
+      return send(200, await state())
+    }
+    if (url.pathname === '/api/pause') { await pause(); return send(200, await state()) }
+    return send(404, {error: 'not found'})
+  } catch (error) {
+    log('error', error.message)
+    send(500, {error: error.message})
+  }
+})
+
+const openPage = () => process.platform === 'win32' && !process.argv.includes('--no-open') &&
+  spawn('cmd.exe', ['/c', 'start', '', 'http://' + HOST + '/'], {stdio: 'ignore', detached: true, windowsHide: true}).unref()
+server.on('error', error => {
+  if (error.code !== 'EADDRINUSE') throw error
+  log('already running on http://' + HOST + '/')
+  openPage()
+  setTimeout(() => process.exit(0), 500)
+})
+server.listen(PORT, '127.0.0.1', () => {
+  log('map-it shows on http://' + HOST + '/  (Ctrl+C or close this window to stop)')
+  library()
+  openPage()
+})

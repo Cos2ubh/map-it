@@ -1,0 +1,8 @@
+{
+  "order": 2,
+  "subtitle": "तार बिजली",
+  "glyph": "ता",
+  "tagline": "Neon, gunshots and lasers. The room goes electric, then the power cuts.",
+  "colors": ["#60a5fa", "#ef4444", "#facc15"],
+  "music": {"source": "track"}
+}

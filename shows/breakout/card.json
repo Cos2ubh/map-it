@@ -1,0 +1,8 @@
+{
+  "order": 5,
+  "subtitle": "Neon arcade",
+  "glyph": "B",
+  "tagline": "Neon outlines and a brick-breaker game played across the whole room.",
+  "colors": ["#22d3ee", "#a855f7", "#f43f5e"],
+  "music": {"source": "generated"}
+}

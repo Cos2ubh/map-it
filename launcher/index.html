@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>map-it · Shows</title>
+<style>
+:root {
+  --bg: #08080a; --ink: #f4f4f5; --dim: #a1a1aa; --faint: #63636b; --line: rgba(255,255,255,.07);
+  --card: rgba(255,255,255,.028); --c1: #7dd3fc; --c2: #a78bfa; --c3: #f472b6;
+  --sans: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --deva: "Nirmala UI", "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: var(--bg); color: var(--ink); font: 15px/1.45 var(--sans);
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+/* the playing show tints the room behind the list */
+.ambient {
+  position: fixed; inset: -20vh -20vw; pointer-events: none; z-index: 0; opacity: 0;
+  transition: opacity 1.2s ease;
+  background:
+    radial-gradient(40vmax 30vmax at 20% 10%, color-mix(in oklab, var(--c1) 22%, transparent), transparent 70%),
+    radial-gradient(35vmax 30vmax at 85% 30%, color-mix(in oklab, var(--c3) 18%, transparent), transparent 70%),
+    radial-gradient(45vmax 35vmax at 50% 110%, color-mix(in oklab, var(--c2) 16%, transparent), transparent 70%);
+  filter: blur(10px);
+}
+body[data-live] .ambient { opacity: 1; }
+main { position: relative; z-index: 1; width: min(100%, 780px); margin: 0 auto; padding: 64px 28px 48px; }
+
+header { display: flex; align-items: center; gap: 14px; }
+.mark { width: 30px; height: 30px; flex: none; }
+.brand { font-weight: 600; font-size: 22px; letter-spacing: -.02em; }
+.brand span { color: var(--faint); font-weight: 400; margin-left: 2px; }
+.scan {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px;
+  border: 1px solid var(--line); border-radius: 999px; color: var(--dim); font-size: 13px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.scan i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 10px #4ade8099; }
+.scan.bad i { background: #f87171; box-shadow: 0 0 10px #f8717199; }
+
+.status {
+  margin: 34px 0 22px; min-height: 24px; color: var(--dim); font-size: 15px;
+  display: flex; align-items: center; gap: 10px;
+}
+.status.error { color: #fca5a5; }
+.status.warn { color: #fcd34d; }
+.status .dots::after { content: ""; animation: dots 1.4s steps(4) infinite; }
+@keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.show {
+  position: relative; display: grid; grid-template-columns: 92px 1fr auto; align-items: center; gap: 22px;
+  padding: 16px 18px 16px 16px; border-radius: 26px; background: var(--card);
+  border: 1px solid var(--line); transition: background .25s, border-color .4s, transform .25s;
+  overflow: hidden;
+}
+.show:hover { background: rgba(255,255,255,.045); }
+.show.current { border-color: color-mix(in oklab, var(--c1) 45%, transparent); background:
+  linear-gradient(100deg, color-mix(in oklab, var(--c1) 9%, transparent), color-mix(in oklab, var(--c3) 5%, transparent) 70%, transparent); }
+
+.poster {
+  position: relative; width: 92px; height: 92px; border-radius: 20px; overflow: hidden; isolation: isolate;
+  background: #000; display: grid; place-items: center;
+}
+.poster::before {
+  content: ""; position: absolute; inset: -45%; z-index: -2;
+  background: conic-gradient(from 0deg, var(--c1), var(--c2), var(--c3), var(--c1));
+  filter: blur(16px) saturate(1.15); opacity: .62; animation: spin 26s linear infinite;
+}
+.poster::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(circle at 28% 22%, rgba(255,255,255,.28), transparent 42%),
+              radial-gradient(circle at 75% 85%, rgba(0,0,0,.6), transparent 60%);
+}
+.show.playing .poster::before { opacity: .95; animation-duration: 7s; }
+.poster b {
+  font: 600 38px/1 var(--deva); color: rgba(255,255,255,.92); letter-spacing: -.02em;
+  text-shadow: 0 2px 18px rgba(0,0,0,.45);
+}
+@keyframes spin { to { transform: rotate(1turn); } }
+
+.info { min-width: 0; }
+h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.02em; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+h2 small { font: 400 15px var(--deva); color: var(--dim); letter-spacing: 0; }
+.meta { margin: 3px 0 0; color: var(--faint); font-size: 13px; font-variant-numeric: tabular-nums; }
+.tag { margin: 7px 0 0; color: var(--dim); font-size: 14px; }
+.missing { margin: 7px 0 0; color: #fca5a5; font-size: 13px; }
+
+.now { display: none; margin-top: 12px; }
+.show.current .now { display: block; }
+.bar { height: 3px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: 3px;
+  background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3)); transition: width .5s linear; }
+.show.starting .bar i { width: 30% !important; animation: slide 1.3s ease-in-out infinite alternate; }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(330%); } }
+.clock { display: flex; justify-content: space-between; margin-top: 7px; color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+.clock em { font-style: normal; color: var(--dim); text-transform: capitalize; }
+
+.pp {
+  position: relative; width: 58px; height: 58px; border-radius: 50%; border: 0; cursor: pointer; color: var(--ink);
+  background: rgba(255,255,255,.075); display: grid; place-items: center; transition: background .2s, transform .15s, box-shadow .3s;
+}
+.pp:hover { background: rgba(255,255,255,.14); }
+.pp:active { transform: scale(.94); }
+.pp:focus-visible { outline: 2px solid var(--c1); outline-offset: 3px; }
+.pp:disabled { opacity: .35; cursor: default; }
+.pp svg { width: 22px; height: 22px; }
+.show.current .pp { background: linear-gradient(135deg, var(--c1), var(--c3)); color: #0a0a0c;
+  box-shadow: 0 8px 30px -8px color-mix(in oklab, var(--c1) 70%, transparent); }
+.show.starting .pp::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 70%, var(--c1));
+  -webkit-mask: radial-gradient(circle, transparent 62%, #000 63%); mask: radial-gradient(circle, transparent 62%, #000 63%);
+  animation: spin .9s linear infinite;
+}
+
+footer { margin-top: 30px; display: flex; justify-content: space-between; gap: 16px; color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+kbd { font: inherit; padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; color: var(--dim); }
+
+@media (max-width: 560px) {
+  main { padding-top: 36px; }
+  .show { grid-template-columns: 64px 1fr auto; gap: 14px; }
+  .poster { width: 64px; height: 64px; border-radius: 16px; }
+  .poster b { font-size: 26px; }
+  .tag { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+<body>
+<div class="ambient" aria-hidden="true"></div>
+<main>
+  <header>
+    <svg class="mark" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l8-5 8 5 8-5v19l-8 5-8-5-8 5ZM11 3v19M19 8v19"/></svg>
+    <div class="brand">map-it <span>Shows</span></div>
+    <div class="scan" id="scan" title="The scan every show plays on"><i></i><span>Reading scan</span></div>
+  </header>
+  <p class="status" id="status" role="status" aria-live="polite">Connecting</p>
+  <ol id="list" aria-label="Shows"></ol>
+  <footer><span id="synced"></span><span><kbd>Space</kbd> play / pause</span></footer>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
