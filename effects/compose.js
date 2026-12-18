@@ -12,12 +12,15 @@ import {catalog} from './catalog.js'
 import {musicDrivers, roomTexture, boxes, prelude, smooth} from './core.js'
 
 export const GROUPS = {
-  walls: ['wall1', 'wall2', 'wall4', 'wall3', 'wall5'],
+  walls: ['wall1', 'door', 'wall2', 'wall4', 'wall3', 'wall5'],
   furniture: ['block3', 'ledge1', 'ledge2', 'seat1', 'seat2', 'seat3', 'block2'],
   seats: ['seat1', 'seat2', 'seat3'],
   slabs: ['slab', 'slab2'],
   small: ['hero', 'block1', 'block4', 'top2', 'top1', 'top3'],
 }
+
+// When a room lacks a surface, another plays its part: with the wall1 gone, the door is the big canvas.
+export const STAND_IN = {wall1: 'door'}
 
 const hex = c => { const n = parseInt(String(c).replace('#', ''), 16); return new T.Vector3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255) }
 
@@ -32,7 +35,7 @@ export function compose({recipe, song, drums, features, layout}) {
   const resolve = on => {
     const list = [].concat(on ?? 'all')
     if (list.includes('all')) return 'all'
-    return [...new Set(list.flatMap(n => GROUPS[n] ?? [n]))].filter(n => n in ids).map(n => ids[n])
+    return [...new Set(list.flatMap(n => GROUPS[n] ?? [n]).map(n => n in ids ? n : STAND_IN[n] ?? n))].filter(n => n in ids).map(n => ids[n])
   }
   const cues = (recipe.cues ?? []).filter(c => catalog[c.fx]).map(c => {
     const fx = catalog[c.fx], on = resolve(c.on ?? fx.suits)
