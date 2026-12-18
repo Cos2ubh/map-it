@@ -15,7 +15,7 @@ import * as T from 'three'
 import {musicDrivers, roomTexture} from './core.js'
 
 const KINDS = {glow: 0, door: 1, slab: 2, hero: 3, block2: 4, top4: 5, top1: 6, block1: 7, wall5: 8, wall3: 9,
-  ledges: 10, rise: 11, block3: 12, seats: 13, top3: 14, top2: 15}
+  ledges: 10, rise: 11, block3: 12, seats: 13, top3: 14, top2: 15, wall1: 16}
 
 // solo name -> [surfaces it lights, effect]
 const GROUPS = {
@@ -23,7 +23,7 @@ const GROUPS = {
   top4: [['top4'], 'top4'], top1: [['top1'], 'top1'], block1: [['block1'], 'block1'], wall5: [['wall5'], 'wall5'],
   wall3: [['wall3'], 'wall3'], ledges: [['ledge1', 'ledge2', 'top2'], 'ledges'], wall2: [['wall2'], 'rise'],
   wall4: [['wall4'], 'rise'], block3: [['block3'], 'block3'], seats: [['seat1', 'seat2', 'seat3'], 'seats'],
-  top3: [['top3'], 'top3'], top2: [['top2'], 'top2'],
+  top3: [['top3'], 'top3'], top2: [['top2'], 'top2'], wall1: [['wall1'], 'wall1'],
 }
 
 const hex3 = h => { const n = parseInt(h.replace('#', ''), 16); return new T.Vector3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255) }
@@ -289,6 +289,13 @@ vec3 stSolo(int id, vec2 P, float edge) {
     c = vec3(1., .14, .3) * hb * (.35 + .65 * f.a) * (.6 + .6 * stM.w) + vec3(1.) * rim * hb * .3;
   } else if (k == 14) {                            // glass: glints on the hi-hats
     c = vec3(1., .88, .65) * step(.955, stHash(floor(P / 9.) + floor(stT * 7.))) * (.35 + 1.2 * hat) + vec3(1., .5, .2) * .05;
+  } else if (k == 16) {                            // wall1: light runs down the folds, a sweep crosses on each beat
+    float fold = smoothstep(.15, .6, f.r);
+    float sweep = exp(-abs(bp.x - fract(sb * .25)) * 6.);
+    float fall = fract(bp.y * 2. - stT * .8 + stHash(vec2(floor(bp.x * 40.), 3.)));
+    float drip = smoothstep(0., .1, fall) * smoothstep(.35, .1, fall);
+    c = stPal(bp.x * .5 + sb * .05) * (.1 + .6 * fold * (.4 + .6 * beat) + .8 * sweep * (.5 + .5 * f.a))
+      + stPal(.6) * drip * fold * .6 + vec3(1.) * fold * snare * .25;
   } else if (k == 15) {                            // top2
     c = vec3(1., .25, .45) * (.3 + .9 * kick) + vec3(1.) * rim * .5 * beat;
   } else {
