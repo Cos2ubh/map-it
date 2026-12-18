@@ -119,7 +119,7 @@ export const catalog = {
     about: 'A neon line along every edge, pulsing on the beat.', suits: ['all'],
     params: {width: 3, kick: 1, _: 0, __: 0},
     glsl: `vec3 fx_outline(Px p, int k) {
-  float w = max(1., cp[k].x), r = smoothstep(w + 1.5, w * .3, p.edge);
+  float w = max(1., cp[k].x), r = smoothstep(w + 1.5, w * .3, p.edge) * realEdge(p.id, p.edge, p.P);
   float a = atan(p.P.y - p.box.y, p.P.x - p.box.x) / 6.2832;
   return pal(k, a + p.t * .1) * r * (.7 + 1.6 * mBeat + cp[k].y * mKick);
 }`},
@@ -127,7 +127,7 @@ export const catalog = {
     about: 'Marquee bulbs chasing around the outlines.', suits: ['tv', 'all'],
     params: {bulbs: 24, speed: .5, _: 0, __: 0},
     glsl: `vec3 fx_chase(Px p, int k) {
-  float r = smoothstep(4.5, 1., p.edge);
+  float r = smoothstep(4.5, 1., p.edge) * realEdge(p.id, p.edge, p.P);
   float a = atan(p.P.y - p.box.y, p.P.x - p.box.x) / 6.2832 + .5;
   float n = max(4., cp[k].x), d = fract(a * n - p.t * cp[k].y - mBeatN * .25);
   float bulb = smoothstep(.45, .2, abs(d - .5));

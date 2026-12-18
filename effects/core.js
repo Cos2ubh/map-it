@@ -107,6 +107,15 @@ float noise(vec2 p) {
 }
 float fbm(vec2 p) { float v = 0., a = .5; for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + 17.1; a *= .5; } return v; }
 vec4 F(vec2 P) { return texture(feat, clamp(P, vec2(0.), vec2(${W - 1}., ${H - 1}.)) / vec2(${W}., ${H}.)); }
+// the surface id at a projector pixel (the engine's map), and whether a pixel sits on a surface's real
+// outline rather than at a little scan gap inside it (8 probes 16 px out, as the hand-made shows do)
+int surfAt(vec2 P) { ivec2 s = textureSize(surfaceMap, 0); return int(texelFetch(surfaceMap, clamp(ivec2(P), ivec2(0), s - 1), 0).r); }
+float realEdge(int id, float edge, vec2 P) {
+  if (edge > 26.) return 0.;
+  float n = 0.;
+  for (int i = 0; i < 8; i++) { float a = float(i) * .7853982; if (surfAt(P + round(vec2(cos(a), sin(a)) * 16.)) != id) n += 1.; }
+  return step(.5, n);
+}
 vec3 C0(int k) { return cc[k * 3]; }
 vec3 C1(int k) { return cc[k * 3 + 1]; }
 vec3 C2(int k) { return cc[k * 3 + 2]; }

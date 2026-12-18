@@ -9,6 +9,8 @@
 // Only the effects a recipe uses go into the shader.
 import * as T from 'three'
 import {catalog} from './catalog.js'
+import {modern} from './modern.js'
+const FX = {...catalog, ...modern}   // classic + modern effects
 import {musicDrivers, roomTexture, boxes, prelude, smooth} from './core.js'
 
 export const GROUPS = {
@@ -21,6 +23,21 @@ export const GROUPS = {
 
 // When a room lacks a surface, another plays its part: with the curtain gone, the door is the big canvas.
 export const STAND_IN = {curtain: 'door'}
+
+// The words drawn white on black (red channel) plus a blurred copy (green) for the neon glow. Needs a
+// browser (the bench, previews); elsewhere it's a blank texture.
+function textTexture(text) {
+  if (typeof document === 'undefined' || !text) return {tex: new T.DataTexture(new Uint8Array(4), 1, 1, T.RGBAFormat), aspect: 4, letters: 1}
+  const W = 1024, H = 256, canvas = document.createElement('canvas')
+  canvas.width = W; canvas.height = H
+  const g = canvas.getContext('2d'), font = px => `800 ${px}px "Segoe UI", "Nirmala UI", Arial, sans-serif`
+  g.font = font(160)
+  const px = Math.min(190, 160 * W * .9 / Math.max(1, g.measureText(text).width))
+  g.font = font(px); g.textAlign = 'center'; g.textBaseline = 'middle'
+  g.filter = 'blur(14px)'; g.fillStyle = '#00ff00'; g.fillText(text, W / 2, H / 2)
+  g.filter = 'none'; g.globalCompositeOperation = 'lighter'; g.fillStyle = '#ff0000'; g.fillText(text, W / 2, H / 2)
+  return {tex: new T.CanvasTexture(canvas), aspect: W / H, letters: [...text].length}
+}
 
 const hex = c => { const n = parseInt(String(c).replace('#', ''), 16); return new T.Vector3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255) }
 
@@ -37,8 +54,8 @@ export function compose({recipe, song, drums, features, layout}) {
     if (list.includes('all')) return 'all'
     return [...new Set(list.flatMap(n => GROUPS[n] ?? [n]).map(n => n in ids ? n : STAND_IN[n] ?? n))].filter(n => n in ids).map(n => ids[n])
   }
-  const cues = (recipe.cues ?? []).filter(c => catalog[c.fx]).map(c => {
-    const fx = catalog[c.fx], on = resolve(c.on ?? fx.suits)
+  const cues = (recipe.cues ?? []).filter(c => FX[c.fx]).map(c => {
+    const fx = FX[c.fx], on = resolve(c.on ?? fx.suits)
     const srcName = c.src ?? fx.source, sb = room[srcName]?.box
     const src = !sb ? [W / 2, H / 2] : srcName === 'bottle' ? [sb[0], sb[1] - sb[3]] : [sb[0], sb[1]]   // the bottle's neck
     const defaults = Object.values(fx.params), keys = Object.keys(fx.params)
@@ -48,6 +65,7 @@ export function compose({recipe, song, drums, features, layout}) {
     return {...c, on, src, params, colors, from: c.from ?? 0, to: c.to ?? duration, fadeIn: c.fadeIn ?? 1.5, fadeOut: c.fadeOut ?? 1.5, intensity: c.intensity ?? 1}
   }).filter(c => c.on === 'all' || c.on.length)
   const NC = Math.max(1, cues.length)
+  const text = textTexture(recipe.text ?? recipe.title ?? '')
   const panelQuads = (layout.surfaces.find(s => Array.isArray(s.panels) && s.panels.length)?.panels ?? []).slice(0, 6).map(q => q.slice(0, 4))
 
   const uniforms = {
@@ -61,6 +79,8 @@ export function compose({recipe, song, drums, features, layout}) {
     // door panels from the scan (the first surface with a "panels" list), up to 6 quads
     pq: {value: Array.from({length: 24}, (_, i) => new T.Vector2(...(panelQuads[Math.floor(i / 4)]?.[i % 4] ?? [0, 0])))},
     pn: {value: panelQuads.length},
+    // the show's words for the neon sign: r = letters, g = their glow
+    textTex: {value: text.tex}, textInfo: {value: new T.Vector2(text.aspect, text.letters)},
   }
   for (const m of ['mEnergy', 'mFlux', 'mLow', 'mMid', 'mHigh', 'mBeat', 'mPhase', 'mBeatN', 'mKick', 'mSnare', 'mHat', 'mBig', 'mKickAge', 'mKickS', 'mVocal'])
     uniforms[m] = {value: 0}
@@ -68,7 +88,7 @@ export function compose({recipe, song, drums, features, layout}) {
   // the shader: prelude, the effects in use, and one line per cue
   const used = [...new Set(cues.map(c => c.fx))]
   const mask = on => on === 'all' ? 'true' : on.map(id => `id == ${id}`).join(' || ')
-  const shader = prelude({NC, NB, W, H}) + used.map(n => catalog[n].glsl).join('\n') + `
+  const shader = prelude({NC, NB, W, H}) + used.map(n => FX[n].glsl).join('\n') + `
 vec3 shade(int id, vec2 uv, float edge, float seconds) {
   Px p = pxAt(id, uv, edge, seconds);
   vec3 c = vec3(0.);
