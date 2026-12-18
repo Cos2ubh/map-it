@@ -55,13 +55,14 @@ function readLibrary() {
     const score = existsSync(path.join(dir, 'score.js')) ? readFileSync(path.join(dir, 'score.js'), 'utf8') : ''
     const imports = [...new Set([...(index + score).matchAll(/from '\.\/([^']+)'/g)].map(m => m[1]))]
     const solo = score.match(/BSOLO\s*=\s*\[\s*([\d.]+)\s*,\s*([\d.]+)\s*\]/)
+    const recipe = readJson(path.join(dir, 'recipe.json'))            // quick shows built from effects/
     return {
       id, order: card.order ?? 99,
       title: index.match(/export const title\s*=\s*['"]([^'"]+)/)?.[1] ?? id,
       subtitle: card.subtitle ?? '', glyph: card.glyph ?? '', tagline: card.tagline ?? '',
       colors: card.colors ?? ['#7dd3fc', '#a78bfa', '#f472b6'],
-      duration: Number(score.match(/DURATION\s*=\s*([\d.]+)/)?.[1]) || null,
-      scenes: scenesOf(score), solo: solo ? [+solo[1], +solo[2]] : null,
+      duration: Number((score || index).match(/DURATION\s*=\s*([\d.]+)/)?.[1]) || recipe?.duration || null,
+      scenes: recipe?.sections ?? scenesOf(score), solo: solo ? [+solo[1], +solo[2]] : recipe?.solo ?? null, quick: !!card.quick,
       music: card.music ?? {source: imports.includes('track.mp3') ? 'track' : /renderAudio/.test(index) ? 'generated' : 'silent'},
       missing: imports.filter(f => f !== 'features.js' && !existsSync(path.join(dir, f))),
     }
