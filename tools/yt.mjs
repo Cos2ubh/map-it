@@ -133,6 +133,9 @@ if (cmd === 'account') {
 } else if (cmd === 'analyze') {
   if (!page) throw Error('load a video first')
   await waitAds()
+  const beat = () => page.evaluate(() => { window.__mapitBeat = Date.now() }).catch(() => {})
+  await beat()
+  const heart = setInterval(beat, 1000)                              // the page stops by itself if this process dies
   const res = await page.evaluate(async () => {
     const v = document.querySelector('video')
     v.pause(); v.currentTime = 0
@@ -151,6 +154,7 @@ if (cmd === 'account') {
     await new Promise(done => {
       const iv = setInterval(() => {
         if (v.ended || v.currentTime >= v.duration - .05) { clearInterval(iv); done() }
+        if (Date.now() - (window.__mapitBeat ?? Date.now()) > 5000) { v.pause(); clearInterval(iv); done(); return }   // orphaned
         if (v.paused) { v.play().catch(() => {}); return }
         an.getFloatFrequencyData(bins); an.getFloatTimeDomainData(td)
         let e = 0; for (let i = 0; i < td.length; i++) e += td[i] * td[i]
@@ -164,6 +168,7 @@ if (cmd === 'account') {
     src.disconnect(); src.connect(ac.destination)                      // back to normal playback
     return {duration: v.duration, title: document.title, url: location.href, rate: sr, edges, frames}
   })
+  clearInterval(heart)
   writeFileSync(arg, JSON.stringify(res))
   console.log('frames', res.frames.length, 'duration', res.duration, res.title)
 } else {
