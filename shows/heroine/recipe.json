@@ -1,0 +1,988 @@
+{
+ "title": "Heroine",
+ "seed": 2603014826,
+ "duration": 217.941,
+ "colors": [
+  "#fb7185",
+  "#fbbf24",
+  "#7c3aed"
+ ],
+ "sections": [
+  {
+   "name": "opening",
+   "from": 0,
+   "to": 15.5
+  },
+  {
+   "name": "flow",
+   "from": 15.5,
+   "to": 25.8
+  },
+  {
+   "name": "flow",
+   "from": 25.8,
+   "to": 34.5
+  },
+  {
+   "name": "peak",
+   "from": 34.5,
+   "to": 47.95
+  },
+  {
+   "name": "calm",
+   "from": 47.95,
+   "to": 58.95
+  },
+  {
+   "name": "peak",
+   "from": 58.95,
+   "to": 89.85
+  },
+  {
+   "name": "flow",
+   "from": 89.85,
+   "to": 101.15
+  },
+  {
+   "name": "peak",
+   "from": 101.15,
+   "to": 110.55
+  },
+  {
+   "name": "calm",
+   "from": 110.55,
+   "to": 119.65
+  },
+  {
+   "name": "peak",
+   "from": 119.65,
+   "to": 157.2
+  },
+  {
+   "name": "flow",
+   "from": 157.2,
+   "to": 165.8
+  },
+  {
+   "name": "peak",
+   "from": 165.8,
+   "to": 178.5
+  },
+  {
+   "name": "flow",
+   "from": 178.5,
+   "to": 207.55
+  },
+  {
+   "name": "ending",
+   "from": 207.55,
+   "to": 217.941
+  }
+ ],
+ "solo": [
+  143.4,
+  163.4
+ ],
+ "cues": [
+  {
+   "fx": "lamp",
+   "on": [
+    "hero"
+   ],
+   "from": 0,
+   "to": 217.941,
+   "fadeIn": 3,
+   "fadeOut": 4,
+   "colors": [
+    "#ff9a3c",
+    "#fb7185",
+    "#fbbf24"
+   ],
+   "intensity": 0.8
+  },
+  {
+   "fx": "top4",
+   "on": [
+    "top4"
+   ],
+   "from": 0,
+   "to": 217.941,
+   "fadeIn": 4,
+   "fadeOut": 4,
+   "colors": [
+    "#ff9a3c",
+    "#ffd27a",
+    "#ffffff"
+   ],
+   "intensity": 0.9
+  },
+  {
+   "fx": "scan",
+   "on": "all",
+   "from": 0.3,
+   "to": 14,
+   "fadeIn": 0.2,
+   "fadeOut": 2,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "waves",
+   "on": [
+    "wall1"
+   ],
+   "from": 0,
+   "to": 15.5,
+   "fadeIn": 4,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "ripples",
+   "on": [
+    "seats",
+    "wall3"
+   ],
+   "intensity": 0.7,
+   "from": 0,
+   "to": 15.5,
+   "fadeIn": 4,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "relight",
+   "on": [
+    "furniture"
+   ],
+   "intensity": 0.5,
+   "from": 0,
+   "to": 15.5,
+   "fadeIn": 4,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "glass",
+   "on": [
+    "wall2",
+    "wall4",
+    "wall3",
+    "furniture"
+   ],
+   "intensity": 0.8,
+   "from": 15.5,
+   "to": 25.8,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "pulse",
+   "on": [
+    "seats",
+    "slabs"
+   ],
+   "from": 15.5,
+   "to": 25.8,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "petals",
+   "on": [
+    "wall2",
+    "wall4"
+   ],
+   "intensity": 0.8,
+   "from": 15.5,
+   "to": 25.8,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "panels",
+   "on": [
+    "door"
+   ],
+   "intensity": 0.9,
+   "from": 15.5,
+   "to": 25.8,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "kaleido",
+   "on": [
+    "wall1"
+   ],
+   "from": 25.8,
+   "to": 34.5,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "chase",
+   "on": "all",
+   "intensity": 0.8,
+   "from": 25.8,
+   "to": 34.5,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "jali",
+   "on": [
+    "block3",
+    "block1",
+    "ledge1",
+    "ledge2"
+   ],
+   "from": 25.8,
+   "to": 34.5,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "kaleido",
+   "on": [
+    "wall1"
+   ],
+   "from": 34.5,
+   "to": 47.95,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "lasers",
+   "on": "all",
+   "src": "block1",
+   "intensity": 0.9,
+   "from": 34.5,
+   "to": 47.95,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "glitch",
+   "on": [
+    "walls"
+   ],
+   "intensity": 0.6,
+   "from": 34.5,
+   "to": 47.95,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "pulse",
+   "on": "all",
+   "params": {
+    "onSnare": 1
+   },
+   "intensity": 0.6,
+   "from": 34.5,
+   "to": 47.95,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "ink",
+   "on": [
+    "wall1"
+   ],
+   "from": 47.95,
+   "to": 58.95,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "glow",
+   "on": [
+    "furniture"
+   ],
+   "intensity": 0.5,
+   "from": 47.95,
+   "to": 58.95,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "fireflies",
+   "on": "all",
+   "intensity": 0.8,
+   "from": 47.95,
+   "to": 58.95,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "eq",
+   "on": [
+    "wall1"
+   ],
+   "from": 58.95,
+   "to": 89.85,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "outline",
+   "on": "all",
+   "from": 58.95,
+   "to": 89.85,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "lasers",
+   "on": "all",
+   "src": "hero",
+   "intensity": 0.9,
+   "from": 58.95,
+   "to": 89.85,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "heartbeat",
+   "on": "all",
+   "src": "seat1",
+   "from": 58.95,
+   "to": 89.85,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "strobe",
+   "on": "all",
+   "intensity": 0.3,
+   "from": 58.95,
+   "to": 89.85,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "plasma",
+   "on": [
+    "walls"
+   ],
+   "intensity": 0.7,
+   "from": 89.85,
+   "to": 101.15,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "outline",
+   "on": "all",
+   "from": 89.85,
+   "to": 101.15,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "veins",
+   "on": [
+    "wall3",
+    "block3"
+   ],
+   "from": 89.85,
+   "to": 101.15,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "glass",
+   "on": [
+    "wall2",
+    "wall4",
+    "wall3",
+    "furniture"
+   ],
+   "from": 101.15,
+   "to": 110.55,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "chase",
+   "on": "all",
+   "from": 101.15,
+   "to": 110.55,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "fireworks",
+   "on": "all",
+   "from": 101.15,
+   "to": 110.55,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "pulse",
+   "on": [
+    "seats",
+    "furniture"
+   ],
+   "from": 101.15,
+   "to": 110.55,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "panels",
+   "on": [
+    "door"
+   ],
+   "params": {
+    "random": 1
+   },
+   "from": 101.15,
+   "to": 110.55,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "aurora",
+   "on": [
+    "wall1",
+    "wall2"
+   ],
+   "from": 110.55,
+   "to": 119.65,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "relight",
+   "on": "all",
+   "intensity": 0.6,
+   "from": 110.55,
+   "to": 119.65,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "stars",
+   "on": [
+    "walls"
+   ],
+   "intensity": 0.8,
+   "from": 110.55,
+   "to": 119.65,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "kaleido",
+   "on": [
+    "wall1"
+   ],
+   "from": 119.65,
+   "to": 157.2,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "lasers",
+   "on": "all",
+   "src": "block1",
+   "intensity": 0.9,
+   "from": 119.65,
+   "to": 157.2,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "glitch",
+   "on": [
+    "walls"
+   ],
+   "intensity": 0.6,
+   "from": 119.65,
+   "to": 157.2,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "pulse",
+   "on": "all",
+   "params": {
+    "onSnare": 1
+   },
+   "intensity": 0.6,
+   "from": 119.65,
+   "to": 157.2,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "glass",
+   "on": [
+    "wall2",
+    "wall4",
+    "wall3",
+    "furniture"
+   ],
+   "intensity": 0.8,
+   "from": 157.2,
+   "to": 165.8,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "pulse",
+   "on": [
+    "seats",
+    "slabs"
+   ],
+   "from": 157.2,
+   "to": 165.8,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "petals",
+   "on": [
+    "wall2",
+    "wall4"
+   ],
+   "intensity": 0.8,
+   "from": 157.2,
+   "to": 165.8,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "panels",
+   "on": [
+    "door"
+   ],
+   "intensity": 0.9,
+   "from": 157.2,
+   "to": 165.8,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "eq",
+   "on": [
+    "wall1"
+   ],
+   "from": 165.8,
+   "to": 178.5,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "outline",
+   "on": "all",
+   "from": 165.8,
+   "to": 178.5,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "lasers",
+   "on": "all",
+   "src": "hero",
+   "intensity": 0.9,
+   "from": 165.8,
+   "to": 178.5,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "heartbeat",
+   "on": "all",
+   "src": "seat1",
+   "from": 165.8,
+   "to": 178.5,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "strobe",
+   "on": "all",
+   "intensity": 0.3,
+   "from": 165.8,
+   "to": 178.5,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "kaleido",
+   "on": [
+    "wall1"
+   ],
+   "from": 178.5,
+   "to": 207.55,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "chase",
+   "on": "all",
+   "intensity": 0.8,
+   "from": 178.5,
+   "to": 207.55,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "jali",
+   "on": [
+    "block3",
+    "block1",
+    "ledge1",
+    "ledge2"
+   ],
+   "from": 178.5,
+   "to": 207.55,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+   ]
+  },
+  {
+   "fx": "waves",
+   "on": [
+    "wall1"
+   ],
+   "from": 207.55,
+   "to": 217.941,
+   "fadeIn": 1.5,
+   "fadeOut": 6,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "ripples",
+   "on": [
+    "seats",
+    "wall3"
+   ],
+   "intensity": 0.7,
+   "from": 207.55,
+   "to": 217.941,
+   "fadeIn": 1.5,
+   "fadeOut": 6,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "relight",
+   "on": [
+    "furniture"
+   ],
+   "intensity": 0.5,
+   "from": 207.55,
+   "to": 217.941,
+   "fadeIn": 1.5,
+   "fadeOut": 6,
+   "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#84cc16"
+   ]
+  },
+  {
+   "fx": "shock",
+   "on": "all",
+   "src": "hero",
+   "from": 15.5,
+   "to": 18.5,
+   "fadeIn": 0.05,
+   "fadeOut": 0.6,
+   "colors": [
+    "#ffffff",
+    "#fb7185",
+    "#fbbf24"
+   ]
+  },
+  {
+   "fx": "flame",
+   "on": [
+    "hero"
+   ],
+   "from": 143.4,
+   "to": 163.4,
+   "fadeIn": 1.5,
+   "fadeOut": 1.5,
+   "solo": true,
+   "colors": [
+    "#ff8a2a",
+    "#ffd27a",
+    "#ffffff"
+   ]
+  },
+  {
+   "fx": "helix",
+   "on": [
+    "hero"
+   ],
+   "from": 151.4,
+   "to": 163.4,
+   "fadeIn": 2,
+   "fadeOut": 1.5,
+   "solo": true,
+   "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#ffffff"
+   ],
+   "intensity": 0.8
+  }
+ ]
+}

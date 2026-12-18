@@ -1,0 +1,19 @@
+{
+  "order": 7,
+  "subtitle": "Neelkamal Singh · हिरोइन",
+  "glyph": "H",
+  "tagline": "A Bhojpuri dance number: the room dresses up in rose and gold, and every object gets its moment.",
+  "colors": [
+    "#fb7185",
+    "#fbbf24",
+    "#7c3aed"
+  ],
+  "quick": true,
+  "music": {
+    "source": "youtube",
+    "by": "Neelkamal Singh",
+    "url": "https://www.youtube.com/watch?v=X4RFNTTUizY",
+    "player": "chrome",
+    "note": "Plays in the separate Premium Chrome profile (no embed test needed, no ads)."
+  }
+}
