@@ -22,7 +22,10 @@ scene/*
 *.mpeg
 *.wav
 *.m4a
-show/features.js
 shows/*/features.js
 shows/*/*.html
 CLAUDE.md
+
+# The active show is a working copy that tools/use-show.mjs and the launcher fill from shows/
+show/*
+!show/README.md

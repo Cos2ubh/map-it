@@ -28,7 +28,7 @@ export function activeShow() {
 export function useShow(name) {
   if (!listShows().includes(name)) throw Error('no show called ' + name)
   mkdirSync(active, {recursive: true})
-  const mine = readdirSync(active).filter(f => f !== ROOM)
+  const mine = readdirSync(active).filter(f => f !== ROOM && f !== 'README.md')
   if (mine.length && !activeShow()) {                        // unsaved work in show/: keep a copy
     const backup = path.join(root, '.run', 'show-backup-' + new Date().toISOString().replace(/[:.]/g, '-'))
     mkdirSync(backup, {recursive: true})
