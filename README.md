@@ -1,5 +1,14 @@
 # map-it
 
+> **This fork** of [ardov/map-it](https://github.com/ardov/map-it) (MIT) adds:
+> - **A library of five shows** in [`shows/`](shows/), built for one living room: Breakout, Sanson Ki Mala, Malang, Taar Bijli and Deewanapan. `node tools/use-show.mjs <name>` makes one the active show.
+> - **Shows that play against a YouTube video.** A silent pass stores only music features (loudness and band levels), never audio. `tools/ytsync.mjs` then keeps the show on the video's own clock, holding through buffering and ads.
+> - **Music analysis.** Beats, sections, kick/snare/hi-hat hits, gunshots and a vocal curve, which drive object-specific effects.
+> - **Mapping-check options.** Glass, glossy, dark or specular surfaces can skip the grid test with a recorded reason (`gridExempt`), or trust a traced outline (`fillSupport`). Each is then confirmed with a lit-only photo.
+> - **Bench and Windows helpers.** A headless shader check, webcam photo tours, output-window placement, and audio device and Bluetooth reconnect. See [`tools/`](tools/README.md).
+>
+> Song audio, room scans and exported shows stay on the machine (see `.gitignore`).
+
 Copy this prompt into a coding agent that can run commands, open a browser and inspect images on your computer.
 
 ```text
