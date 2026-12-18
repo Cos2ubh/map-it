@@ -44,7 +44,7 @@ function gridSong(bpm, duration) {
 
 export function makeStage({song, drums = {}, F, plan, layout = __LAYOUT__}) {
   const [W, H] = layout.projector ?? [1920, 1080]
-  const NB = Math.max(...layout.surfaces.map(s => s.id)) + 1
+  const NB = Math.max(1, ...layout.surfaces.map(s => s.id)) + 1      // the bench loads an empty layout while a map is unverified
   const byName = Object.fromEntries(layout.surfaces.map(s => [s.name, s]))
   if (!song) ({song, drums} = gridSong(plan.bpm ?? 120, plan.duration))
   const drv = musicDrivers(song, drums)
