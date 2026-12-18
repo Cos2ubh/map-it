@@ -89,7 +89,7 @@ async function showWindow() {
 
 if (cmd === 'account') {
   await ensurePage()
-  if (!page.url().includes('youtube.com')) await page.goto('https://www.youtube.com/', {waitUntil: 'domcontentloaded'})
+  if (new URL(page.url()).hostname !== 'www.youtube.com') await page.goto('https://www.youtube.com/', {waitUntil: 'domcontentloaded'})
   await page.waitForFunction(() => window.ytcfg?.data_?.LOGGED_IN !== undefined, null, {timeout: 20000}).catch(() => {})
   console.log(JSON.stringify(await page.evaluate(() => ({
     loggedIn: window.ytcfg?.data_?.LOGGED_IN === true,
