@@ -26,7 +26,14 @@ if (!page) { console.error('no YouTube watch page'); process.exit(1) }
 const yt = () => page.evaluate(() => { const v = document.querySelector('video'), mp = document.querySelector('#movie_player')
   return {t: v.currentTime, d: v.duration, paused: v.paused, ended: v.ended, ad: !!mp?.classList.contains('ad-showing'), wait: v.readyState < 3} })
 
-await page.evaluate(([t, m, vol]) => { const v = document.querySelector('video'); v.muted = m; v.volume = vol; v.pause(); v.currentTime = t }, [startAt, TEST_MUTE, VOLUME])
+await page.evaluate(([t, m, vol]) => {
+  const v = document.querySelector('video'), mp = document.querySelector('#movie_player')
+  // Set the level through YouTube's player: it re-applies its own volume to the <video>. Volume 0 means
+  // mute, because unMute() at 0 jumps back to 5 %.
+  if (mp?.setVolume) { if (m || vol === 0) mp.mute(); else { mp.setVolume(Math.round(vol * 100)); mp.unMute() } }
+  else { v.muted = m || vol === 0; v.volume = vol }
+  v.pause(); v.currentTime = t
+}, [startAt, TEST_MUTE, VOLUME])
 await cmd('pause'); await cmd('seek', {value: startAt})
 await page.waitForTimeout(400)
 await page.evaluate(() => document.querySelector('video').play())
@@ -45,7 +52,8 @@ for (;;) {
   if (v.ended || v.t >= v.d - .05 || (Date.now() - t0) / 1000 > STOP_AFTER) break
   if (v.ad) { await page.evaluate(() => { const x = document.querySelector('video'); x.muted = true; if (x.paused) x.play().catch(() => {})
     document.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button')?.click() }); inAd = true }
-  else if (inAd) { await page.evaluate(m => { document.querySelector('video').muted = m }, TEST_MUTE); inAd = false }
+  else if (inAd) { await page.evaluate(m => { const mp = document.querySelector('#movie_player'); if (mp?.mute) { if (m) mp.mute(); else mp.unMute() }
+    document.querySelector('video').muted = m }, TEST_MUTE || VOLUME === 0); inAd = false }
   const live = !v.paused && !v.ad && !v.wait
   if (live && !playing) { await lockTo(v, mid); continue }
   if (!live && playing) { await cmd('pause'); playing = false; base = null }

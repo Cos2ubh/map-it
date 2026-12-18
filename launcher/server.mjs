@@ -113,7 +113,12 @@ function runProcess(label, cmd, args, ms) {
     child.stdout.on('data', d => { out += d })
     child.stderr.on('data', d => { out += d })
     const timer = setTimeout(() => { child.kill(); reject(Error(label + ' timed out')) }, ms)
-    child.on('exit', code => { clearTimeout(timer); code === 0 ? resolve(out) : reject(Error(out.trim().split('\n').pop() || 'exit ' + code)) })
+    child.on('exit', code => {
+      clearTimeout(timer)
+      if (code === 0) return resolve(out)
+      const lines = out.trim().split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('at ') && !l.startsWith('Node.js'))
+      reject(Error(lines.find(l => /error/i.test(l)) ?? lines.pop() ?? 'exit ' + code))
+    })
   })
 }
 
@@ -215,7 +220,8 @@ async function ensureYouTube(token, url) {
       if (token === run.token && run.phase === 'starting')
         run.step = v?.ad ? 'YouTube is playing an ad (muted). The show starts right after it' : 'Opening the song on YouTube'
     }, 1000)
-    try { await runProcess('Loading YouTube', process.execPath, [path.join(root, 'tools', 'yt.mjs'), 'load', url], 200000) }
+    const load = () => runProcess('Loading YouTube', process.execPath, [path.join(root, 'tools', 'yt.mjs'), 'load', url], 200000)
+    try { await load().catch(error => { log('YouTube load failed (' + error.message + '), trying once more'); return load() }) }
     finally { clearInterval(watch) }
   }
   const page = await until(token, youtubePage, 15000, 'YouTube did not open')
