@@ -21,7 +21,7 @@ const cmd = async (action, extra = {}) => {
 const status = async () => (await fetch('http://127.0.0.1:8420/status', {headers: {'X-Map-It': '1'}})).json()
 
 const browser = await chromium.connectOverCDP(process.env.YT_CDP ?? 'http://127.0.0.1:9334')   // YouTube's Chrome (tools/yt.mjs)
-const page = browser.contexts()[0].pages().find(p => p.url().includes('youtube.com/watch'))
+const page = browser.contexts()[0].pages().find(p => p.url().startsWith('https://www.youtube.com/watch'))   // not YouTube Music
 if (!page) { console.error('no YouTube watch page'); process.exit(1) }
 const yt = () => page.evaluate(() => { const v = document.querySelector('video'), mp = document.querySelector('#movie_player')
   return {t: v.currentTime, d: v.duration, paused: v.paused, ended: v.ended, ad: !!mp?.classList.contains('ad-showing'), wait: v.readyState < 3} })
