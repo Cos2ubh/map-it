@@ -1,5 +1,6 @@
 // The launcher page: lists the shows and follows the launcher's state twice a second. The list is
-// rebuilt whenever anything in shows/ or the scan changes on disk.
+// rebuilt whenever anything in shows/ or the scan changes on disk. YouTube shows play right here,
+// through YouTube's IFrame Player API, and this page reports the song's clock to the launcher.
 const $ = s => document.querySelector(s)
 const list = $('#list'), statusEl = $('#status')
 const ICON = {
@@ -9,6 +10,62 @@ const ICON = {
 const SCENE_NAMES = {breakdn: 'breakdown', machinegun: 'machine gun', rampage2: 'rampage again'}
 let lib = null, state = {phase: 'idle'}, version = null, offline = false, busy = false
 const rows = new Map()
+
+// ---------- YouTube in this page ----------
+// The launcher asks the page that pressed Play to host the player (state.player). That page shows the
+// video, reports its clock about 4 times a second, and the projector show follows it.
+const client = crypto.randomUUID?.() ?? String(Math.random()).slice(2)
+const stage = $('#stage'), video = $('#video')
+const yt = {api: null, player: null, videoId: null, seq: -1, rseq: 0, lastT: -1, lastState: null, moved: 0, error: null}
+const embedded = show => show?.music.source === 'youtube' && show.music.player !== 'chrome'
+function loadApi() {
+  yt.api ??= new Promise(done => {
+    window.onYouTubeIframeAPIReady = () => done(window.YT)
+    document.head.append(Object.assign(document.createElement('script'), {src: 'https://www.youtube.com/iframe_api'}))
+  })
+  return yt.api
+}
+function dropPlayer() {
+  try { yt.player?.destroy() } catch {}
+  Object.assign(yt, {player: null, videoId: null})
+  video.replaceChildren()
+  stage.hidden = true
+}
+async function playerFor(videoId, volume) {
+  if (yt.player && yt.videoId === videoId) return yt.player
+  dropPlayer()
+  const YTA = await loadApi()
+  const mount = document.createElement('div')
+  video.replaceChildren(mount)
+  stage.hidden = false
+  Object.assign(yt, {videoId, error: null})
+  yt.player = await new Promise(done => {
+    const p = new YTA.Player(mount, {videoId, width: 356, height: 200, playerVars: {playsinline: 1, rel: 0, origin: location.origin},
+      events: {onReady: () => { p.unMute(); p.setVolume(Math.round(volume * 100)); done(p) }, onError: e => { yt.error = e.data }}})
+  })
+  return yt.player
+}
+let applying = Promise.resolve()
+function applyPlayer(cmd) {
+  if (!cmd || cmd.host !== client) { if (yt.player) dropPlayer(); yt.seq = cmd?.seq ?? -1; return }
+  if (cmd.seq === yt.seq) return
+  yt.seq = cmd.seq
+  applying = applying.then(async () => {
+    if (cmd.want === 'stop') return dropPlayer()
+    const p = await playerFor(cmd.videoId, cmd.volume)
+    if (cmd.want === 'play') { if (cmd.from != null) p.seekTo(cmd.from, true); p.playVideo() }
+    else if (cmd.want === 'pause') p.pauseVideo()
+  }).catch(error => console.warn(error))
+}
+setInterval(() => {                     // the song's clock, for the launcher to keep the show on
+  const p = yt.player
+  if (!p?.getCurrentTime) return
+  const t = p.getCurrentTime(), s = p.getPlayerState(), now = performance.now()
+  if (t !== yt.lastT || s !== yt.lastState) Object.assign(yt, {moved: now, lastT: t, lastState: s})
+  const stalled = s === 1 && now - yt.moved > 700          // "playing" but the clock stands still: an ad or a stall
+  fetch('/api/yt', {method: 'POST', headers: {'X-Shows': '1', 'Content-Type': 'application/json'},
+    body: JSON.stringify({client, seq: ++yt.rseq, t, state: s, stalled, error: yt.error})}).catch(() => {})
+}, 250)
 
 const clock = s => s == null || !isFinite(s) ? '–:––' : Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0')
 const musicLabel = m => m.source === 'youtube' ? 'YouTube' + (m.by ? ' · ' + m.by : '')
@@ -88,6 +145,7 @@ function paint() {
     current.colors.forEach((c, i) => document.body.style.setProperty('--c' + (i + 1), c))
     document.body.dataset.live = ''
   } else delete document.body.dataset.live
+  $('#stage-title').textContent = current?.title ?? ''
   // one calm line of status
   let text = 'Pick a show. It plays on the projector.', cls = ''
   if (offline) { text = 'The launcher isn\'t running. Start it with Shows.cmd or npm run shows.'; cls = 'error' }
@@ -105,12 +163,21 @@ function paint() {
 
 async function toggle(id) {
   if (busy) return
+  const show = lib.shows.find(s => s.id === id), mine = state.id === id
+  if (embedded(show)) {                 // inside the click, so the browser lets YouTube play sound
+    loadApi()
+    if (mine && yt.player && state.player?.host === client) {
+      if (state.phase === 'playing') yt.player.pauseVideo()
+      else if (state.phase === 'paused') yt.player.playVideo()
+    }
+  }
   busy = true
   try {
     const playing = state.id === id && state.phase === 'playing'
     if (!playing) state = {...state, id, phase: 'starting', step: 'Getting ready', error: null}
     paint()
-    state = await api(playing ? '/api/pause' : '/api/play', {id})
+    state = await api(playing ? '/api/pause' : '/api/play', {id, client})
+    applyPlayer(state.player)
   } catch (error) {
     state = {...state, phase: 'error', error: error.message}
   } finally { busy = false; paint() }
@@ -126,6 +193,7 @@ async function poll() {
       build()
     }
     if (!busy) state = next
+    applyPlayer(next.player)
   } catch { offline = true }
   if (lib) paint()
   setTimeout(poll, 500)

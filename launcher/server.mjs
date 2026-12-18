@@ -1,7 +1,10 @@
 // map-it show launcher: a local page that lists the shows in shows/ and plays one on the projector.
 // Play always runs the library code on the newest approved scan: it copies the show into show/
 // (tools/use-show.mjs), reloads the bench output so it rebuilds against scene/, moves it fullscreen
-// onto the projector and starts it. YouTube shows open the video and run tools/ytsync.mjs.
+// onto the projector and starts it. YouTube shows play in the launcher page itself through YouTube's
+// IFrame Player API (so in the browser you're signed into, e.g. with Premium), and the show is kept on
+// the player's clock. A show can set music.player = "chrome" to use the older separate-Chrome path
+// (tools/yt.mjs + tools/ytsync.mjs) instead, e.g. for a video that doesn't allow embedding.
 // It starts the bench server and the output Edge itself when they aren't running.
 //   npm run shows   (or double-click Shows.cmd)   ->   http://127.0.0.1:8430/   (this computer only)
 // SHOWS_VOLUME=0..1 sets the playback level (default 1); OUT_X is the projector's left edge if the
@@ -11,6 +14,7 @@ import http from 'node:http'
 import {spawn} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {readFileSync, existsSync, statSync, readdirSync} from 'node:fs'
+import {performance} from 'node:perf_hooks'
 import path from 'node:path'
 import {createRequire} from 'node:module'
 import {root, listShows, useShow} from '../tools/use-show.mjs'
@@ -235,17 +239,57 @@ function startSync(from = 0) {
   ytChild = child
 }
 
+// ---------- YouTube inside the launcher page ----------
+// The page that pressed Play hosts the player and reports its clock about 4 times a second. The bench
+// is kept on that clock like ytsync does: locked when the song plays, re-locked only on a real jump or
+// stall (> 80 ms, smoothed), and paused whenever the player pauses, buffers or shows an ad.
+const YT = {UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5}
+const embedded = show => show?.music.source === 'youtube' && show.music.player !== 'chrome'
+let player = null                       // what the hosting page should do: {host, videoId, seq, want, from, volume}
+let report = null                       // its last report: {seq, t, state, stalled, at (performance.now)}
+let pseq = 0
+const sync = {playing: false, base: null, ema: null, lastSeq: -1, busy: false, seeks: 0}
+const fresh = (ms = 1500) => report && performance.now() - report.at < ms
+const resetSync = () => Object.assign(sync, {playing: false, base: null, ema: null})
+function tell(want, extra = {}) { if (player) player = {...player, ...extra, want, seq: ++pseq} }
+
+async function lockTo(r) {
+  if (!sync.playing) await command('play')
+  await command('seek', {value: r.t + (performance.now() - r.at) / 1000})
+  const w = performance.now()
+  Object.assign(sync, {playing: true, base: {wall: w, yt: r.t + (w - r.at) / 1000}, ema: null})
+}
+async function syncTick() {
+  if (sync.busy || !['live', 'starting'].includes(run.phase) || !run.embedded || !player || player.want === 'stop') return
+  sync.busy = true
+  try {
+    const r = report, live = fresh() && r.state === YT.PLAYING && !r.stalled
+    if (live && !sync.playing) return await lockTo(r)
+    if (!live && sync.playing) { await command('pause'); resetSync(); return }
+    if (live && sync.base && r.seq !== sync.lastSeq) {
+      sync.lastSeq = r.seq
+      const d = (r.t - r.at / 1000) - (sync.base.yt - sync.base.wall / 1000)   // + = the song is ahead
+      sync.ema = sync.ema === null ? d : sync.ema * .6 + d * .4
+      if (Math.abs(sync.ema) > .08) { await lockTo(r); sync.seeks++ }
+    }
+  } catch (error) { log('sync:', error.message) } finally { sync.busy = false }
+}
+setInterval(syncTick, 120)
+
 async function stopAll() {
+  tell('stop')
+  report = null
+  resetSync()
   if (ytChild) { const c = ytChild; ytChild = null; c.kill() }
   const yt = await youtubePage().catch(() => null)
   await yt?.evaluate(() => document.querySelector('video')?.pause()).catch(() => {})
   if ((await benchStatus())?.live) await command('stop').catch(() => {})
 }
 
-async function play(id) {
+async function play(id, client) {
   const show = library().shows.find(s => s.id === id)
   const token = ++run.token
-  Object.assign(run, {id, phase: 'starting', step: 'Getting ready', error: null, warn: null})
+  Object.assign(run, {id, phase: 'starting', step: 'Getting ready', error: null, warn: null, embedded: embedded(show)})
   const step = text => { if (token !== run.token) throw CANCEL; run.step = text; log(show.title + ':', text) }
   try {
     await stopAll()
@@ -273,13 +317,35 @@ async function play(id) {
     }
     await command('off').catch(() => {})                                      // camera off, just in case
     await command('volume', {value: VOLUME})
-    if (show.music.source === 'youtube') {
+    if (run.embedded) {
+      step('Starting the song on YouTube')
+      report = null
+      resetSync()
+      player = {host: client, videoId: new URL(show.music.url).searchParams.get('v'), seq: ++pseq, want: 'play', from: 0, volume: VOLUME}
+      const asked = Date.now()
+      const outcome = await until(token, async () => {
+        const r = fresh() ? report : null
+        if (r?.error) return 'refused'                 // e.g. 150: the owner doesn't allow embedding
+        if (r?.state === YT.PLAYING && !r.stalled) return 'playing'
+        run.step = r?.stalled ? 'Waiting for YouTube (an ad or buffering). The show starts with the song'
+          : r && Date.now() - asked > 6000 && [YT.UNSTARTED, YT.CUED].includes(r.state) ? 'Press play on the video once. The browser wants a click before it plays sound'
+          : 'Starting the song on YouTube'
+        return false
+      }, 150000, 'YouTube did not start. Keep the launcher page open and press Play again.')
+      if (outcome === 'refused') {
+        log(show.title + ': YouTube will not play this video embedded (error ' + report.error + '), using Chrome instead')
+        tell('stop')
+        report = null
+        run.embedded = false
+      } else await until(token, async () => sync.playing || (await syncTick(), sync.playing), 5000, 'The show did not follow YouTube')
+    }
+    if (!run.embedded && show.music.source === 'youtube') {
       step('Opening the song on YouTube (Chrome)')
       await ensureYouTube(token, show.music.url)
       step('Syncing to YouTube')
       startSync(0)
       await until(token, async () => (await benchStatus())?.mode === 'playing', 60000, 'YouTube did not start')
-    } else {
+    } else if (show.music.source !== 'youtube') {
       await command('restart')
       await until(token, async () => (await benchStatus())?.mode === 'playing', 5000, 'The show did not start')
       const st = await benchStatus()
@@ -287,6 +353,7 @@ async function play(id) {
     }
     if (token !== run.token) return
     Object.assign(run, {phase: 'live', step: '', warn: run.warn})
+    if (run.embedded) syncTick()
     log(show.title + ': playing')
   } catch (error) {
     if (error === CANCEL) return
@@ -298,13 +365,17 @@ async function play(id) {
 async function pause() {
   const show = library().shows.find(s => s.id === run.id)
   if (!show || run.phase !== 'live') return
-  if (show.music.source === 'youtube') await (await youtubePage())?.evaluate(() => document.querySelector('video')?.pause())
+  if (run.embedded) tell('pause')
+  else if (show.music.source === 'youtube') await (await youtubePage())?.evaluate(() => document.querySelector('video')?.pause())
   else await command('pause')
 }
 
-async function resume() {
+async function resume(client) {
   const show = library().shows.find(s => s.id === run.id)
-  if (show.music.source === 'youtube') {
+  if (run.embedded) {
+    if (!fresh(2500) || player?.host !== client) { play(show.id, client); return }  // the old page is gone: start over here
+    tell('play', {from: null})
+  } else if (show.music.source === 'youtube') {
     const yt = await youtubePage()
     if (!yt) return play(show.id)
     if (!ytChild) startSync(await yt.evaluate(() => document.querySelector('video')?.currentTime ?? 0))
@@ -327,9 +398,22 @@ async function ytState() {
 }
 async function state() {
   const lib = library(), show = lib.shows.find(s => s.id === run.id)
-  const out = {id: run.id, phase: run.phase, step: run.step, error: run.error, warn: run.warn, time: null, version: lib.version}
+  const out = {id: run.id, phase: run.phase, step: run.step, error: run.error, warn: run.warn, time: null,
+    version: lib.version, player}
+  if (run.embedded) out.sync = {seeks: sync.seeks, drift: sync.ema === null ? null : +sync.ema.toFixed(3)}
   if (!show || run.phase !== 'live') return out
-  if (show.music.source === 'youtube') {
+  if (run.embedded) {
+    const r = report
+    if (!fresh(2500)) {
+      out.phase = 'paused'
+      out.time = r?.t ?? null
+      out.step = 'The page playing the music was closed. Press Play to start again.'
+    } else {
+      out.phase = r.state === YT.ENDED ? 'ended' : [YT.PLAYING, YT.BUFFERING].includes(r.state) ? 'playing' : 'paused'
+      out.time = r.t
+      if (out.phase === 'playing' && (r.stalled || r.state === YT.BUFFERING)) out.step = 'Waiting for YouTube. The show holds.'
+    }
+  } else if (show.music.source === 'youtube') {
     const v = ytChild ? await ytState() : null
     out.phase = !ytChild ? 'ended' : v?.paused && !v.ad ? 'paused' : 'playing'
     out.time = v?.t ?? null
@@ -350,8 +434,11 @@ const files = {'/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app
 const server = http.createServer(async (req, res) => {
   const send = (code, body, type = 'application/json; charset=utf-8') => {
     res.writeHead(code, {'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
-      'Referrer-Policy': 'no-referrer',
-      'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'"})
+      // YouTube refuses embeds from pages that send no referrer, so send the origin (it's localhost)
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Content-Security-Policy': "default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; " +
+        "frame-src https://www.youtube.com; img-src 'self' data: https://i.ytimg.com; style-src 'self' 'unsafe-inline'; " +
+        "connect-src 'self'; frame-ancestors 'none'"})
     res.end(type.startsWith('application/json') ? JSON.stringify(body) : body)
   }
   if (![HOST, 'localhost:' + PORT].includes(req.headers.host) || req.headers['sec-fetch-site'] === 'cross-site')
@@ -367,14 +454,21 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== 'POST' || req.headers['x-shows'] !== '1') return send(403, {error: 'forbidden'})
     let body = ''
     for await (const chunk of req) { body += chunk; if (body.length > 4096) return send(413, {error: 'too large'}) }
-    const {id} = body ? JSON.parse(body) : {}
+    const msg = body ? JSON.parse(body) : {}, {id} = msg
+    const client = typeof msg.client === 'string' ? msg.client.slice(0, 64) : null
+    if (url.pathname === '/api/yt') {                  // the hosting page's player clock
+      if (player && client === player.host && Number.isFinite(msg.t) && Number.isInteger(msg.state))
+        report = {seq: msg.seq, t: msg.t, state: msg.state, stalled: !!msg.stalled, error: Number.isInteger(msg.error) ? msg.error : null,
+          at: performance.now()}
+      return send(200, {ok: true})
+    }
     if (url.pathname === '/api/play') {
       const show = library().shows.find(s => s.id === id)
       if (!show) return send(404, {error: 'no show called ' + id})
       if (show.missing.length) return send(409, {error: 'Missing ' + show.missing.join(', ')})
       const now = await state()
-      if (now.id === id && now.phase === 'paused') await resume()
-      else play(id)                                   // runs in the background; the page follows /api/state
+      if (now.id === id && now.phase === 'paused') await resume(client)
+      else play(id, client)                           // runs in the background; the page follows /api/state
       return send(200, await state())
     }
     if (url.pathname === '/api/pause') { await pause(); return send(200, await state()) }
@@ -385,8 +479,18 @@ const server = http.createServer(async (req, res) => {
   }
 })
 
-const openPage = () => process.platform === 'win32' && !process.argv.includes('--no-open') &&
-  spawn('cmd.exe', ['/c', 'start', '', 'http://' + HOST + '/'], {stdio: 'ignore', detached: true, windowsHide: true}).unref()
+// Open the page in Google Chrome so YouTube plays with your signed-in account (e.g. Premium, no ads).
+// .run/launcher.json can name the Chrome profile folder: {"chromeProfile": "Default"}. Falls back to the
+// default browser. SHOWS_BROWSER=default forces the default browser.
+function openPage() {
+  if (process.platform !== 'win32' || process.argv.includes('--no-open')) return
+  const url = 'http://' + HOST + '/', cfg = readJson(path.join(root, '.run', 'launcher.json')) ?? {}
+  const chromeExe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', process.env.LOCALAPPDATA + '/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(existsSync)
+  if (chromeExe && process.env.SHOWS_BROWSER !== 'default')
+    spawn(chromeExe, [...(cfg.chromeProfile ? ['--profile-directory=' + cfg.chromeProfile] : []), url], {stdio: 'ignore', detached: true}).unref()
+  else spawn('cmd.exe', ['/c', 'start', '', url], {stdio: 'ignore', detached: true, windowsHide: true}).unref()
+}
 server.on('error', error => {
   if (error.code !== 'EADDRINUSE') throw error
   log('already running on http://' + HOST + '/')
