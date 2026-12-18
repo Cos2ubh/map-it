@@ -62,7 +62,8 @@ const vid = () => page.evaluate(() => {
 const SKIP = '.ytp-skip-ad-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button, [class*="skip-ad-button"]'
 async function waitAds(maxS = 150) {
   for (let i = 0; i < maxS * 2; i++) {
-    const s = await vid()
+    const s = await vid().catch(() => null)          // the page may be mid-navigation: just look again
+    if (!s) { await page.waitForTimeout(500); continue }
     if (s && !s.ad && s.d > 0) {
       await page.evaluate(() => { document.querySelector('video').muted = false })
       return s
@@ -70,7 +71,7 @@ async function waitAds(maxS = 150) {
     await page.evaluate(() => {
       const v = document.querySelector('video')
       if (v && document.querySelector('#movie_player')?.classList.contains('ad-showing')) { v.muted = true; if (v.paused) v.play().catch(() => {}) }
-    })
+    }).catch(() => {})
     // a real (trusted) click: YouTube may ignore a scripted .click() on Skip
     const skip = page.locator(SKIP).first()
     if (await skip.isVisible().catch(() => false)) await skip.click({timeout: 1500}).catch(() => {})
@@ -116,7 +117,10 @@ if (cmd === 'account') {
   await page.keyboard.press('Shift').catch(() => {})                 // a trusted gesture so audio may start
                                                                      // (a click on the player would pause it, or open an ad)
   const s = await waitAds()
-  await page.evaluate(() => { const v = document.querySelector('video'); v.pause(); v.currentTime = 0 })
+  for (let i = 0; i < 5; i++) {
+    try { await page.evaluate(() => { const v = document.querySelector('video'); v.pause(); v.currentTime = 0 }); break }
+    catch { await page.waitForTimeout(400) }
+  }
   console.log(JSON.stringify(await vid()))
 } else if (cmd === 'analyze') {
   if (!page) throw Error('load a video first')
