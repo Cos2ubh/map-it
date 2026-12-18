@@ -329,7 +329,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     float fold = detail;
     c += mix(SAPPHIRE, ROSE, .3) * fold * .2 * (sec[2] + sec[3]);
     if (fire > 0.) {
-      float up = (CANVAS.y + CANVAS.w - P.y) / (1.4 * CANVAS.w);   // flames rise from the canvas's own bottom edge
+      float up = (CANVAS.y + CANVAS.w * 1.6975 - P.y) / (1.75 * CANVAS.w);   // = yesterday's (1080 - P.y)/700 on the s08 curtain; scales to a door
       float n = fbm(vec2(P.x * .008, P.y * .006 + s * 1.6)) + .35 * fold;
       float fl = smoothstep(0., .5, n * 1.5 - up * (1.1 - .6 * energy));
       vec3 fc = mix(RUBY, mix(SAFFRON, vec3(1., .9, .4), fl), fl);
