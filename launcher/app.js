@@ -97,7 +97,7 @@ function build() {
     const info = el('div', 'info')
     const h2 = el('h2', null, show.title)
     if (show.subtitle) h2.append(el('small', null, show.subtitle))
-    info.append(h2, el('p', 'meta', [clock(Math.round(show.duration)), musicLabel(show.music)].join('  ·  ')))
+    info.append(h2, el('p', 'meta', [clock(Math.round(show.duration)), musicLabel(show.music), show.quick ? 'Quick show' : null].filter(Boolean).join('  ·  ')))
     if (show.tagline) info.append(el('p', 'tag', show.tagline))
     if (show.missing.length) info.append(el('p', 'missing', 'Needs ' + show.missing.join(', ') + ' on this computer'))
     const now = el('div', 'now'), bar = el('div', 'bar'), fill = el('i'), times = el('div', 'clock')

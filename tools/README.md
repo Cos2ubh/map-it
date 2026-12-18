@@ -27,6 +27,12 @@ everyday profile, so this is a separate one. `YT_CDP` points the tools at anothe
 | `yt.mjs analyze <features.json>` | One silent pass through the video. Web Audio reroutes the sound away from the speakers, and only music features (loudness and 32 log-band levels, about 58 per second) are kept. |
 | `ytsync.mjs [startAt] [offset] [mute] [stopAfter]` | (`YT_VOLUME=0..1` sets the player level.) Plays a silent show in sync with the video. YouTube supplies the sound and the show follows the video's clock, re-seeking only on real jumps or stalls. Ads are muted and skipped, and the show holds during them. |
 
+## Playlist and quick shows
+| Tool | What it does |
+|---|---|
+| `playlist.mjs [name]` | Reads a playlist (default "Claude") from the signed-in YouTube profile into `.run/playlist.json`, with no window opening. `--all` lists your playlists. The launcher runs it every few minutes and analyses new songs into `.run/inbox/<videoId>/`. |
+| `quick-show.mjs <videoId> [id] [palette]` | Builds a show for an analysed song from the effects library (`effects/`): scenes, a drop, a bottle solo. Writes `shows/<id>/` with an editable `recipe.json`. |
+
 ## Bench and checks
 | Tool | What it does |
 |---|---|

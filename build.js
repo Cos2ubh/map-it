@@ -39,7 +39,7 @@ export async function bundle(offline) {
   })
   for (const file of Object.keys(result.metafile.inputs)) {
     if (file === "<define:__LAYOUT__>") continue
-    if (!/^(engine|show|node_modules\/three)\//.test(file.replaceAll('\\', '/')))
+    if (!/^(engine|show|effects|node_modules\/three)\//.test(file.replaceAll('\\', '/')))   // effects/: the shared effects library
       throw Error('Unexpected input: ' + file)
   }
   return result.outputFiles[0].text
