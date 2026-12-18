@@ -104,7 +104,7 @@ const edge = () => connect(CDP), chrome = () => connect(YT_CDP)
 const pages = async b => b.contexts().flatMap(c => c.pages())
 const isOutput = u => (u.startsWith(BENCH + '/') && !u.includes('remote')) || u.startsWith('file:')
 const outputPage = async () => (await pages(await edge())).find(p => isOutput(p.url())) ?? null
-const youtubePage = async () => (await isUp(YT_CDP)) ? (await pages(await chrome())).find(p => p.url().includes('youtube.com/watch')) ?? null : null
+const youtubePage = async () => (await isUp(YT_CDP)) ? (await pages(await chrome())).find(p => p.url().startsWith('https://www.youtube.com/watch')) ?? null : null
 
 function runProcess(label, cmd, args, ms) {
   return new Promise((resolve, reject) => {

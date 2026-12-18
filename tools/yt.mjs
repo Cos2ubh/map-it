@@ -40,7 +40,8 @@ if (!(await up())) {
 }
 const browser = await chromium.connectOverCDP(CDP_URL)
 const ctx = browser.contexts()[0]
-let page = ctx.pages().find(p => p.url().includes('youtube.com'))
+const host = u => { try { return new URL(u).hostname } catch { return '' } }
+let page = ctx.pages().find(p => host(p.url()) === 'www.youtube.com')       // not music.youtube.com
 
 async function ensurePage() {
   if (page) return page
