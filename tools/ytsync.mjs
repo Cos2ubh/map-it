@@ -5,12 +5,13 @@
 // only reports every 400 ms; v1/v2 chased that staleness and re-seeked hundreds of times).
 // If the video jumps or stalls by more than DRIFT, the show is re-seeked and the baseline reset.
 // Pauses, buffering and ads hold the show; ads are muted and skipped when allowed.
-//   node ytsync.mjs [startAt=0] [offset=0] [mute] [stopAfterSeconds]
+//   node ytsync.mjs [startAt=0] [offset=0] [mute] [stopAfterSeconds]     (YT_VOLUME=0..1 sets the player level)
 import {createRequire} from 'node:module'
 const require = createRequire(new URL('../package.json', import.meta.url))
 const {chromium} = require('playwright-core')
 const startAt = Number(process.argv[2] ?? 0), OFFSET = Number(process.argv[3] ?? 0), DRIFT = .08
 const TEST_MUTE = process.argv[4] === 'mute', STOP_AFTER = Number(process.argv[5] ?? 1e9)
+const VOLUME = Math.min(1, Math.max(0, Number(process.env.YT_VOLUME ?? 1)))   // YouTube player level, 0..1
 
 const cmd = async (action, extra = {}) => {
   const res = await fetch('http://127.0.0.1:8420/command', {method: 'POST', headers: {'X-Map-It': '1', 'Content-Type': 'application/json'},
@@ -19,13 +20,13 @@ const cmd = async (action, extra = {}) => {
 }
 const status = async () => (await fetch('http://127.0.0.1:8420/status', {headers: {'X-Map-It': '1'}})).json()
 
-const browser = await chromium.connectOverCDP('http://127.0.0.1:9333')
+const browser = await chromium.connectOverCDP(process.env.YT_CDP ?? 'http://127.0.0.1:9334')   // YouTube's Chrome (tools/yt.mjs)
 const page = browser.contexts()[0].pages().find(p => p.url().includes('youtube.com/watch'))
 if (!page) { console.error('no YouTube watch page'); process.exit(1) }
 const yt = () => page.evaluate(() => { const v = document.querySelector('video'), mp = document.querySelector('#movie_player')
   return {t: v.currentTime, d: v.duration, paused: v.paused, ended: v.ended, ad: !!mp?.classList.contains('ad-showing'), wait: v.readyState < 3} })
 
-await page.evaluate(([t, m]) => { const v = document.querySelector('video'); v.muted = m; v.volume = 1; v.pause(); v.currentTime = t }, [startAt, TEST_MUTE])
+await page.evaluate(([t, m, vol]) => { const v = document.querySelector('video'); v.muted = m; v.volume = vol; v.pause(); v.currentTime = t }, [startAt, TEST_MUTE, VOLUME])
 await cmd('pause'); await cmd('seek', {value: startAt})
 await page.waitForTimeout(400)
 await page.evaluate(() => document.querySelector('video').play())

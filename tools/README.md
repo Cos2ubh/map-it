@@ -14,12 +14,18 @@ the repo's `.venv`.
 | `analyze_features.py <features.json> <song.json> <drums.json> <plot.png>` | Same outputs as `analyze.py` and `drums.py`, plus a vocal curve, but built from a YouTube feature capture (below) instead of audio. |
 
 ## Shows from YouTube (no audio is downloaded or recorded)
+YouTube runs in its own Google Chrome profile (`.run/chrome-youtube-profile`, DevTools on port 9334),
+which the tools start when needed. Sign in to YouTube in that window once with a YouTube Premium
+account and it stays signed in, so shows start without ads. Chrome won't allow DevTools on your
+everyday profile, so this is a separate one. `YT_CDP` points the tools at another browser.
+
 | Tool | What it does |
 |---|---|
-| `yt.mjs search "<query>"` | Lists YouTube results inside the output browser, in its own window on the laptop screen. |
-| `yt.mjs load <url>` | Opens the video, waits out ads, and pauses at 0. |
+| `yt.mjs account` / `yt.mjs signin` | Reports whether the YouTube window is signed in (and Premium); `signin` shows it on Google's sign-in page. |
+| `yt.mjs search "<query>"` | Lists YouTube results in the YouTube window on the laptop screen. |
+| `yt.mjs load <url>` | Opens the video and pauses at 0. Without Premium, ads are muted, skipped with a real click when allowed, and kept playing so they can't stall. |
 | `yt.mjs analyze <features.json>` | One silent pass through the video. Web Audio reroutes the sound away from the speakers, and only music features (loudness and 32 log-band levels, about 58 per second) are kept. |
-| `ytsync.mjs [startAt] [offset] [mute] [stopAfter]` | Plays a silent show in sync with the video. YouTube supplies the sound and the show follows the video's clock, re-seeking only on real jumps or stalls. Ads are muted and skipped, and the show holds during them. |
+| `ytsync.mjs [startAt] [offset] [mute] [stopAfter]` | (`YT_VOLUME=0..1` sets the player level.) Plays a silent show in sync with the video. YouTube supplies the sound and the show follows the video's clock, re-seeking only on real jumps or stalls. Ads are muted and skipped, and the show holds during them. |
 
 ## Bench and checks
 | Tool | What it does |
