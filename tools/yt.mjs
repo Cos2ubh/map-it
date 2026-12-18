@@ -59,14 +59,13 @@ const vid = () => page.evaluate(() => {
     title: document.title, url: location.href} : null
 })
 // Ads are muted while they run, skipped when YouTube allows it, and kept playing if they get paused
-// (a paused ad never ends). The video is unmuted again once the song itself is up.
+// (a paused ad never ends).
 const SKIP = '.ytp-skip-ad-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button, [class*="skip-ad-button"]'
 async function waitAds(maxS = 150) {
   for (let i = 0; i < maxS * 2; i++) {
     const s = await vid().catch(() => null)          // the page may be mid-navigation: just look again
     if (!s) { await page.waitForTimeout(500); continue }
     if (s && !s.ad && s.d > 0) {
-      await page.evaluate(() => { document.querySelector('video').muted = false })
       return s
     }
     await page.evaluate(() => {
@@ -113,8 +112,16 @@ if (cmd === 'account') {
   rows.forEach((r, i) => console.log(i, r.join(' | ')))
 } else if (cmd === 'load') {
   await ensurePage()
+  const quiet = () => page.evaluate(() => {                         // start muted: no blip through the speakers
+    const now = Date.now()
+    try { localStorage.setItem('yt-player-volume', JSON.stringify({data: JSON.stringify({volume: 100, muted: true}), expiration: now + 2592e6, creation: now})) } catch {}
+    const v = document.querySelector('video'), mp = document.querySelector('#movie_player')
+    mp?.mute?.(); if (v) v.muted = true
+  }).catch(() => {})
+  if (host(page.url()) === 'www.youtube.com') await quiet()
   await page.goto(arg, {waitUntil: 'domcontentloaded'})
   await page.waitForSelector('video', {timeout: 30000})
+  await quiet()
   await page.keyboard.press('Shift').catch(() => {})                 // a trusted gesture so audio may start
                                                                      // (a click on the player would pause it, or open an ad)
   const s = await waitAds()
@@ -133,6 +140,7 @@ if (cmd === 'account') {
     const src = window.__mapitSrc ?? (window.__mapitSrc = ac.createMediaElementSource(v))
     const an = ac.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0
     src.disconnect(); src.connect(an)                                  // NOT to the speakers: a silent pass
+    document.querySelector('#movie_player')?.unMute?.(); v.muted = false; v.volume = 1   // the analyser needs the real signal
     await ac.resume()
     const sr = ac.sampleRate, nb = an.frequencyBinCount, bins = new Float32Array(nb), td = new Float32Array(an.fftSize)
     const edges = Array.from({length: 33}, (_, i) => 40 * Math.pow(11000 / 40, i / 32))
@@ -152,6 +160,7 @@ if (cmd === 'account') {
       }, 10)
     })
     v.pause()
+    v.muted = true; document.querySelector('#movie_player')?.mute?.()   // stays quiet until a show sets its level
     src.disconnect(); src.connect(ac.destination)                      // back to normal playback
     return {duration: v.duration, title: document.title, url: location.href, rate: sr, edges, frames}
   })
