@@ -1,0 +1,19 @@
+{
+  "order": 6,
+  "subtitle": "Martin Garrix",
+  "glyph": "A",
+  "tagline": "Big-room EDM: risers climb every object, blackouts on the bottle, laser drops and a fireworks finale.",
+  "colors": [
+    "#22d3ee",
+    "#a855f7",
+    "#f43f5e"
+  ],
+  "quick": false,
+  "music": {
+    "source": "youtube",
+    "by": "Martin Garrix",
+    "url": "https://www.youtube.com/watch?v=DuFUtL8zUAk",
+    "player": "chrome",
+    "note": "Spinnin' Records blocks this upload in embedded players (YouTube error 150), so it plays in the separate Premium Chrome profile."
+  }
+}
