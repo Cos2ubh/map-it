@@ -3,7 +3,8 @@
 // tools/gunshots.py (shots.json).
 import song from './song.json'
 import shots from './shots.json'
-export {song, shots}
+import drums from './drums.json'          // kick / snare / hi-hat hits from tools/drums.py
+export {song, shots, drums}
 export const DURATION = 412.87
 
 export const SCENES = {
@@ -28,6 +29,14 @@ export const MG = [269.9, 274.2]            // machine-gun burst
 export const SHATTER = 331.4
 export const TRAINS = [[3.5, 12.5], [100.5, 105], [288.7, 293.5], [378, 383]]
 export const POWERCUT = 405.5
+// v10 set pieces
+export const SCAN = [.5, 7.5]              // intro: a laser scan line draws every object in wireframe
+export const TRACER = [132.3, 132.76]      // bullet-time: the tracer round flies into the hero
+export const TITLES = [133.8, 175.9]       // TAAR BIJLI slams onto the wall1 at the drop and the peak
+export const LEVITATE = [[133.8, 150.67], [275, 296]]   // the slab lifts off the wall on every big kick
+export const LASERS = [[175.9, 237.4], [345, 400]]      // laser fans from the hero and the block1
+export const MELT = [237.4, 268.8]         // heat haze: the room wobbles
+export const FIREWORKS = [341, 403]
 export const BSOLO = [150.67, 170.8]       // 20 s hero-only solo: the shot hero comes back to life
 
 /* global __LAYOUT__ */

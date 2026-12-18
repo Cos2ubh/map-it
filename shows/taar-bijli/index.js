@@ -5,6 +5,7 @@
 // coal embers, a coal train passing, a rusty WASSEYPUR signboard, and a power cut at the end.
 import * as T from 'three'
 import {DURATION, ORDER, ID, MAX_ID, GAPS, STANDOFF, HERO_SHOT, MG, SHATTER, TRAINS, POWERCUT, BSOLO, layout,
+  SCAN, TRACER, TITLES, LEVITATE, LASERS, MELT, FIREWORKS, drums,
   presence, energyAt, bandsAt, beatAt, recentShots, song} from './score.js'
 import * as F from './features.js'
 export {default as track} from './track.mp3'
@@ -34,12 +35,27 @@ signCanvas.width = 1024; signCanvas.height = 300
   g.font = 'bold 54px "Arial Black", sans-serif'; g.fillText('— DHANBAD —', 512, 250)
 }
 const signTex = new T.CanvasTexture(signCanvas)
+// v10: the title that slams onto the wall1
+const titleCanvas = document.createElement('canvas')
+titleCanvas.width = 1024; titleCanvas.height = 256
+{
+  const g = titleCanvas.getContext('2d')
+  g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 256)
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'
+  g.font = 'bold 190px Impact, "Arial Black", sans-serif'; g.fillText('TAAR BIJLI', 512, 132)
+}
+const titleTex = new T.CanvasTexture(titleCanvas)
 
 const NS = Math.max(1, F.wall5)
 const arr = (n, v = 0) => ({value: new Array(n).fill(v)})
 const vecs = (n, f) => ({value: Array.from({length: n}, f)})
 export const uniforms = {
-  feat: {value: featTex}, sign: {value: signTex},
+  feat: {value: featTex}, sign: {value: signTex}, titleTex: {value: titleTex},
+  kick: {value: 0}, snare: {value: 0}, hat: {value: 0}, kickBig: {value: 0}, drumGate: {value: 0},
+  scanY: {value: -999}, wire: {value: 0}, tracer: {value: -1}, tracerA: {value: new T.Vector4()},
+  titleT: {value: -1}, titleRect: {value: new T.Vector4(1480, 300, 330, 82)}, lev: {value: 0}, liftPx: {value: 0},
+  laserOn: {value: 0}, laserMode: {value: 0}, laserO: {value: new T.Vector4()}, melt: {value: 0},
+  glitch: {value: 0}, glitchSeed: {value: 0}, fw: vecs(3, () => new T.Vector4(0, 0, 99, 0)),
   sec: arr(12), eq: arr(NS + 1), bounce: arr(3), noteDT: arr(4, -1), noteLane: arr(4),
   holes: vecs(12, () => new T.Vector4(0, 0, 99, 0)),
   arcs: vecs(2, () => new T.Vector4(0, 0, 0, 0)), arcAge: arr(2, 99), arcSeed: arr(2),
@@ -97,6 +113,19 @@ const SOLO_STEPS = ['hero', 'wall1', null, 'slab', 'seats', null, 'block1', 'blo
   'top1', 'wall5', null, 'wall3', 'ledges', null, 'hero', 'wall1', 'all']
 const SOLO_GROUPS = {seats: ['seat1', 'seat2', 'seat3'], ledges: ['ledge1', 'ledge2'], top1: ['top1', 'top2']}
 const firstBeat = t0 => song.beats.findIndex(x => x >= t0)
+
+// v10: latest drum hit envelope (strength-weighted, decays at rate k)
+function hitEnv(list, t, k, minS = 0) {
+  let lo = 0, hi = list.length
+  while (lo < hi) { const m = (lo + hi) >> 1; if (list[m][0] <= t) lo = m + 1; else hi = m }
+  let best = 0
+  for (let i = lo - 1; i >= 0 && t - list[i][0] < 1; i--) if (list[i][1] >= minS) best = Math.max(best, Math.exp(-(t - list[i][0]) * k) * list[i][1])
+  return best
+}
+const inRuns = (t, runs) => runs.reduce((m, [a, z]) => Math.max(m, Math.min(ramp(t, a - .4, a + .2), 1 - ramp(t, z - .3, z + .2))), 0)
+// fireworks: launched on strong kicks in the finale, at least 1.1 s apart
+const FW = []
+for (const [kt, ks] of drums.kicks) if (kt >= FIREWORKS[0] && kt < FIREWORKS[1] && ks >= .7 && (!FW.length || kt - FW[FW.length - 1] >= 1.1)) FW.push(kt)
 
 export function frame({seconds: t, uniforms: u}) {
   if (box.slab) u.slabBox.value.set(...box.slab)
@@ -179,6 +208,36 @@ export function frame({seconds: t, uniforms: u}) {
   u.eqBars.value = presence('peak', t) + presence('rampage2', t) * .6 + presence('finale', t)
   u.shatterT.value = t >= SHATTER && t < SHATTER + 8 ? t - SHATTER : -1
 
+  // ===== v10 =====
+  u.kick.value = hitEnv(drums.kicks, t, 9)
+  u.snare.value = hitEnv(drums.snares, t, 10)
+  u.hat.value = hitEnv(drums.hats, t, 20)
+  u.kickBig.value = hitEnv(drums.kicks, t, 6, .65)
+  u.drumGate.value = big * (1 - cut) * (1 - u.standoff.value) * (t < POWERCUT ? 1 : 0)
+  u.scanY.value = t >= SCAN[0] && t < SCAN[1] + .6 ? -40 + (t - SCAN[0]) / (SCAN[1] - SCAN[0]) * 1160 : -999
+  u.wire.value = ramp(t, SCAN[0], SCAN[0] + .3) * (1 - ramp(t, 12.4, 13.6))
+  u.tracer.value = t >= TRACER[0] && t < TRACER[1] ? (t - TRACER[0]) / (TRACER[1] - TRACER[0]) : -1
+  if (box.hero) u.tracerA.value.set(1890, 360, box.hero[0], box.hero[1] - box.hero[3] * .3)
+  u.titleT.value = -1
+  for (const a of TITLES) if (t >= a && t < a + 3.2) u.titleT.value = t - a
+  if (box.wall1) { const [cx, cy, hw, hh] = box.wall1, w = Math.min(hw * .85, 400); u.titleRect.value.set(cx, cy - hh * .3, w, w / 4) }
+  u.lev.value = inRuns(t, LEVITATE)
+  u.liftPx.value = 12 + 46 * u.kickBig.value + 8 * u.kick.value
+  u.laserOn.value = inRuns(t, LASERS) * (1 - cut)
+  u.laserMode.value = drums.snares.filter(x => x[0] <= t && x[1] > .6).length % 5   // formation changes on big snares
+  if (box.hero && box.block1) u.laserO.value.set(box.hero[0], box.hero[1] - box.hero[3], box.block1[0], box.block1[1] - box.block1[3])
+  u.melt.value = presence('warzone', t) * (1 - cut)
+  u.glitch.value = t >= MG[0] && t < MG[1] + .4 ? 1 : 0
+  u.glitchSeed.value = Math.floor(t * 15)
+  for (const f of u.fw.value) f.set(0, 0, 99, 0)
+  let fi = 0
+  for (let i = FW.length - 1; i >= 0 && fi < 3; i--) {
+    const age = t - FW[i]
+    if (age < 0 || age > 2.6) continue
+    const [cx, cy, hw, hh] = box.wall1 ?? [1480, 450, 440, 450]
+    u.fw.value[fi++].set(cx - hw * .8 + h1(i * 3.1) * hw * 1.6, 110 + h1(i * 7.7) * 300, age, h1(i * 1.3))
+  }
+
   // Spotlight solos
   u.soloOn.value.fill(0); u.soloActive.value = 0; u.soloSlab.value = 0; u.soloAll.value = 0
   for (const [a, z] of SOLO_RUNS) {
@@ -208,7 +267,9 @@ export function frame({seconds: t, uniforms: u}) {
 }
 
 export const shader = /* glsl */`
-uniform sampler2D feat, sign;
+uniform sampler2D feat, sign, titleTex;
+uniform float kick, snare, hat, kickBig, drumGate, scanY, wire, tracer, titleT, lev, liftPx, laserOn, laserMode, melt, glitch, glitchSeed;
+uniform vec4 tracerA, titleRect, laserO, fw[3];
 uniform float sec[12], eq[${NS + 1}], bounce[3], noteDT[4], noteLane[4], arcAge[2], arcSeed[2];
 uniform vec4 holes[12], arcs[2];
 uniform float beatEnv, beatFrac, beatCount, beatIdx, energy, low, gapCut, warm, frames, pulseWave, flash, standoff,
@@ -624,9 +685,129 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     else c = EMBER * step(.985, hash(floor(P / 6.) + floor(s * 4.))) * 2.;
   }
 
+  // ===================== v10 =====================
+  // ----- Intro: a laser scan line sweeps down the room and leaves every object drawn in wireframe -----
+  if (wire > 0. && id != SLAB) {
+    float dy = P.y - scanY;
+    c += mix(CYAN, WHITE, .5) * exp(-dy * dy / 20.) * 3. * step(-500., scanY);
+    float age = max(0., -dy) / 165.;                         // seconds since the line passed this pixel
+    float passed = max(step(0., -dy) * step(-500., scanY), step(scanY, -900.));
+    float wf = smoothstep(9., 2., edge) * isEdge;
+    vec2 g = abs(fract(uv * vec2(9., 7.)) - .5);
+    float mesh = smoothstep(.47, .5, max(g.x, g.y));
+    c += CYAN * (wf * 1.8 + mesh * .45) * passed * max(exp(-age * .35), .35) * wire;
+  }
+  // ----- Drum layer: kick, snare and hi-hat each hit their own objects -----
+  if (drumGate > 0.) {
+    if (seats) c += hsv(hue + .55 + float(id) * .07, .9, 1.) * (.35 + relief * 1.5) * kick * 1.3 * drumGate;
+    if (id == SUB) c += mix(MAG, WHITE, kick) * kick * 1.6 * drumGate;
+    if (id == WALL4 || id == WALL2) c += ELEC * kick * .55 * drumGate;
+    if (id == WALL3) c += WHITE * detail * snare * 2.6 * drumGate;            // veins crack white on the snare
+    if (id == SLAB) c += WHITE * rim * snare * 2.2 * drumGate;
+    if (id == CTL || id == SLAB2) c += WHITE * snare * .9 * drumGate;
+    if (id == LEDGE1 || id == LEDGE2 || id == WALL1 || id == TOP1)
+      c += WHITE * step(.982, hash(floor(P / 5.) + floor(s * 30.))) * hat * 3.2 * drumGate;   // hi-hat glitter
+  }
+  // ----- The slab levitates: a drop shadow on the wall3 jumps out on every big kick -----
+  if (lev > 0. && (id == WALL3 || id == WALL5)) {
+    vec2 o = vec2(.45, .9) * liftPx;
+    float shd = smoothstep(liftPx * .35, -liftPx * .35, sdSlab(P - o)) * step(0., dSlab);
+    c = c * (1. - lev * .5) + vec3(.55, .6, .7) * .55 * lev * (1. - shd);    // lit wall
+    c *= 1. - shd * .95 * lev;                                                  // the shadow
+    c += ELEC * exp(-max(dSlab, 0.) / 6.) * (.6 + 1.5 * kickBig) * lev;           // glow under the slab
+  }
+  // ----- Heat haze in the war zone: the room's own outlines wobble and drip -----
+  if (melt > 0. && id != SLAB) {
+    vec2 dsp = vec2(sin(P.y * .045 + s * 4.) * 7., (noise(vec2(P.x * .012, s * .8)) - .3) * 22.) * (.5 + kick);
+    c += mix(EMBER, YEL, .3) * clamp((F(P + dsp).a - app) * 2.4, 0., 1.) * melt * 1.4;
+  }
+  // ----- Lasers: two fans, from the hero cap and the block1; formations change on big snares -----
+  if (laserOn > 0.) {
+    vec3 lc = vec3(0.);
+    for (int o = 0; o < 2; o++) {
+      vec2 O = o == 0 ? laserO.xy : laserO.zw;
+      for (int k = 0; k < 6; k++) {
+        float fk = float(k) - 2.5, m = laserMode;
+        float spread = m < 1. ? .5 : m < 2. ? .9 : m < 3. ? .25 : m < 4. ? 1.2 : .7;
+        float a = -1.5708 + fk * spread * .35 + sin(s * (1.1 + .3 * float(o)) + m * 1.7 + float(o) * 2.) * (m > 2.5 ? .9 : .45);
+        if (m > 3.5) a += sin(s * 6. + fk) * .25;                                 // scissor mode
+        vec2 dir = vec2(cos(a), sin(a)), d = P - O;
+        float along = dot(d, dir), dist = abs(d.x * dir.y - d.y * dir.x);
+        if (along < 0.) continue;
+        float ci = mod(float(k) + float(o) + floor(m), 3.);
+        vec3 bc = ci < 1. ? GREEN : ci < 2. ? RED : CYAN;
+        float smoke = .55 + .45 * noise(vec2(along * .012 - s * 2.5, float(k * 7 + o)));
+        lc += bc * (exp(-dist * dist / 3.) * 2.4 + exp(-dist / 12.) * .25) * smoke / (1. + along * .0007);
+      }
+    }
+    c += lc * laserOn * (.65 + 1.1 * hat + .5 * kick);
+  }
+  // ----- Fireworks over the finale, launched on the strongest kicks -----
+  for (int k = 0; k < 3; k++) {
+    vec4 w = fw[k];
+    if (w.z > 3.) continue;
+    float age = w.z;
+    if (age < .55) {                                                           // the rocket rising
+      vec2 rp = vec2(w.x + sin(age * 20.) * 3., mix(980., w.y, age / .55));
+      float dd = length(P - rp), tr = step(rp.y, P.y) * exp(-abs(P.x - rp.x) / 2.5) * exp(-(P.y - rp.y) / 90.);
+      c += WHITE * exp(-dd * dd / 20.) * 3. + EMBER * tr * 1.4;
+    } else {
+      float ba = age - .55;
+      vec2 cen = w.xy;
+      if (length(P - cen) > 420. + 80. * ba) continue;
+      vec3 fc = hsv(w.w, .85, 1.), fc2 = hsv(w.w + .5, .7, 1.);
+      for (int j = 0; j < 36; j++) {
+        float fj = float(j), an = fj / 36. * TAU + w.w * 9.;
+        float sp = 220. + 90. * h1(fj + w.w * 50.);
+        vec2 pp = cen + vec2(cos(an), sin(an)) * sp * (1. - exp(-ba * 2.4)) / 1.2 + vec2(0., 70. * ba * ba);
+        float dd = length(P - pp);
+        float tw = step(.25, h1(fj * 3.3 + floor(s * 18.)));               // crackle as it dies
+        c += mix(fc, fc2, step(18., fj)) * (exp(-dd * dd / 14.) * 3. + exp(-dd / 16.) * .25) * max(0., 1. - ba / 2.05) * (ba > 1.1 ? tw : 1.);
+      }
+      c += WHITE * exp(-length(P - cen) / 60.) * max(0., 1. - ba * 5.) * 2.;  // the bang
+    }
+  }
+  // ----- TAAR BIJLI slams onto the wall1 at the drop and at the peak -----
+  if (titleT >= 0. && (id == WALL1 || id == LEDGE1 || id == LEDGE2)) {
+    float sc = mix(2.6, 1., smoothstep(0., .16, titleT)) * (1. + .04 * kick);
+    vec2 jit = vec2(h1(floor(s * 30.)) - .5, h1(floor(s * 30.) + 3.) - .5) * 14. * max(0., 1. - titleT * 2.);
+    vec2 q = (P - titleRect.xy - jit) / (titleRect.zw * 2. * sc) + .5;
+    if (all(greaterThan(q, vec2(0.))) && all(lessThan(q, vec2(1.)))) {
+      float tx = texture(titleTex, vec2(q.x, 1. - q.y)).r;
+      float gl = (texture(titleTex, vec2(q.x + .006, 1. - q.y)).r + texture(titleTex, vec2(q.x - .006, 1. - q.y)).r +
+                  texture(titleTex, vec2(q.x, 1. - q.y + .02)).r + texture(titleTex, vec2(q.x, 1. - q.y - .02)).r) * .25;
+      float life = smoothstep(0., .08, titleT) * (1. - smoothstep(2.6, 3.2, titleT));
+      float fl = step(.15, h1(floor(s * 22.)));
+      c = mix(c, vec3(0.), tx * life * .7);
+      c += (WHITE * tx * 2.2 + ELEC * max(gl - tx * .8, 0.) * 2.5 * fl + mix(CYAN, MAG, q.x) * tx * snare) * life;
+    }
+  }
+  // ----- Machine-gun glitch: the room's own image torn into RGB-split slices -----
+  if (glitch > 0. && id != SLAB) {
+    float band = floor(P.y / (18. + 40. * h1(glitchSeed)));
+    float on2 = step(.45, h1(band * 1.7 + glitchSeed));
+    float gx = (h1(band + glitchSeed * 3.1) - .5) * 120.;
+    vec3 gc = vec3(F(P + vec2(gx + 8., 0.)).a, F(P + vec2(gx, 0.)).a, F(P + vec2(gx - 8., 0.)).a);
+    c = mix(c, gc * 1.7 * vec3(1., .6, .9), on2);
+    c += hsv(h1(band), 1., 1.) * step(.93, h1(band * 5.3 + glitchSeed)) * .8;
+  }
+
   // ===== Global: strobes, muzzle flash, standoff dark, power =====
   c += WHITE * strobe * .5 * on;
   if (standoff > 0. && id != SLAB && id != WALL3) c *= 1. - standoff * .85;
+  // ----- Bullet-time: the tracer round flies across the dark room into the hero -----
+  if (tracer >= 0.) {
+    vec2 A = tracerA.xy, Bp = tracerA.zw;
+    float e = tracer * tracer * (3. - 2. * tracer);
+    vec2 head = mix(A, Bp, e);
+    vec2 ab = head - A;
+    float tt = clamp(dot(P - A, ab) / max(dot(ab, ab), 1.), 0., 1.);
+    float dd = length(P - A - ab * tt);
+    float hd = length(P - head);
+    float ripple = .5 + .5 * sin(tt * 70. - s * 40.);
+    c += YEL * exp(-dd * dd / 6.) * pow(tt, 3.) * 2.2 + mix(WHITE, YEL, .3) * exp(-hd * hd / 40.) * 5.
+       + ELEC * exp(-dd / 25.) * ripple * pow(tt, 2.) * .7;
+  }
   c *= holeMask;
   c += mix(vec3(1., .95, .8), RED, mgRed * .5) * flash * (id == SLAB ? .3 : 1.);
 
