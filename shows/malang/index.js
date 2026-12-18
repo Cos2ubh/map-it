@@ -36,7 +36,7 @@ export const uniforms = {
   whirl: {value: 0}, caustic: {value: 0}, bsoloT: {value: -1}, bsoloB: {value: 0}, bLight: {value: 0},
   slabQ: {value: [0, 1, 2, 3].map(() => new T.Vector2())},
   slabBox: v4(480, 315, 290, 188), block1Box: v4(735, 646, 75, 102), subBox: v4(74, 708, 73, 102),
-  heroBox: v4(795, 891, 33, 118),
+  heroBox: v4(795, 891, 33, 118), wall1Box: v4(1410, 401, 508, 400),
 }
 
 const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x) }
@@ -75,6 +75,7 @@ export function frame({seconds: t, uniforms: u, surfaces}) {
     if (by.block1) u.block1Box.value.set(...by.block1)
     if (by.block2) u.subBox.value.set(...by.block2)
     if (by.hero) u.heroBox.value.set(...by.hero)
+    if (by.wall1) u.wall1Box.value.set(...by.wall1)
     boxesSet = true
   }
   SLABQ.forEach((p, i) => u.slabQ.value[i].set(p[0], p[1]))
@@ -167,7 +168,7 @@ uniform float beatEnv, beatCount, energy, low, gapCut, gapBlink, ribbon, ribbonF
   storm, lightning, waterY, splash, sun, night, burst, crashX, flash, fadeAll, hue, heroGlow, jelly, seaOn, whirl, caustic,
   bsoloT, bsoloB, bLight;
 uniform vec2 slabQ[4];
-uniform vec4 slabBox, block1Box, subBox, heroBox;
+uniform vec4 slabBox, block1Box, subBox, heroBox, wall1Box;
 
 const int WALL1 = ${ID.wall1}, WALL3 = ${ID.wall3}, SLAB = ${ID.slab}, WALL5 = ${ID.wall5},
   LEDGE1 = ${ID.ledge1}, LEDGE2 = ${ID.ledge2}, BLOCK3 = ${ID.block3}, BLOCK1 = ${ID.block1},
@@ -490,7 +491,12 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
 
   // ===== Light pours out of the hero (intro): a ribbon to the wall1 =====
   if (ribbon >= 0.) {
-    vec2 p0 = bTop, p1 = vec2(730., 560.), p2 = vec2(1010., 260.), p3 = vec2(1420., 430.);
+    // An arch from the hero's neck up and over onto the wall1, from the scanned outlines (on the
+    // s08 scan this is the original hand-placed curve: (730,560), (1010,260), (1420,430)).
+    vec2 p0 = bTop, p3 = wall1Box.xy + wall1Box.zw * vec2(.019, .073);
+    vec2 dv = p3 - p0;
+    float dl = length(dv);
+    vec2 p1 = p0 + vec2(-.0237 * dv.x, -.312 * dl), p2 = p0 + .3917 * dv + vec2(0., -.514 * dl);
     float g = 0.;
     for (int i = 0; i < 28; i++) {
       float u = float(i) / 27. * ribbon;
