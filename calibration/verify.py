@@ -85,6 +85,11 @@ def verify(series, folder):
         raise ValueError("Saved layout and camera scan have different projector sizes")
     plan["projector"] = size
     support = measured_support(scan)
+    # Specular objects (a dark face) decode only in speckles. A surface marked
+    # "fillSupport" trusts its traced outline instead; check its placement with a lit-only photo.
+    for part in plan["surfaces"]:
+        if part.get("fillSupport"):
+            support |= cv2.fillPoly(np.zeros(support.shape, np.uint8), [np.int32(part["outline"])], 1) > 0
     atlas, grid = build(plan, support)
     owner = atlas[:,:,0].copy()
     labels = camera_view(scan, owner)
@@ -114,7 +119,11 @@ def verify(series, folder):
     write_report(folder/"check.json", dict(series=series.name, surfaces=readings))
     if any((row["medianChange"] or 0) < 3 for row in readings):
         raise ValueError("Missing or weak response on a target. Inspect the check images and rescan.")
-    weak = [row["name"] for row in readings if (row["gridCorrelation"] or 0) < .2]
+    # Glass refracts the grid, and small, glossy, dark or blurred objects can't resolve it.
+    # Glass surfaces and any surface with a "gridExempt" reason skip only the grid test (they
+    # still need the light response above); check their placement with a lit-only photo.
+    exempt = {part["name"] for part in plan["surfaces"] if part.get("material") == "glass" or part.get("gridExempt")}
+    weak = [row["name"] for row in readings if row["name"] not in exempt and (row["gridCorrelation"] or 0) < .2]
     if weak:
         raise ValueError("Missing or mismatched grid on: " + ", ".join(weak) +
                          ". Inspect expected.png and observed.png and repeat the check.")
