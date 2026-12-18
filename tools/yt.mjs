@@ -1,17 +1,44 @@
-// YouTube helper for the output Edge (CDP 9333). The YouTube window lives on the LAPTOP screen.
+// YouTube helper. YouTube runs in its own Google Chrome profile (.run/chrome-youtube-profile, DevTools
+// on 9334), started here when needed. Sign in to YouTube in that window once with a YouTube Premium
+// account and it stays signed in, so there are no ads. YT_CDP points the tools at another browser.
+// The YouTube window lives on the LAPTOP screen.
 // Nothing is downloaded or recorded: the analysis pass only stores music features (band levels,
 // loudness) sampled while the video plays, silently, through Web Audio inside the YouTube page.
+//   node yt.mjs account                 -> {loggedIn, premium} for the YouTube window (opens Chrome if needed)
+//   node yt.mjs signin                  -> shows the window on Google's sign-in page for YouTube
 //   node yt.mjs search "<query>"        -> top results (title | channel | length | url)
 //   node yt.mjs load <watch-url>        -> open/navigate the YouTube window, wait out ads, pause at 0
 //   node yt.mjs analyze <out.json>      -> silent full pass, writes ~100 Hz features
 //   node yt.mjs state | play | pause | seek <s> | mute | unmute
 import {createRequire} from 'node:module'
-import {writeFileSync} from 'node:fs'
+import {writeFileSync, existsSync, mkdirSync} from 'node:fs'
+import {spawn} from 'node:child_process'
+import path from 'node:path'
+import {fileURLToPath} from 'node:url'
 const require = createRequire(new URL('../package.json', import.meta.url))
 const {chromium} = require('playwright-core')
 
 const [cmd, arg] = process.argv.slice(2)
-const browser = await chromium.connectOverCDP('http://127.0.0.1:9333')
+const CDP_URL = process.env.YT_CDP ?? 'http://127.0.0.1:9334'
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
+const up = () => fetch(CDP_URL + '/json/version', {signal: AbortSignal.timeout(1200)}).then(() => true, () => false)
+async function startChrome() {
+  const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', process.env.LOCALAPPDATA + '/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(existsSync)
+  if (!exe) throw Error('Google Chrome not found')
+  const profile = path.join(root, '.run', 'chrome-youtube-profile')   // never the everyday profile: Chrome
+  mkdirSync(profile, {recursive: true})                               // refuses DevTools on that one
+  spawn(exe, ['--user-data-dir=' + profile, '--remote-debugging-port=' + new URL(CDP_URL).port, '--no-first-run',
+    '--no-default-browser-check', '--window-position=80,60', '--window-size=1280,820', 'https://www.youtube.com/'],
+    {detached: true, stdio: 'ignore'}).unref()
+  for (let i = 0; i < 80 && !(await up()); i++) await new Promise(r => setTimeout(r, 250))
+  if (!(await up())) throw Error('Chrome did not open')
+}
+if (!(await up())) {
+  if (process.env.YT_CDP) throw Error('no browser on ' + CDP_URL)
+  await startChrome()
+}
+const browser = await chromium.connectOverCDP(CDP_URL)
 const ctx = browser.contexts()[0]
 let page = ctx.pages().find(p => p.url().includes('youtube.com'))
 
@@ -30,17 +57,50 @@ const vid = () => page.evaluate(() => {
   return v ? {t: v.currentTime, d: v.duration, paused: v.paused, muted: v.muted, ad: !!mp?.classList.contains('ad-showing'),
     title: document.title, url: location.href} : null
 })
-async function waitAds(maxS = 120) {
+// Ads are muted while they run, skipped when YouTube allows it, and kept playing if they get paused
+// (a paused ad never ends). The video is unmuted again once the song itself is up.
+const SKIP = '.ytp-skip-ad-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button, [class*="skip-ad-button"]'
+async function waitAds(maxS = 150) {
   for (let i = 0; i < maxS * 2; i++) {
     const s = await vid()
-    if (s && !s.ad && s.d > 0) return s
-    await page.evaluate(() => document.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button')?.click())
+    if (s && !s.ad && s.d > 0) {
+      await page.evaluate(() => { document.querySelector('video').muted = false })
+      return s
+    }
+    await page.evaluate(() => {
+      const v = document.querySelector('video')
+      if (v && document.querySelector('#movie_player')?.classList.contains('ad-showing')) { v.muted = true; if (v.paused) v.play().catch(() => {}) }
+    })
+    // a real (trusted) click: YouTube may ignore a scripted .click() on Skip
+    const skip = page.locator(SKIP).first()
+    if (await skip.isVisible().catch(() => false)) await skip.click({timeout: 1500}).catch(() => {})
     await page.waitForTimeout(500)
   }
   throw Error('ad did not finish')
 }
 
-if (cmd === 'search') {
+async function showWindow() {
+  const s = await browser.newBrowserCDPSession(), ps = await ctx.newCDPSession(page)
+  const {targetInfo} = await ps.send('Target.getTargetInfo')
+  const {windowId} = await s.send('Browser.getWindowForTarget', {targetId: targetInfo.targetId})
+  await s.send('Browser.setWindowBounds', {windowId, bounds: {windowState: 'normal'}})
+  await page.bringToFront()
+}
+
+if (cmd === 'account') {
+  await ensurePage()
+  if (!page.url().includes('youtube.com')) await page.goto('https://www.youtube.com/', {waitUntil: 'domcontentloaded'})
+  await page.waitForFunction(() => window.ytcfg?.data_?.LOGGED_IN !== undefined, null, {timeout: 20000}).catch(() => {})
+  console.log(JSON.stringify(await page.evaluate(() => ({
+    loggedIn: window.ytcfg?.data_?.LOGGED_IN === true,
+    premium: /PREMIUM/i.test(JSON.stringify(window.ytInitialData?.topbar?.desktopTopbarRenderer?.logo ?? {})),
+  }))))
+} else if (cmd === 'signin') {
+  await ensurePage()
+  await page.goto('https://accounts.google.com/ServiceLogin?service=youtube&continue=' + encodeURIComponent('https://www.youtube.com/'))
+  await showWindow()
+  console.log('sign in to YouTube in the Chrome window')
+} else if (cmd === 'search') {
   await ensurePage()
   await page.goto('https://www.youtube.com/results?search_query=' + encodeURIComponent(arg), {waitUntil: 'domcontentloaded'})
   await page.waitForSelector('ytd-video-renderer', {timeout: 20000})
@@ -53,7 +113,8 @@ if (cmd === 'search') {
   await ensurePage()
   await page.goto(arg, {waitUntil: 'domcontentloaded'})
   await page.waitForSelector('video', {timeout: 30000})
-  await page.mouse.click(640, 300).catch(() => {})                   // a trusted gesture so audio may start
+  await page.keyboard.press('Shift').catch(() => {})                 // a trusted gesture so audio may start
+                                                                     // (a click on the player would pause it, or open an ad)
   const s = await waitAds()
   await page.evaluate(() => { const v = document.querySelector('video'); v.pause(); v.currentTime = 0 })
   console.log(JSON.stringify(await vid()))
