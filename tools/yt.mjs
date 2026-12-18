@@ -19,6 +19,17 @@ const require = createRequire(new URL('../package.json', import.meta.url))
 const {chromium} = require('playwright-core')
 
 const [cmd, arg] = process.argv.slice(2)
+// Don't pull the tab from under a running show or another tool (the launcher's own calls are allowed).
+if (cmd !== 'state' && process.env.YT_LAUNCHER !== '1') {
+  const { tabHolder } = await import('./yt-busy.mjs')
+  const h = tabHolder()
+  if (h) { console.error(`YouTube is busy (${h.what}, pid ${h.pid}), so I'm not touching it`); process.exit(3) }
+  const st = await fetch('http://127.0.0.1:8430/api/state', {signal: AbortSignal.timeout(1500)}).then(r => r.json()).catch(() => null)
+  if (st?.ytTab && ['starting', 'playing', 'paused'].includes(st.phase)) {
+    console.error(`the launcher is ${st.phase} "${st.id}" from this YouTube tab, so I'm not touching it`); process.exit(3)
+  }
+}
+if (['load', 'analyze', 'search'].includes(cmd)) (await import('./yt-busy.mjs')).holdTab(cmd)
 const CDP_URL = process.env.YT_CDP ?? 'http://127.0.0.1:9334'
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const up = () => fetch(CDP_URL + '/json/version', {signal: AbortSignal.timeout(1200)}).then(() => true, () => false)
