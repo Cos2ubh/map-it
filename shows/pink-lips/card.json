@@ -1,0 +1,17 @@
+{
+  "order": 7,
+  "subtitle": "Meet Bros Anjjan ft. Khushboo Grewal",
+  "glyph": "P",
+  "tagline": "Glam neon club: a PINK LIPS sign that lights up every chorus, glossy lips on the walls, holographic chrome, concert beams and a perfume-bottle solo.",
+  "colors": [
+    "#ff0a78",
+    "#ff5ec4",
+    "#ffd1e8"
+  ],
+  "music": {
+    "source": "youtube",
+    "by": "Meet Bros Anjjan ft. Khushboo Grewal",
+    "url": "https://www.youtube.com/watch?v=3ly6_w9uAkw",
+    "player": "chrome"
+  }
+}
