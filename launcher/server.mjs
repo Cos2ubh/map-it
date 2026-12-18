@@ -13,7 +13,7 @@
 import http from 'node:http'
 import {spawn} from 'node:child_process'
 import {createHash} from 'node:crypto'
-import {readFileSync, existsSync, statSync, readdirSync} from 'node:fs'
+import {readFileSync, existsSync, statSync, readdirSync, mkdirSync, writeFileSync} from 'node:fs'
 import {performance} from 'node:perf_hooks'
 import path from 'node:path'
 import {createRequire} from 'node:module'
@@ -35,6 +35,9 @@ const log = (...a) => console.log(new Date().toTimeString().slice(0, 8), ...a)
 function signature() {
   const files = ['scene/verification.json', 'scene/layout.json', 'show/features.js'].map(f => path.join(root, f))
   for (const id of listShows()) for (const f of readdirSync(path.join(root, 'shows', id))) files.push(path.join(root, 'shows', id, f))
+  files.push(path.join(root, '.run', 'playlist.json'))
+  const inboxDir = path.join(root, '.run', 'inbox')
+  if (existsSync(inboxDir)) for (const v of readdirSync(inboxDir)) files.push(path.join(inboxDir, v, 'song.json'))
   const h = createHash('sha1')
   for (const f of files) { try { const s = statSync(f); h.update(f + s.size + ':' + s.mtimeMs) } catch { h.update(f) } }
   return h.digest('hex').slice(0, 12)
@@ -63,7 +66,11 @@ function readLibrary() {
       missing: imports.filter(f => f !== 'features.js' && !existsSync(path.join(dir, f))),
     }
   }).sort((a, b) => a.order - b.order || a.title.localeCompare(b.title))
-  return {shows, scan: {series: scan.series ?? null, check: scan.check ?? null, approved: scan.approved === true,
+  const pl = readJson(path.join(root, '.run', 'playlist.json'))
+  const withShow = new Set(shows.map(s => s.music.url && new URL(s.music.url).searchParams.get('v')).filter(Boolean))
+  const inbox = (pl?.songs ?? []).filter(x => !withShow.has(x.videoId))
+    .map(x => ({...x, analysed: existsSync(path.join(root, '.run', 'inbox', x.videoId, 'song.json'))}))
+  return {shows, inbox, playlist: pl ? {name: pl.name, found: !!pl.id, fetchedAt: pl.fetchedAt} : null, scan: {series: scan.series ?? null, check: scan.check ?? null, approved: scan.approved === true,
     objects: layout.surfaces?.length ?? 0, texture: existsSync(path.join(root, 'show', 'features.js'))}}
 }
 let cache = {version: null, lib: null}
@@ -346,6 +353,7 @@ async function play(id, client) {
       } else await until(token, async () => sync.playing || (await syncTick(), sync.playing), 5000, 'The show did not follow YouTube')
     }
     if (!run.embedded && show.music.source === 'youtube') {
+      if (job) stopJob()
       step('Opening the song on YouTube (Chrome)')
       await ensureYouTube(token, show.music.url)
       step('Syncing to YouTube')
@@ -402,10 +410,13 @@ async function ytState() {
   ytCache = {at: Date.now(), v}
   return v
 }
+// The page reloads itself when the launcher's own code changes (or the launcher restarts).
+const BOOT = Date.now()
+const uiVersion = () => BOOT + ':' + ['index.html', 'app.js'].map(f => { try { return statSync(path.join(here, f)).mtimeMs } catch { return 0 } }).join(':')
 async function state() {
   const lib = library(), show = lib.shows.find(s => s.id === run.id)
   const out = {id: run.id, phase: run.phase, step: run.step, error: run.error, warn: run.warn, time: null,
-    version: lib.version, player}
+    version: lib.version, ui: uiVersion(), player, job: job ? {kind: job.kind, videoId: job.videoId, since: job.since} : null}
   if (run.embedded) out.sync = {seeks: sync.seeks, drift: sync.ema === null ? null : +sync.ema.toFixed(3)}
   if (!show || run.phase !== 'live') return out
   if (run.embedded) {
@@ -434,6 +445,68 @@ async function state() {
   }
   return out
 }
+
+// ---------- the playlist: refreshed every few minutes; new songs analysed while YouTube is free ----------
+// Analysis is the silent feature pass from tools/yt.mjs (Web Audio, nothing reaches the speakers, nothing
+// is recorded), then tools/analyze_features.py. Results go to .run/inbox/<videoId>/ for building a show.
+const PLAYLIST = process.env.SHOWS_PLAYLIST ?? 'Claude'
+const PY = path.join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
+let job = null                                        // {kind: 'playlist' | 'analyse', videoId, child, since}
+const chromeShowBusy = () => {                         // a separate-Chrome YouTube show needs the YouTube tab
+  const show = run.id && library().shows.find(x => x.id === run.id)
+  return show?.music.source === 'youtube' && !run.embedded && ['starting', 'live'].includes(run.phase)
+}
+function stopJob() { if (job?.child) { preempted = true; job.child.kill(); log('stopped ' + job.kind + ' to free YouTube') } job = null }
+function jobStep(kind, videoId, args, ms, cmd = process.execPath) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(cmd, args, {cwd: root, windowsHide: true})
+    job = {kind, videoId, child, since: Date.now()}
+    let out = ''
+    child.stdout.on('data', d => { out += d })
+    child.stderr.on('data', d => { out += d })
+    const timer = setTimeout(() => child.kill(), ms)
+    child.on('exit', code => {
+      clearTimeout(timer)
+      if (job?.child === child) job = null
+      code === 0 ? resolve(out) : reject(Error(out.trim().split('\n').filter(l => /error/i.test(l))[0] || kind + ' failed'))
+    })
+  })
+}
+let lastPlaylist = 0, ticking = false
+async function backgroundTick() {
+  if (ticking || job || run.phase === 'starting' || chromeShowBusy()) return
+  ticking = true
+  try { if (await isUp(YT_CDP)) await backgroundWork() } finally { ticking = false }
+}
+async function backgroundWork() {
+  let song = null
+  try {
+    if (Date.now() - lastPlaylist > 3 * 60000) {
+      lastPlaylist = Date.now()
+      await jobStep('playlist', null, [path.join(root, 'tools', 'playlist.mjs'), PLAYLIST], 60000)
+      return
+    }
+    song = library().inbox.find(x => !x.analysed && x.playable !== false && !failed.has(x.videoId))
+    if (!song) return
+    const dir = path.join(root, '.run', 'inbox', song.videoId)
+    mkdirSync(dir, {recursive: true})
+    writeFileSync(path.join(dir, 'info.json'), JSON.stringify(song, null, 1))
+    log('analysing "' + song.title + '" (silent, about ' + Math.round((song.seconds ?? 240) / 60) + ' min)')
+    const ms = ((song.seconds ?? 600) + 180) * 1000
+    await jobStep('analyse', song.videoId, [path.join(root, 'tools', 'yt.mjs'), 'load', song.url], 200000)
+    await jobStep('analyse', song.videoId, [path.join(root, 'tools', 'yt.mjs'), 'analyze', path.join(dir, 'features.json')], ms)
+    await jobStep('analyse', song.videoId, ['-I', path.join(root, 'tools', 'analyze_features.py'), path.join(dir, 'features.json'),
+      path.join(dir, 'song.json'), path.join(dir, 'drums.json'), path.join(dir, 'plot.png')], 300000, PY)
+    log('analysed "' + song.title + '"')
+  } catch (error) {
+    log('background:', error.message)
+    if (song && !preempted) failed.add(song.videoId)  // stopped for a show: try again later; failed: skip this run
+    preempted = false
+  }
+}
+const failed = new Set()                              // songs whose analysis failed this run (retried after a restart)
+let preempted = false
+setInterval(backgroundTick, 5000)
 
 // ---------- http ----------
 const files = {'/': ['index.html', 'text/html; charset=utf-8'], '/app.js': ['app.js', 'text/javascript; charset=utf-8']}
@@ -478,6 +551,7 @@ const server = http.createServer(async (req, res) => {
       return send(200, await state())
     }
     if (url.pathname === '/api/pause') { await pause(); return send(200, await state()) }
+    if (url.pathname === '/api/refresh') { lastPlaylist = Math.min(lastPlaylist, Date.now() - 2.75 * 60000); return send(200, {ok: true}) }
     return send(404, {error: 'not found'})
   } catch (error) {
     log('error', error.message)

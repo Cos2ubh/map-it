@@ -8,8 +8,8 @@ const ICON = {
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect fill="currentColor" x="6" y="4.5" width="4.2" height="15" rx="1.3"/><rect fill="currentColor" x="13.8" y="4.5" width="4.2" height="15" rx="1.3"/></svg>',
 }
 const SCENE_NAMES = {breakdn: 'breakdown', machinegun: 'machine gun', rampage2: 'rampage again'}
-let lib = null, state = {phase: 'idle'}, version = null, offline = false, busy = false
-const rows = new Map()
+let lib = null, state = {phase: 'idle'}, version = null, offline = false, busy = false, ui = null
+const rows = new Map(), chips = new Map()
 
 // ---------- YouTube in this page ----------
 // The launcher asks the page that pressed Play to host the player (state.player). That page shows the
@@ -119,6 +119,25 @@ function build() {
   scan.lastElementChild.textContent = !s.approved ? 'No approved scan' : !s.texture ? 'Scan ' + s.series + ' · no room texture'
     : 'Scan ' + s.series + '  ·  ' + s.objects + ' objects'
   $('#synced').textContent = 'Synced with shows/ at ' + new Date().toTimeString().slice(0, 5)
+  // songs from the playlist that don't have a show yet
+  const inbox = $('#inbox'), ilist = $('#inbox-list'), pl = lib.playlist
+  ilist.replaceChildren()
+  chips.clear()
+  inbox.hidden = !pl
+  if (pl) {
+    $('#pl-name').textContent = pl.name || 'Claude'
+    $('#inbox-hint').textContent = !pl.found
+      ? 'Make a playlist called "Claude" on YouTube or YouTube Music and add songs. They show up here, and each one becomes a show.'
+      : !lib.inbox.length ? 'Every song in the playlist has its show. Add more and they show up here.'
+      : 'Waiting for their show. Each song is first listened to silently, so its show can follow the beats.'
+    for (const song of lib.inbox) {
+      const li = el('li', 'song'), info = el('div'), chip = el('span', 'chip')
+      info.append(el('b', null, song.title), el('small', null, [song.artist, song.seconds ? clock(song.seconds) : null].filter(Boolean).join('  ·  ')))
+      li.append(el('div', 'tile', (song.title || '?').trim()[0]?.toUpperCase() ?? '?'), info, chip)
+      ilist.append(li)
+      chips.set(song.videoId, {chip, song})
+    }
+  }
 }
 
 function paint() {
@@ -159,6 +178,11 @@ function paint() {
   statusEl.replaceChildren(document.createTextNode(text))
   if (state.phase === 'starting') statusEl.append(el('span', 'dots'))
   for (const r of rows.values()) r.button.disabled = offline || r.show.missing.length > 0
+  for (const [id, {chip, song}] of chips) {
+    const busy = state.job?.kind === 'analyse' && state.job.videoId === id
+    chip.className = 'chip' + (busy ? ' busy' : song.analysed ? ' ready' : '')
+    chip.textContent = busy ? 'Listening…' : song.analysed ? 'Ready for its show' : 'Waiting'
+  }
 }
 
 async function toggle(id) {
@@ -194,6 +218,9 @@ async function poll() {
     }
     if (!busy) state = next
     applyPlayer(next.player)
+    // new launcher code: reload, unless this page is playing the music right now
+    ui ??= next.ui
+    if (next.ui !== ui && !(yt.player && yt.player.getPlayerState?.() === 1)) location.reload()
   } catch { offline = true }
   if (lib) paint()
   setTimeout(poll, 500)
@@ -205,4 +232,5 @@ addEventListener('keydown', event => {
   const id = state.id ?? lib?.shows[0]?.id
   if (id) toggle(id)
 })
+fetch('/api/refresh', {method: 'POST', headers: {'X-Shows': '1'}}).catch(() => {})   // look at the playlist soon
 poll()
