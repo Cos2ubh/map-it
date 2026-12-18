@@ -8,6 +8,13 @@ import {DURATION, ORDER, ID, MAX_ID, GAPS, STANDOFF, BOTTLE_SHOT, MG, SHATTER, T
   SCAN, TRACER, TITLES, LEVITATE, LASERS, MELT, FIREWORKS, drums,
   presence, energyAt, bandsAt, beatAt, recentShots, song} from './score.js'
 import * as F from './features.js'
+import {makeStage} from '../effects/stage.js'
+import stageSong from './song.json'
+import stageDrums from './drums.json'
+
+// the shared stage layer: scan-and-identify, 5 s object solos, the door act (effects/stage.js)
+const STAGE = makeStage({song: stageSong, drums: stageDrums, F,
+  plan: {"colors":["#60a5fa","#ef4444","#facc15"],"blocks":[{"at":58.4,"identify":8,"beats":8,"solos":["door","tv","subwoofer","ps","slats"]},{"at":296,"identify":0,"beats":8,"solos":["candles","flowers","bottle","shelves","marble"]}],"door":[205,215]}})
 export {default as track} from './track.mp3'
 
 export const title = 'Taar Bijli'
@@ -50,6 +57,7 @@ const NS = Math.max(1, F.slats)
 const arr = (n, v = 0) => ({value: new Array(n).fill(v)})
 const vecs = (n, f) => ({value: Array.from({length: n}, f)})
 export const uniforms = {
+  ...STAGE.uniforms,
   feat: {value: featTex}, sign: {value: signTex}, titleTex: {value: titleTex},
   kick: {value: 0}, snare: {value: 0}, hat: {value: 0}, kickBig: {value: 0}, drumGate: {value: 0},
   scanY: {value: -999}, wire: {value: 0}, tracer: {value: -1}, tracerA: {value: new T.Vector4()},
@@ -129,6 +137,7 @@ const FW = []
 for (const [kt, ks] of drums.kicks) if (kt >= FIREWORKS[0] && kt < FIREWORKS[1] && ks >= .7 && (!FW.length || kt - FW[FW.length - 1] >= 1.1)) FW.push(kt)
 
 export function frame({seconds: t, uniforms: u}) {
+  STAGE.frame(t, u)
   if (box.tv) u.tvBox.value.set(...box.tv)
   TVQ.forEach((p, i) => u.tvQ.value[i].set(p[0], p[1])); u.tvPerim.value = TVPERIM
   if (box.ps) u.psBox.value.set(...box.ps)
@@ -267,7 +276,7 @@ export function frame({seconds: t, uniforms: u}) {
   } else { u.power.value = 1; u.bulbsAlive.value = 1 }
 }
 
-export const shader = /* glsl */`
+const SHOW_SHADER = /* glsl */`
 uniform sampler2D feat, sign, titleTex;
 uniform float kick, snare, hat, kickBig, drumGate, scanY, wire, tracer, titleT, lev, liftPx, laserOn, laserMode, melt, glitch, glitchSeed;
 uniform vec4 tracerA, titleRect, laserO, fw[3];
@@ -872,3 +881,5 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
   c *= power;
   return c;
 }`
+
+export const shader = STAGE.wrap(SHOW_SHADER)

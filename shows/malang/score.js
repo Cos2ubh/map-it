@@ -30,6 +30,8 @@ export const NAMES = ['curtain', 'door', 'marble', 'tv', 'slats', 'shelf1', 'she
   'sofaback2', 'bottle', 'leftwall', 'pillar', 'subwoofer', 'glass', 'flowers', 'vase', 'mac', 'controller']
 export const ID = Object.fromEntries(NAMES.map(n => [n, layout.surfaces.find(s => s.name === n)?.id ?? 0]))
 if (!ID.curtain) ID.curtain = ID.door   // no curtain in the room: the door is the big canvas now
+if (!ID.sofaback1) ID.sofaback1 = ID.sofaseat   // only the sofa arm is in the light now
+if (!ID.sofaback2) ID.sofaback2 = ID.sofaseat
 export const MAX_ID = Math.max(20, ...layout.surfaces.map(s => s.id)) + 1
 export {layout}
 

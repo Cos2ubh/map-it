@@ -6,6 +6,11 @@ import {BAR, DURATION, ORDER, ID, MAX_ID, PS_SYMBOLS, TV_ON, IMPACTS, SHATTER, S
   presence, kickOn, inSec} from './score.js'
 import {bandLevels} from './music.js'
 import * as F from './features.js'
+import {makeStage} from '../effects/stage.js'
+
+// the shared stage layer: scan-and-identify, 5 s object solos, the door act (effects/stage.js)
+const STAGE = makeStage({song: null, drums: undefined, F,
+  plan: {"colors":["#22d3ee","#a855f7","#f43f5e"],"bpm":120,"duration":240,"blocks":[{"at":96,"identify":8,"beats":10,"solos":["door","tv","ps","subwoofer","bottle"]}],"door":[170,180]}})
 export {renderAudio} from './music.js'
 
 export const title = 'Breakout'
@@ -25,6 +30,7 @@ featTex.needsUpdate = true
 const NS = Math.max(1, F.slats)
 const arr = (n, v = 0) => ({value: new Array(n).fill(v)})
 export const uniforms = {
+  ...STAGE.uniforms,
   feat: {value: featTex},
   sec: arr(8), reveal: arr(MAX_ID), lockFlash: arr(MAX_ID), strobe: arr(MAX_ID), wireO: arr(MAX_ID, 1),
   eq: arr(NS + 1), psSym: arr(4), bounce: arr(3), shockR: arr(3), shockA: arr(3),
@@ -68,6 +74,7 @@ function tunnelPhase(bars) {
 }
 
 export function frame({seconds, uniforms: u, surfaces}) {
+  STAGE.frame(seconds, u)
   if (!boxesSet && surfaces?.length) {
     const by = Object.fromEntries(surfaces.map(s => [s.id, bbox(s)]))
     if (by[ID.tv]) u.tvBox.value.set(...by[ID.tv])
@@ -184,7 +191,7 @@ export function frame({seconds, uniforms: u, surfaces}) {
   u.burstR.value = ba >= 0 && ba < 2.5 ? ba * 1100 : -1
 }
 
-export const shader = /* glsl */`
+const SHOW_SHADER = /* glsl */`
 uniform sampler2D feat;
 uniform float sec[8];
 uniform float reveal[${MAX_ID}], lockFlash[${MAX_ID}], strobe[${MAX_ID}], wireO[${MAX_ID}];
@@ -453,3 +460,5 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
   c *= (id == PS || id == TV) ? 1. : fadeAll;
   return c;
 }`
+
+export const shader = STAGE.wrap(SHOW_SHADER)

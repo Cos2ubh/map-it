@@ -6,6 +6,12 @@ import * as T from 'three'
 import {song, DURATION, ORDER, ID, MAX_ID, GAPS, PEAK, SURFACE, CHORUS_IN, SCENES, BSOLO, layout, presence, energyAt, bandsAt, beatAt,
   recentAccents} from './score.js'
 import * as F from './features.js'
+import {makeStage} from '../effects/stage.js'
+import stageSong from './song.json'
+
+// the shared stage layer: scan-and-identify, 5 s object solos, the door act (effects/stage.js)
+const STAGE = makeStage({song: stageSong, drums: undefined, F,
+  plan: {"colors":["#38bdf8","#14b8a6","#1e40af"],"blocks":[{"at":13.2,"identify":8,"beats":6,"solos":["door","tv","bottle","subwoofer","candles","flowers","ps","slats","shelves","marble"]}],"door":[140,150]}})
 export {default as track} from './track.mp3'
 
 export const title = 'Malang'
@@ -26,6 +32,7 @@ const NS = Math.max(1, F.slats)
 const arr = (n, v = 0) => ({value: new Array(n).fill(v)})
 const v4 = (a, b, c, d) => ({value: new T.Vector4(a, b, c, d)})
 export const uniforms = {
+  ...STAGE.uniforms,
   feat: {value: featTex},
   sec: arr(10), eq: arr(NS + 1), bounce: arr(3), shockR: arr(3), shockA: arr(3), hit: arr(MAX_ID), tide: arr(3),
   beatEnv: {value: 0}, beatCount: {value: 0}, energy: {value: 0}, low: {value: 0}, gapCut: {value: 0},
@@ -69,6 +76,7 @@ function beamAngle(t) {
 }
 
 export function frame({seconds: t, uniforms: u, surfaces}) {
+  STAGE.frame(t, u)
   if (!boxesSet && surfaces?.length) {
     const by = Object.fromEntries(surfaces.map(s => [s.name, bbox(s)]))
     if (!by.curtain && by.door) by.curtain = by.door   // the door stands in for the curtain
@@ -162,7 +170,7 @@ export function frame({seconds: t, uniforms: u, surfaces}) {
   }
 }
 
-export const shader = /* glsl */`
+const SHOW_SHADER = /* glsl */`
 uniform sampler2D feat;
 uniform float sec[10], eq[${NS + 1}], bounce[3], shockR[3], shockA[3], hit[${MAX_ID}], tide[3];
 uniform float beatEnv, beatCount, energy, low, gapCut, gapBlink, ribbon, ribbonFade, beamAngle, beamOn, waveAmp,
@@ -574,3 +582,5 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
   }
   return c * 1.2;
 }`
+
+export const shader = STAGE.wrap(SHOW_SHADER)
