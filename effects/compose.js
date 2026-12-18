@@ -16,7 +16,7 @@ export const GROUPS = {
   furniture: ['block3', 'ledge1', 'ledge2', 'seat1', 'seat2', 'seat3', 'block2'],
   seats: ['seat1', 'seat2', 'seat3'],
   slabs: ['slab', 'slab2'],
-  small: ['hero', 'block1', 'block4', 'top2', 'top1', 'top3'],
+  small: ['hero', 'block1', 'block4', 'top2', 'top1', 'top3', 'top4'],
 }
 
 // When a room lacks a surface, another plays its part: with the wall1 gone, the door is the big canvas.
@@ -48,6 +48,7 @@ export function compose({recipe, song, drums, features, layout}) {
     return {...c, on, src, params, colors, from: c.from ?? 0, to: c.to ?? duration, fadeIn: c.fadeIn ?? 1.5, fadeOut: c.fadeOut ?? 1.5, intensity: c.intensity ?? 1}
   }).filter(c => c.on === 'all' || c.on.length)
   const NC = Math.max(1, cues.length)
+  const panelQuads = (layout.surfaces.find(s => Array.isArray(s.panels) && s.panels.length)?.panels ?? []).slice(0, 6).map(q => q.slice(0, 4))
 
   const uniforms = {
     feat: {value: roomTexture(features)},
@@ -57,6 +58,9 @@ export function compose({recipe, song, drums, features, layout}) {
     cc: {value: Array.from({length: NC * 3}, (_, i) => cues[Math.floor(i / 3)] ? hex(cues[Math.floor(i / 3)].colors[i % 3]) : new T.Vector3())},
     fw: {value: Array.from({length: 4}, () => new T.Vector4(0, 0, 99, 0))},
     mBands: {value: new Array(12).fill(0)},
+    // door panels from the scan (the first surface with a "panels" list), up to 6 quads
+    pq: {value: Array.from({length: 24}, (_, i) => new T.Vector2(...(panelQuads[Math.floor(i / 4)]?.[i % 4] ?? [0, 0])))},
+    pn: {value: panelQuads.length},
   }
   for (const m of ['mEnergy', 'mFlux', 'mLow', 'mMid', 'mHigh', 'mBeat', 'mPhase', 'mBeatN', 'mKick', 'mSnare', 'mHat', 'mBig', 'mKickAge', 'mKickS', 'mVocal'])
     uniforms[m] = {value: 0}

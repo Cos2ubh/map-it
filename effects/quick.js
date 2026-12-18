@@ -20,12 +20,14 @@ const SETS = [
   [ // flowing
     [{fx: 'kaleido', on: ['wall1']}, {fx: 'chase', on: 'all', intensity: .8}, {fx: 'jali', on: ['block3', 'block1', 'ledge1', 'ledge2']}],
     [{fx: 'plasma', on: ['walls'], intensity: .7}, {fx: 'outline', on: 'all'}, {fx: 'veins', on: ['wall3', 'block3']}],
-    [{fx: 'glass', on: ['walls', 'furniture'], intensity: .8}, {fx: 'pulse', on: ['seats', 'slabs']}, {fx: 'petals', on: ['wall1', 'wall2'], intensity: .8}],
+    [{fx: 'glass', on: ['wall2', 'wall4', 'wall3', 'furniture'], intensity: .8}, {fx: 'pulse', on: ['seats', 'slabs']},
+      {fx: 'petals', on: ['wall2', 'wall4'], intensity: .8}, {fx: 'panels', on: ['door'], intensity: .9}],
   ],
   [ // peak
     [{fx: 'eq', on: ['wall1']}, {fx: 'outline', on: 'all'}, {fx: 'lasers', on: 'all', src: 'hero', intensity: .9},
       {fx: 'heartbeat', on: 'all', src: 'seat1'}, {fx: 'strobe', on: 'all', intensity: .3}],
-    [{fx: 'glass', on: 'all'}, {fx: 'chase', on: 'all'}, {fx: 'fireworks', on: 'all'}, {fx: 'pulse', on: ['seats', 'furniture']}],
+    [{fx: 'glass', on: ['wall2', 'wall4', 'wall3', 'furniture']}, {fx: 'chase', on: 'all'}, {fx: 'fireworks', on: 'all'},
+      {fx: 'pulse', on: ['seats', 'furniture']}, {fx: 'panels', on: ['door'], params: {random: 1}}],
     [{fx: 'kaleido', on: ['wall1']}, {fx: 'lasers', on: 'all', src: 'block1', intensity: .9}, {fx: 'glitch', on: ['walls'], intensity: .6},
       {fx: 'pulse', on: 'all', params: {onSnare: 1}, intensity: .6}],
   ],
@@ -49,6 +51,7 @@ export function quickRecipe({song, drums, title, seed = 1, palette}) {
   const A = PALETTES[palette] ?? bank[seed % bank.length], B = bank[(seed + 3) % bank.length]
   const cues = []
   cues.push({fx: 'lamp', on: ['hero'], from: 0, to: D, fadeIn: 3, fadeOut: 4, colors: ['#ff9a3c', A[0], A[1]], intensity: .8})
+  cues.push({fx: 'top4', on: ['top4'], from: 0, to: D, fadeIn: 4, fadeOut: 4, colors: ['#ff9a3c', '#ffd27a', '#ffffff'], intensity: .9})
   cues.push({fx: 'scan', on: 'all', from: .3, to: Math.min(14, scenes[0]?.to ?? 14), fadeIn: .2, fadeOut: 2, colors: [A[0], A[1], A[2]]})
   const counts = [0, 0, 0]
   scenes.forEach((s, i) => {

@@ -342,6 +342,52 @@ export const catalog = {
   float a = exp(-pow((x - .35 * sin(y)) * 18., 2.)), b = exp(-pow((x + .35 * sin(y)) * 18., 2.));
   return C0(k) * a * (.6 + .6 * cos(y)) + C1(k) * b * (.6 - .6 * cos(y)) + C2(k) * mBeat * .3;
 }`},
+  top4: {
+    about: 'Wax top4 glowing from within, each flame flickering on its own.', suits: ['top4'],
+    params: {amount: 1, count: 3, _: 0, __: 0},
+    glsl: `vec3 fx_top4(Px p, int k) {
+  vec3 c = vec3(0.);
+  float n = clamp(floor(cp[k].y), 1., 6.);
+  for (int i = 0; i < 6; i++) {
+    if (float(i) >= n) break;
+    float fi = float(i), x = (fi + .5) / n, fl = .7 + .3 * noise(vec2(p.t * 9. + fi * 7., fi));
+    c += mix(C0(k), C1(k), 1. - p.bp.y) * exp(-pow((p.bp.x - x) * n * 2.4, 2.)) * smoothstep(1.1, 0., p.bp.y) * fl;
+  }
+  return c * (.6 + .4 * mEnergy + .4 * mBeat) * cp[k].x + C0(k) * .12 * (.5 + p.detail);
+}`},
+
+  // ---------- the door (its panels come from the scan: layout surface "door", field "panels") ----------
+  panels: {
+    about: 'The door panels light up one by one on the beat (or at random), each with a glowing bevel.', suits: ['door'],
+    params: {perBeat: 1, random: 0, bevel: 14, _: 0},
+    glsl: `uniform vec2 pq[24];
+uniform int pn;
+// which panel the point is in (-1 if none), and how far inside its nearest edge it is
+int panelAt(vec2 p, out float inset) {
+  inset = 0.;
+  for (int i = 0; i < 6; i++) {
+    if (i >= pn) break;
+    float lo = 1e9, hi = -1e9, near = 1e9;
+    for (int j = 0; j < 4; j++) {
+      vec2 a = pq[i * 4 + j], b = pq[i * 4 + (j + 1) % 4], e = b - a;
+      float d = ((p.x - a.x) * e.y - (p.y - a.y) * e.x) / max(length(e), 1.);
+      lo = min(lo, d); hi = max(hi, d); near = min(near, abs(d));
+    }
+    if (lo >= 0. || hi <= 0.) { inset = near; return i; }     // same side of all four edges
+  }
+  return -1;
+}
+vec3 fx_panels(Px p, int k) {
+  float inset;
+  int i = panelAt(p.P, inset);
+  if (i < 0) return C2(k) * .12 * (.5 + mEnergy);              // the frame between the panels
+  float n = max(1., float(pn)), fi = float(i), b = floor(mBeatN * max(cp[k].x, .25));
+  float on = cp[k].y > .5 ? step(.55, hash(vec2(b, fi))) : step(abs(mod(b, n) - fi), .5);
+  float bevel = smoothstep(max(cp[k].z, 2.), 1.5, inset);
+  vec3 col = pal(k, fi / n + p.t * .02);
+  float glow = .55 + .45 * exp(-mPhase * 2.);                  // holds through the beat, flares on it
+  return col * (on * (1. + 1.3 * bevel) * (.9 + .8 * mKick) * glow + bevel * .35 * (.4 + mEnergy));
+}`},
 }
 
 export const names = Object.keys(catalog)

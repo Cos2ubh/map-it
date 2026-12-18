@@ -17,6 +17,7 @@ const layout = readFileSync(path.resolve(root, process.env.LAYOUT ?? 'scene/layo
 const showDir = (process.env.SHOW_DIR ?? 'show').replaceAll('\\', '/')
 const roomTexture = {name: 'room-texture', setup(b) {        // shows/<name> has no features.js of its own
   b.onResolve({filter: /^\.\/features\.js$/}, a => existsSync(path.join(a.resolveDir, 'features.js')) ? undefined : {path: path.join(root, 'show', 'features.js')})
+  b.onResolve({filter: /^\.\.\/effects\//}, a => ({path: path.join(root, 'effects', a.path.slice('../effects/'.length))}))   // quick shows, from shows/<id>/
 }}
 const times = process.argv.slice(2).map(Number)
 const out = await build({
