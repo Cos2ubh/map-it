@@ -1,0 +1,23 @@
+// "Pink Lips": a glam neon club, composed from the effects library (effects/catalog.js and modern.js).
+// The choreography is recipe.json, written by make-recipe.mjs (edit that and run it from the repo root).
+// The music plays from YouTube (card.json), so the show itself is silent.
+import song from './song.json'
+import drums from './drums.json'
+import recipe from './recipe.json'
+import * as F from './features.js'
+import {compose} from '../effects/compose.js'
+import {makeStage} from '../effects/stage.js'
+/* global __LAYOUT__ */
+export const DURATION = 270.14
+export const title = "Pink Lips"
+const show = compose({recipe, song, drums, features: F, layout: __LAYOUT__})
+// the shared stage layer (effects/stage.js): three 5 s object solos in the intro, right after the sign
+const STAGE = makeStage({song, drums, F, plan: {colors: ["#ff2d95", "#ff8fc7", "#ffd1e8"],
+  blocks: [{at: 8.4, identify: 0, beats: 11, solos: ["slab", "block1", "wall1"]}]}})
+export const duration = show.duration, seed = show.seed
+export const uniforms = {...STAGE.uniforms, ...show.uniforms}
+export function frame(args) {
+  STAGE.frame(args.seconds, args.uniforms)
+  return show.frame(args)
+}
+export const shader = STAGE.wrap(show.shader)
