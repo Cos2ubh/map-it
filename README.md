@@ -1,6 +1,7 @@
 # map-it
 
 > **This fork** of [ardov/map-it](https://github.com/ardov/map-it) (MIT) adds:
+> - **A show launcher.** Double-click `Shows.cmd` (or `npm run shows`) for a page that lists the shows, with Play and Pause. Play starts the server and projector window if needed, loads the show on the newest approved scan, goes fullscreen on the projector and starts it. The list follows `shows/` live.
 > - **A library of five shows** in [`shows/`](shows/), built for one room: Breakout, Sanson Ki Mala, Malang, Taar Bijli and Deewanapan. `node tools/use-show.mjs <name>` makes one the active show.
 > - **Shows that play against a YouTube video.** A silent pass stores only music features (loudness and band levels), never audio. `tools/ytsync.mjs` then keeps the show on the video's own clock, holding through buffering and ads.
 > - **Music analysis.** Beats, sections, kick/snare/hi-hat hits, gunshots and a vocal curve, which drive object-specific effects.
