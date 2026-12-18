@@ -10,7 +10,7 @@ const soundtrack = show.track || show.renderAudio
 const context = configured && soundtrack ? new AudioContext() : null
 let dirty = false
 let timeline, sound, draw, failure, frames = 0, fps = 0, last = performance.now()
-let volume = .5, brightness = .6, muted = false
+let volume = 1, brightness = 1, muted = false   // full level and brightness by default (upstream: .5 / .6)
 
 export function fail(error) {
   failure = String(error)
