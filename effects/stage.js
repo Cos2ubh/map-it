@@ -15,7 +15,7 @@ import * as T from 'three'
 import {musicDrivers, roomTexture} from './core.js'
 
 const KINDS = {glow: 0, door: 1, tv: 2, bottle: 3, subwoofer: 4, candles: 5, flowers: 6, ps: 7, slats: 8, marble: 9,
-  shelves: 10, rise: 11, cabinet: 12, sofa: 13, glass: 14, vase: 15}
+  shelves: 10, rise: 11, cabinet: 12, sofa: 13, glass: 14, vase: 15, curtain: 16}
 
 // solo name -> [surfaces it lights, effect]
 const GROUPS = {
@@ -23,7 +23,7 @@ const GROUPS = {
   candles: [['candles'], 'candles'], flowers: [['flowers'], 'flowers'], ps: [['ps'], 'ps'], slats: [['slats'], 'slats'],
   marble: [['marble'], 'marble'], shelves: [['shelf1', 'shelf2', 'vase'], 'shelves'], leftwall: [['leftwall'], 'rise'],
   pillar: [['pillar'], 'rise'], cabinet: [['cabinet'], 'cabinet'], sofa: [['sofaseat', 'sofaback1', 'sofaback2'], 'sofa'],
-  glass: [['glass'], 'glass'], vase: [['vase'], 'vase'],
+  glass: [['glass'], 'glass'], vase: [['vase'], 'vase'], curtain: [['curtain'], 'curtain'],
 }
 
 const hex3 = h => { const n = parseInt(h.replace('#', ''), 16); return new T.Vector3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255) }
@@ -289,6 +289,13 @@ vec3 stSolo(int id, vec2 P, float edge) {
     c = vec3(1., .14, .3) * hb * (.35 + .65 * f.a) * (.6 + .6 * stM.w) + vec3(1.) * rim * hb * .3;
   } else if (k == 14) {                            // glass: glints on the hi-hats
     c = vec3(1., .88, .65) * step(.955, stHash(floor(P / 9.) + floor(stT * 7.))) * (.35 + 1.2 * hat) + vec3(1., .5, .2) * .05;
+  } else if (k == 16) {                            // curtain: light runs down the folds, a sweep crosses on each beat
+    float fold = smoothstep(.15, .6, f.r);
+    float sweep = exp(-abs(bp.x - fract(sb * .25)) * 6.);
+    float fall = fract(bp.y * 2. - stT * .8 + stHash(vec2(floor(bp.x * 40.), 3.)));
+    float drip = smoothstep(0., .1, fall) * smoothstep(.35, .1, fall);
+    c = stPal(bp.x * .5 + sb * .05) * (.1 + .6 * fold * (.4 + .6 * beat) + .8 * sweep * (.5 + .5 * f.a))
+      + stPal(.6) * drip * fold * .6 + vec3(1.) * fold * snare * .25;
   } else if (k == 15) {                            // vase
     c = vec3(1., .25, .45) * (.3 + .9 * kick) + vec3(1.) * rim * .5 * beat;
   } else {
