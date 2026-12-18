@@ -1,0 +1,692 @@
+// "Taar Bijli" — the owner's third song (Gangs of Wasseypur). Electric + gunfight. The TV frame is the
+// hero: marquee bulbs chase round its border and neon frames blast outward on the beat. Every gunshot
+// in the track leaves a glowing bullet hole on a real object and shakes the room; the bottle gets shot
+// in the standoff; the machine-gun burst strafes the room. Wasseypur easter eggs (original artwork):
+// coal embers, a coal train passing, a rusty WASSEYPUR signboard, and a power cut at the end.
+import * as T from 'three'
+import {DURATION, ORDER, ID, MAX_ID, GAPS, STANDOFF, BOTTLE_SHOT, MG, SHATTER, TRAINS, POWERCUT, BSOLO, layout,
+  presence, energyAt, bandsAt, beatAt, recentShots, song} from './score.js'
+import * as F from './features.js'
+export {default as track} from './track.mp3'
+
+export const title = 'Taar Bijli'
+export const duration = DURATION
+export const seed = 7
+
+const featTex = new T.DataTexture(new Uint8Array(F.width * F.height * 4), F.width, F.height, T.RGBAFormat)
+featTex.magFilter = featTex.minFilter = T.NearestFilter
+featTex.needsUpdate = true
+;(async () => {
+  const bin = Uint8Array.from(atob(F.data), c => c.charCodeAt(0))
+  const raw = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  featTex.image.data.set(new Uint8Array(raw))
+  featTex.needsUpdate = true
+})()
+
+// Rusty signboard text, drawn once into a texture
+const signCanvas = document.createElement('canvas')
+signCanvas.width = 1024; signCanvas.height = 300
+{
+  const g = signCanvas.getContext('2d')
+  g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 300)
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'
+  g.font = 'bold 168px Impact, "Arial Black", sans-serif'; g.fillText('WASSEYPUR', 512, 120)
+  g.font = 'bold 54px "Arial Black", sans-serif'; g.fillText('— DHANBAD —', 512, 250)
+}
+const signTex = new T.CanvasTexture(signCanvas)
+
+const NS = Math.max(1, F.slats)
+const arr = (n, v = 0) => ({value: new Array(n).fill(v)})
+const vecs = (n, f) => ({value: Array.from({length: n}, f)})
+export const uniforms = {
+  feat: {value: featTex}, sign: {value: signTex},
+  sec: arr(12), eq: arr(NS + 1), bounce: arr(3), noteDT: arr(4, -1), noteLane: arr(4),
+  holes: vecs(12, () => new T.Vector4(0, 0, 99, 0)),
+  arcs: vecs(2, () => new T.Vector4(0, 0, 0, 0)), arcAge: arr(2, 99), arcSeed: arr(2),
+  beatEnv: {value: 0}, beatFrac: {value: 0}, beatCount: {value: 0}, beatIdx: {value: 0}, energy: {value: 0},
+  low: {value: 0}, gapCut: {value: 0}, warm: {value: 0}, frames: {value: 0}, wooferWave: {value: 0},
+  shake: {value: new T.Vector2()}, flash: {value: 0}, flashCol: {value: new T.Vector3(1, 1, 1)},
+  standoff: {value: 0}, bottleAlive: {value: 1}, shardT: {value: -1}, train: {value: -1}, signOn: {value: 0},
+  embers: {value: 0}, danceFloor: {value: 0}, eqBars: {value: 0}, shatterT: {value: -1}, power: {value: 1},
+  bulbsAlive: {value: 1}, hitLane: {value: 0}, mode: {value: 0}, strobe: {value: 0}, hue: {value: 0}, mgRed: {value: 0},
+  tvQ: {value: [0, 1, 2, 3].map(() => new T.Vector2())}, tvPerim: {value: 1},
+  soloOn: arr(MAX_ID), soloActive: {value: 0}, soloPhase: {value: 0}, soloTV: {value: 0}, soloAll: {value: 0},
+  bsoloT: {value: -1}, bsoloB: {value: 0},
+  tvBox: {value: new T.Vector4(480, 315, 290, 188)}, psBox: {value: new T.Vector4(735, 646, 75, 102)},
+  subBox: {value: new T.Vector4(74, 708, 73, 102)}, bottleBox: {value: new T.Vector4(795, 891, 33, 118)},
+}
+
+const smooth = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x) }
+const ramp = (t, a, b) => smooth((t - a) / (b - a))
+const h1 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
+const eqBuf = new Float32Array(24)
+
+// Object centres, and candidate bullet-hole points inside real surfaces (deterministic)
+const box = {}
+for (const s of layout.surfaces) {
+  const xs = s.outline.map(p => p[0]), ys = s.outline.map(p => p[1])
+  box[s.name] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2,
+    (Math.max(...xs) - Math.min(...xs)) / 2, (Math.max(...ys) - Math.min(...ys)) / 2]
+}
+const inside = (p, poly) => {
+  let c = false
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j]
+    if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) c = !c
+  }
+  return c
+}
+const HOLE_SURF = ['marble', 'curtain', 'sofaback1', 'sofaback2', 'sofaseat', 'cabinet', 'leftwall', 'curtain', 'marble', 'slats']
+const holePts = []
+for (let k = 0, tries = 0; holePts.length < 96 && tries < 20000; tries++) {
+  const s = layout.surfaces.find(x => x.name === HOLE_SURF[holePts.length % HOLE_SURF.length])
+  if (!s) { holePts.push([960, 400]); continue }
+  const b = box[s.name], p = [b[0] + (h1(tries * 3.1) * 2 - 1) * b[2], b[1] + (h1(tries * 7.7) * 2 - 1) * b[3]]
+  if (inside(p, s.outline) && !(s.name === 'marble' && Math.abs(p[0] - box.tv[0]) < box.tv[2] + 10 && Math.abs(p[1] - box.tv[1]) < box.tv[3] + 10)) holePts.push(p)
+}
+// The TV's real four corners (it is skewed in projector space; a bounding box sits off the bezel)
+const tvOut = layout.surfaces.find(x => x.name === 'tv')?.outline ?? [[190, 126], [768, 126], [768, 502], [190, 502]]
+const pick = f => tvOut.reduce((a, p) => f(p) > f(a) ? p : a)
+const TVQ = [pick(p => -(p[0] + p[1])), pick(p => p[0] - p[1]), pick(p => p[0] + p[1]), pick(p => p[1] - p[0])]
+const TVPERIM = TVQ.reduce((sum, p, i) => sum + Math.hypot(TVQ[(i + 1) % 4][0] - p[0], TVQ[(i + 1) % 4][1] - p[1]), 0)
+const ARC_NODES = ['tv', 'ps', 'subwoofer', 'bottle', 'sofaback1', 'sofaback2', 'flowers', 'vase', 'shelf1', 'sofaseat', 'curtain', 'leftwall', 'mac', 'controller']
+
+// Spotlight solos: one object performs alone for 2 beats, with beats of darkness in between
+const SOLO_RUNS = [[58.4, 83.6], [296, 321]]
+const SOLO_STEPS = ['bottle', 'curtain', null, 'tv', 'sofa', null, 'ps', 'controller', null, 'subwoofer', 'mac', null,
+  'flowers', 'slats', null, 'marble', 'shelves', null, 'bottle', 'curtain', 'all']
+const SOLO_GROUPS = {sofa: ['sofaseat', 'sofaback1', 'sofaback2'], shelves: ['shelf1', 'shelf2'], flowers: ['flowers', 'vase']}
+const firstBeat = t0 => song.beats.findIndex(x => x >= t0)
+
+export function frame({seconds: t, uniforms: u}) {
+  if (box.tv) u.tvBox.value.set(...box.tv)
+  TVQ.forEach((p, i) => u.tvQ.value[i].set(p[0], p[1])); u.tvPerim.value = TVPERIM
+  if (box.ps) u.psBox.value.set(...box.ps)
+  if (box.subwoofer) u.subBox.value.set(...box.subwoofer)
+  if (box.bottle) u.bottleBox.value.set(...box.bottle)
+  ORDER.forEach((n, i) => { u.sec.value[i] = presence(n, t) })
+  const e = energyAt(t), b = beatAt(t)
+  u.energy.value = e
+  u.beatEnv.value = b.index >= 0 ? Math.exp(-b.frac * 5) : 0
+  u.beatFrac.value = b.frac
+  u.beatCount.value = Math.max(0, b.index + b.frac)
+  u.beatIdx.value = b.index
+  u.hue.value = t * .03
+  bandsAt(t, eqBuf)
+  for (let i = 0; i < NS; i++) u.eq.value[i + 1] = eqBuf[Math.min(23, Math.round(i * 23 / Math.max(1, NS - 1)))] * ramp(t, 13, 14)
+  u.low.value = (eqBuf[0] + eqBuf[1] + eqBuf[2] + eqBuf[3]) / 4
+  const big = 1 - presence('intro', t)
+  u.mode.value = Math.floor(b.index / 32) % 4            // marquee colour mode changes every 32 beats
+
+  let cut = 0
+  for (const [a, z] of GAPS) cut = Math.max(cut, Math.min(ramp(t, a, a + .15), 1 - ramp(t, z - .1, z + .05)))
+  u.gapCut.value = cut
+  u.standoff.value = Math.min(ramp(t, STANDOFF[0], STANDOFF[0] + .2), 1 - ramp(t, STANDOFF[1] - .05, STANDOFF[1] + .05))
+  u.warm.value = ramp(t, 2, 13)                          // bulbs light one by one in the intro
+  u.frames.value = big * (1 - cut) * (.6 + .4 * e) * (1 - u.standoff.value)
+  u.strobe.value = (presence('build', t) * .4 + presence('peak', t) * .6 + presence('finale', t)) * (b.index % 2 ? 1 : 0) * (b.frac < .12 ? 1 : 0)
+
+  // PlayStation rhythm game: the next 4 beats fall down 4 lanes
+  for (let k = 0; k < 4; k++) {
+    const bt = song.beats[b.index + 1 + k]
+    u.noteDT.value[k] = bt !== undefined && t > 13 ? bt - t : -1
+    u.noteLane.value[k] = Math.floor(h1(b.index + 1 + k) * 4)
+  }
+  u.hitLane.value = Math.floor(h1(Math.max(0, b.index)) * 4)
+
+  // Electric arcs between objects on every beat (two at a time)
+  for (let k = 0; k < 2; k++) {
+    const bi = b.index - k
+    const A = box[ARC_NODES[Math.floor(h1(bi * 2.3 + 1) * ARC_NODES.length)]], B = box[ARC_NODES[Math.floor(h1(bi * 5.7 + 2) * ARC_NODES.length)]]
+    if (A && B && bi >= 0) { u.arcs.value[k].set(A[0], A[1], B[0], B[1]); u.arcAge.value[k] = k + b.frac; u.arcSeed.value[k] = bi }
+    else u.arcAge.value[k] = 99
+  }
+  const arcGate = (presence('electric', t) + presence('groove', t) + presence('rampage', t) + presence('rampage2', t) + presence('finale', t)) * (1 - cut)
+  if (arcGate < .1) u.arcAge.value[0] = u.arcAge.value[1] = 99
+
+  // Gunshots: bullet holes on real objects, shake, muzzle flash
+  for (const h of u.holes.value) h.set(0, 0, 99, 0)
+  let fl = 0, sx = 0, sy = 0
+  recentShots(t, 3, 12).forEach(([at, sc, i], k) => {
+    const age = t - at, str = Math.min(1.6, sc / 25)
+    let p = holePts[i % holePts.length]
+    if (at >= MG[0] && at <= MG[1]) { const q = (at - MG[0]) / (MG[1] - MG[0]); p = [150 + q * 1700, 380 + 180 * Math.sin(q * 9) + (h1(i) - .5) * 120] }
+    if (Math.abs(at - BOTTLE_SHOT) < .01 && box.bottle) p = [box.bottle[0], box.bottle[1]]
+    u.holes.value[k].set(p[0], p[1], age, str)
+    fl = Math.max(fl, Math.exp(-age * 22) * str)
+    const amp = 14 * str * Math.exp(-age * 10)
+    sx += (h1(i * 9.1 + Math.floor(t * 40)) - .5) * 2 * amp; sy += (h1(i * 3.3 + Math.floor(t * 40)) - .5) * 2 * amp
+  })
+  u.shake.value.set(sx, sy)
+  u.flash.value = Math.min(.55, fl * .6)
+  u.mgRed.value = t >= MG[0] && t < MG[1] + .4 ? 1 : 0
+  u.bottleAlive.value = t < BOTTLE_SHOT ? 1 : ramp(t, BSOLO[1] - .2, BSOLO[1] + 1)   // its solo brings it back
+  const blowAt = BSOLO[1] - .45                          // the solo ends by blowing the bottle apart again
+  u.shardT.value = t >= BOTTLE_SHOT && t < BOTTLE_SHOT + 2 ? t - BOTTLE_SHOT : t >= blowAt && t < blowAt + 2 ? t - blowAt : -1
+
+  // Wasseypur easter eggs
+  u.train.value = -1
+  for (const [a, z] of TRAINS) if (t >= a && t < z) u.train.value = (t - a) / (z - a)
+  u.signOn.value = Math.max(ramp(t, 5, 7) * (1 - ramp(t, 13, 14)), u.train.value >= 0 ? Math.sin(Math.PI * u.train.value) : 0)
+  u.embers.value = .3 * presence('intro', t) + presence('warzone', t) + .5 * presence('finale', t) + .4 * presence('standoff', t)
+
+  u.wooferWave.value = (presence('groove', t) + presence('peak', t) + presence('rampage2', t) + presence('finale', t)) * (1 - cut)
+  const th = u.beatEnv.value * big * (1 - cut)
+  u.bounce.value[0] = b.index % 4 === 2 ? th : 0
+  u.bounce.value[1] = b.index % 2 === 0 ? th : 0
+  u.bounce.value[2] = b.index % 2 === 1 ? th : 0
+  u.danceFloor.value = presence('peak', t) + presence('finale', t)
+  u.eqBars.value = presence('peak', t) + presence('rampage2', t) * .6 + presence('finale', t)
+  u.shatterT.value = t >= SHATTER && t < SHATTER + 8 ? t - SHATTER : -1
+
+  // Spotlight solos
+  u.soloOn.value.fill(0); u.soloActive.value = 0; u.soloTV.value = 0; u.soloAll.value = 0
+  for (const [a, z] of SOLO_RUNS) {
+    if (t < a || t >= z || b.index < 0) continue
+    const k = Math.floor((b.index - firstBeat(a)) / 2), step = SOLO_STEPS[Math.min(k, SOLO_STEPS.length - 1)]
+    if (k < 0) continue
+    u.soloActive.value = 1
+    u.soloPhase.value = ((b.index - firstBeat(a)) % 2 + b.frac) / 2
+    if (step === 'all') u.soloAll.value = 1
+    else if (step) for (const n of SOLO_GROUPS[step] ?? [step]) { if (ID[n]) u.soloOn.value[ID[n]] = 1; if (n === 'tv') u.soloTV.value = 1 }
+  }
+  // The 20 s bottle solo: everything else is dark
+  u.bsoloT.value = -1
+  if (t >= BSOLO[0] && t < BSOLO[1] && ID.bottle) {
+    const b0 = firstBeat(BSOLO[0])
+    u.soloActive.value = 1; u.soloOn.value[ID.bottle] = 1
+    u.bsoloT.value = t - BSOLO[0]
+    u.bsoloB.value = Math.max(0, b.index - b0 + b.frac)
+  }
+
+  // Power cut at the end: flicker, then dark; bulbs die one by one
+  if (t >= POWERCUT) {
+    const k = (t - POWERCUT) / 4
+    u.power.value = h1(Math.floor(t * 14)) > k ? (1 - k * .5) : 0
+    u.bulbsAlive.value = Math.max(0, 1 - (t - POWERCUT) / 5)
+  } else { u.power.value = 1; u.bulbsAlive.value = 1 }
+}
+
+export const shader = /* glsl */`
+uniform sampler2D feat, sign;
+uniform float sec[12], eq[${NS + 1}], bounce[3], noteDT[4], noteLane[4], arcAge[2], arcSeed[2];
+uniform vec4 holes[12], arcs[2];
+uniform float beatEnv, beatFrac, beatCount, beatIdx, energy, low, gapCut, warm, frames, wooferWave, flash, standoff,
+  bottleAlive, shardT, train, signOn, embers, danceFloor, eqBars, shatterT, power, bulbsAlive, hitLane, mode, strobe, hue, mgRed;
+uniform vec2 shake;
+uniform vec3 flashCol;
+uniform vec4 tvBox, psBox, subBox, bottleBox;
+uniform vec2 tvQ[4];
+uniform float tvPerim, soloOn[${MAX_ID}], soloActive, soloPhase, soloTV, soloAll, bsoloT, bsoloB;
+
+const int CURTAIN = ${ID.curtain}, MARBLE = ${ID.marble}, TV = ${ID.tv}, SLATS = ${ID.slats},
+  SHELF1 = ${ID.shelf1}, SHELF2 = ${ID.shelf2}, CABINET = ${ID.cabinet}, PS = ${ID.ps},
+  SEAT = ${ID.sofaseat}, BACK1 = ${ID.sofaback1}, BACK2 = ${ID.sofaback2}, BOTTLE = ${ID.bottle},
+  LEFTWALL = ${ID.leftwall}, PILLAR = ${ID.pillar}, SUB = ${ID.subwoofer}, GLASS = ${ID.glass},
+  FLOWERS = ${ID.flowers}, VASE = ${ID.vase}, MAC = ${ID.mac}, CTL = ${ID.controller};
+const float NSL = ${NS}.;
+const float TAU = 6.2831853;
+const vec3 ELEC = vec3(.45, .75, 1.), WHITE = vec3(1.), MAG = vec3(1., .15, .8), RUST = vec3(1., .4, .08),
+  RED = vec3(1., .05, .05), EMBER = vec3(1., .35, .05), YEL = vec3(1., .85, .2), CYAN = vec3(.1, 1., 1.), GREEN = vec3(.2, 1., .3);
+
+float big() { return 1. - sec[0]; }                    // 0 during the intro, 1 after
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float h1(float x) { return fract(sin(x * 91.17) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+vec3 hsv(float h, float s, float v) { vec3 k = clamp(abs(fract(h + vec3(0., 2., 1.) / 3.) * 6. - 3.) - 1., 0., 1.); return v * mix(vec3(1.), k, s); }
+float sdBox(vec2 p, vec2 b) { vec2 d = abs(p) - b; return length(max(d, 0.)) + min(max(d.x, d.y), 0.); }
+vec4 F(vec2 P) { return texture(feat, clamp(P, vec2(0.), vec2(1919., 1079.)) / vec2(1920., 1080.)); }
+int surfAt(vec2 P) { ivec2 s = textureSize(surfaceMap, 0); return int(texelFetch(surfaceMap, clamp(ivec2(P), ivec2(0), s - 1), 0).r); }
+float boundary(int id, float edge, vec2 P) {
+  if (edge > 24.) return 0.;
+  float n = 0.;
+  for (int i = 0; i < 8; i++) { float a = float(i) * .7853982; if (surfAt(P + round(vec2(cos(a), sin(a)) * 14.)) != id) n += 1.; }
+  return step(.5, n);
+}
+float segment(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)); }
+// Signed distance to the TV's real quadrilateral (negative inside) and position along its perimeter
+float sdTV(vec2 p) {
+  float d = 1e9, sgn = 1.;
+  bool inside = true;
+  for (int i = 0; i < 4; i++) {
+    vec2 a = tvQ[i], b = tvQ[(i + 1) % 4];
+    d = min(d, segment(p, a, b));
+    if ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) < 0.) inside = false;
+  }
+  return inside ? -d : d;
+}
+float perimTV(vec2 p) {
+  float best = 1e9, u = 0., cum = 0.;
+  for (int i = 0; i < 4; i++) {
+    vec2 a = tvQ[i], b = tvQ[(i + 1) % 4], ab = b - a;
+    float L = length(ab), t = clamp(dot(p - a, ab) / (L * L), 0., 1.);
+    float d = length(p - a - ab * t);
+    if (d < best) { best = d; u = cum + t * L; }
+    cum += L;
+  }
+  return u / tvPerim;
+}
+// position along the TV frame's perimeter, 0..1 clockwise from top-left
+float perimU(vec2 q, vec2 h) {
+  float tot = 4. * (h.x + h.y), s;
+  vec2 n = q / h;
+  if (abs(n.y) >= abs(n.x)) s = n.y < 0. ? q.x + h.x : 2. * h.x + 2. * h.y + (h.x - q.x);
+  else s = n.x > 0. ? 2. * h.x + (q.y + h.y) : 4. * h.x + 2. * h.y + (h.y - q.y);
+  return s / tot;
+}
+vec3 marqueeColor(float i) {
+  if (mode < .5) return mix(YEL, WHITE, .3);
+  if (mode < 1.5) return hsv(i / 64. + hue, 1., 1.);
+  if (mode < 2.5) return mod(i, 2.) < 1. ? MAG : CYAN;
+  return mod(i, 3.) < 1. ? RUST : (mod(i, 3.) < 2. ? WHITE : RED);
+}
+float symbolSD(float lane, vec2 p) {
+  if (lane < .5) { vec2 A = vec2(0, -.5), B = vec2(.45, .3), C = vec2(-.45, .3); return min(segment(p, A, B), min(segment(p, B, C), segment(p, C, A))); }
+  if (lane < 1.5) return abs(length(p) - .42);
+  if (lane < 2.5) return min(segment(p, vec2(-.4), vec2(.4)), segment(p, vec2(.4, -.4), vec2(-.4, .4)));
+  vec2 q = abs(p) - vec2(.38); return abs(max(q.x, q.y));
+}
+vec3 laneColor(float lane) { return lane < .5 ? GREEN : lane < 1.5 ? RED : lane < 2.5 ? vec3(.3, .5, 1.) : vec3(1., .4, .85); }
+
+vec4 coalBrick(vec2 P, float tau) {
+  const vec2 S = vec2(70., 42.);
+  int row0 = int(floor(P.y / S.y));
+  for (int dj = 0; dj < 24; dj++) {                 // bricks can be ~20 rows below where they started
+    int j = row0 - dj;
+    float off = mod(float(j), 2.) * S.x * .5;
+    for (int di = -1; di <= 1; di++) {
+      float fi = floor((P.x - off) / S.x) + float(di);
+      vec2 cell = vec2(fi, float(j));
+      float tt = max(tau - hash(cell) * .5, 0.);
+      vec2 o = vec2((hash(cell + 7.) - .5) * 110. * tt, 60. * tt * tt + 40. * tt);   // slow enough to watch them fall
+      vec2 local = (P - o) - vec2(fi * S.x + off, float(j) * S.y);
+      if (all(greaterThan(local, vec2(2.))) && all(lessThan(local, S - 2.))) {
+        float edgeD = min(min(local.x, S.x - local.x), min(local.y, S.y - local.y));
+        return vec4(P - o, edgeD, hash(cell + 3.));
+      }
+    }
+  }
+  return vec4(0., 0., -1., 0.);
+}
+
+float win(float T, float a, float b) { return smoothstep(a - .2, a + .2, T) * (1. - smoothstep(b - .2, b + .2, T)); }
+// The 20 s bottle solo, alone in a dark room: ignition, a fuse spiralling up, molten fill one notch per
+// beat, lightning inside, a spinning candy helix, strobe, overload (then the bottle blows apart again).
+vec3 bottleShow(vec2 P, vec2 uv, float edge, float rim, float T, float B, float s) {
+  float y = 1. - uv.y;                                     // 0 at the base, 1 at the cap
+  float dx = P.x - bottleBox.x, hw = abs(dx) + edge + 1.;  // local half width (neck or body)
+  float xr = clamp(dx / hw, -1., 1.);
+  float th = asin(xr);                                     // angle round the bottle (front half)
+  float sh = sqrt(max(0., 1. - xr * xr));                  // cylinder shading
+  float cap = smoothstep(.17, .1, uv.y);
+  vec3 c = vec3(0.);
+  // ignition: a spark at the cap breathes in the dark
+  c += WHITE * cap * smoothstep(0., 1., T) * win(T, 0., 1.6) * (1.2 + 2.5 * beatEnv);
+  // fuse: a burning spark spirals up from the base, leaving embers
+  float hy = clamp((T - 1.3) / 3.4, 0., 1.);
+  float a = abs(mod(th - y * TAU * 3. + 3.1416, TAU) - 3.1416);
+  float trail = exp(-a * a * 10.) * step(y, hy) * exp(-(hy - y) * 2.5);
+  float head = exp(-a * a * 10.) * exp(-pow((y - hy) * 35., 2.));
+  c += (mix(EMBER, YEL, trail) * trail * 2.4 + WHITE * head * 5. + EMBER * step(.965, hash(floor(P / 3.) + floor(s * 18.))) * step(y, hy) * 1.6) * win(T, 1.3, 5.);
+  // molten fill: up one notch per beat, coal orange turning electric blue
+  float lvl = clamp(floor(B - 8.) / 7., 0., 1.) * .88 + .07 + beatEnv * .05;
+  float liq = step(y, lvl) * win(T, 4.9, 9.4);
+  vec3 lc = mix(EMBER, ELEC, smoothstep(.0, 1., y / max(lvl, .05)) * smoothstep(5.5, 9., T));
+  float bub = step(.84, hash(floor(vec2(uv.x * 5., (y - s * 1.6) * 26.))));
+  c += (lc * (.5 + .9 * sh) * (1.3 + 1.4 * beatEnv) + WHITE * bub * 1.4) * liq * 1.4
+     + WHITE * exp(-pow((y - lvl) * 45., 2.)) * 2.6 * win(T, 4.9, 9.4);
+  // lightning: two bolts crackle top to bottom on every beat
+  float wb = win(T, 9.2, 13.2);
+  if (wb > 0.) {
+    vec3 L = vec3(.04, .1, .35) * sh * (1. + beatEnv);
+    for (int k = 0; k < 2; k++) {
+      float sd = floor(B) * 2. + float(k);
+      float xb = (noise(vec2(y * 7., sd * 3.1)) - .5) * 1.4 + (noise(vec2(y * 29., sd + 5.)) - .5) * .4;
+      float d = abs(dx - xb * hw);
+      float flick = step(.2, hash(vec2(sd, floor(s * 30.))));
+      L += (WHITE * exp(-d * d / 3.) * 3.2 + ELEC * exp(-d / 6.) * 1.3) * (1. - fract(B)) * flick;
+    }
+    c += (L + ELEC * rim * (.5 + 1.5 * beatEnv)) * wb;
+  }
+  // candy helix: three-colour stripes spinning faster and faster, a scan bar rising on each beat
+  float rot = s * (1.5 + max(0., T - 13.) * 1.4);
+  float st = fract(th / 3.1416 * 1.5 + y * 5. - rot);
+  vec3 hc = hsv(floor(st * 3.) / 3. + hue + floor(B) * .07, 1., 1.) * smoothstep(.0, .06, fract(st * 3.)) * smoothstep(1., .94, fract(st * 3.));
+  c += (hc * (.35 + .95 * sh) * (1.2 + 1.3 * beatEnv) + WHITE * exp(-pow((y - fract(B)) * 22., 2.)) * 2.2) * win(T, 13., 17.2);
+  // strobe: white / red, doubling speed for the last second
+  float rate = T < 18.3 ? 2. : 4.;
+  float k = floor(B * rate);
+  c += (mod(k, 2.) < 1. ? WHITE : RED) * step(fract(B * rate), .5) * (.7 + .5 * sh) * 2.3 * win(T, 17., 19.25);
+  // overload: white-hot, then out
+  c += mix(YEL, WHITE, smoothstep(19.1, 19.5, T)) * smoothstep(19., 19.45, T) * (1. - smoothstep(19.6, 19.9, T)) * 4.;
+  c += WHITE * rim * .6 * win(T, 1.3, 19.3);
+  return c;
+}
+
+vec3 shade(int id, vec2 uv, float edge, float s) {
+  vec2 P = vec2(gl_FragCoord.x, 1080. - gl_FragCoord.y);
+  vec4 f = F(P);
+  float detail = f.r, relief = f.g - .5, app = f.a;
+  float isEdge = boundary(id, edge, P);
+  float rim = smoothstep(5., 1.5, edge) * isEdge;
+  vec2 tvC = tvBox.xy, rel = (P - tvC) / tvBox.zw;
+  float dTv = sdTV(P);
+  bool sofa = id == SEAT || id == BACK1 || id == BACK2;
+  float on = 1. - gapCut;                       // most effects drop out in the gaps
+  vec3 c = vec3(0.);
+  vec3 bulbC = vec3(0.);
+
+  // ===== TV frame: marquee bulbs + bezel =====
+  if (id == MARBLE || id == TV) {
+    float u = perimTV(P);
+    float tot = tvPerim;
+    float N = 64.;
+    float i = floor(u * N);
+    float along = (fract(u * N) - .5) * tot / N;
+    float across = id == TV ? edge - 6. : dTv - 13.;
+    float bulb = smoothstep(9., 4.5, length(vec2(along, across)));
+    float halo = exp(-length(vec2(along, across)) / 14.) * .35;
+    float chase = step(mod(i + floor(beatCount * 2.), 3.), .5);
+    float lit = mix(1., chase, step(13.4, s));
+    lit = max(lit, beatEnv * step(13.4, s) * .6);
+    lit *= step(i / N, warm) * step(h1(i + 3.), bulbsAlive);
+    vec3 bc = marqueeColor(i);
+    bc = mix(bc, RED, max(standoff, mgRed * step(.5, fract(s * 8.))));
+    float sOn = max(on, .55);
+    bulbC = bc * (bulb * 1.6 + halo) * lit * (dTv < 30. || id == TV ? 1. : 0.);
+    c += bulbC * sOn;
+    if (id == TV) c += bc * rim * (.6 + 1.4 * beatEnv) * step(13.4, s) * on;
+  }
+  // ===== Neon frames blasting outward from the TV on every beat (sweep the whole room) =====
+  if (frames > 0. && id != TV && id != BOTTLE) {
+    float R = 26. + pow(beatFrac, .7) * 1600.;
+    float dd = max(dTv, 0.);
+    float fr = exp(-pow((dd - R) / (5. + R * .012), 2.)) * (1. - beatFrac);
+    float fr2 = exp(-pow((dd - R * .7) / (4. + R * .008), 2.)) * (1. - beatFrac) * .5;
+    c += hsv(beatIdx * .13 + hue, .9, 1.) * (fr + fr2) * frames * 1.4;
+  }
+
+  // ===== Electric arcs between objects =====
+  for (int k = 0; k < 2; k++) {
+    if (arcAge[k] > 1.6) continue;
+    vec2 A = arcs[k].xy, B = arcs[k].zw, dir = B - A, nrm = normalize(vec2(-dir.y, dir.x));
+    float d = 1e5;
+    vec2 prev = A;
+    float sd = arcSeed[k] * 13.1 + floor(s * 24.);
+    for (int i = 1; i <= 10; i++) {
+      float q = float(i) / 10.;
+      vec2 pt = mix(A, B, q) + nrm * (h1(sd + float(i)) - .5) * 120. * sin(3.1416 * q);
+      d = min(d, segment(P, prev, pt)); prev = pt;
+    }
+    float fade = 1. - smoothstep(.2, 1.6, arcAge[k]);
+    c += (WHITE * exp(-d * d / 6.) * 2.5 + ELEC * exp(-d / 16.) * .7) * fade * on;
+  }
+
+  // ===== PlayStation: rhythm game — notes fall down 4 lanes and hit on the beat =====
+  if (id == PS) {
+    float lane = floor(uv.x * 4.);
+    float lx = (fract(uv.x * 4.) - .5);
+    float hitY = .84;
+    c += vec3(.4) * smoothstep(.012, 0., abs(uv.y - hitY)) * step(13., s);
+    c += laneColor(lane) * smoothstep(.49, .45, abs(lx)) * .08 * step(13., s);
+    for (int k = 0; k < 4; k++) {
+      if (noteDT[k] < 0. || noteDT[k] > 1.3) continue;
+      if (abs(noteLane[k] - lane) > .5) continue;
+      float y = hitY - noteDT[k] / 1.3 * hitY;
+      vec2 q = vec2(lx * (psBox.z / psBox.w) * 4., (uv.y - y) * 9.);
+      c += laneColor(lane) * smoothstep(.12, .02, symbolSD(lane, q)) * 1.6;
+    }
+    if (abs(hitLane - lane) < .5) c += laneColor(lane) * beatEnv * smoothstep(.12, 0., abs(uv.y - hitY)) * 2.5;
+    c += WHITE * rim * beatEnv * .8;
+    c *= on;
+  }
+
+  // ===== Subwoofer: cone thumps, bass shockwaves across the room =====
+  if (id == SUB) {
+    float r = length((P - subBox.xy) / subBox.z);
+    float cone = smoothstep(.45 + .35 * beatEnv, .15, r);
+    float rings = smoothstep(.1, 0., abs(fract(r * 2.4 - s * 2.5) - .5) - .38) * smoothstep(1.4, .2, r);
+    c += mix(MAG, CYAN, low) * (cone * (.6 + 1.6 * beatEnv) + rings * (.4 + 1.2 * low)) + WHITE * rim * beatEnv;
+    c *= on;
+  }
+  // ===== Mac (closed lid): an oscilloscope trace of the track =====
+  if (id == MAC) {
+    float wy = .5 + sin(uv.x * TAU * 2. + s * 7.) * (.12 + .3 * low) + sin(uv.x * TAU * 5. - s * 11.) * .1 * energy;
+    float tr = exp(-pow((uv.y - wy) * 14., 2.));
+    c += (CYAN * tr * 2. + ELEC * .12 + WHITE * rim * beatEnv * 1.2) * (.6 + .8 * beatEnv) * on;
+  }
+  // ===== PS5 controller: lights up in the colour of the note the PS game just hit =====
+  if (id == CTL) {
+    c += (laneColor(hitLane) * (.3 + 2. * beatEnv) * (.6 + detail) + hsv(uv.x + s * .5, 1., 1.) * .25 + WHITE * rim * beatEnv) * step(13., s) * on;
+  }
+  if (wooferWave > 0. && id != SUB && id != BOTTLE) {
+    float r = length(P - subBox.xy);
+    float R = beatFrac * 1900.;
+    c += mix(MAG, ELEC, beatFrac) * exp(-pow((r - R) / 26., 2.)) * (1. - beatFrac) * wooferWave * (.6 + low);
+  }
+
+  // ===== Marble: electrified veins =====
+  if (id == MARBLE) {
+    float vd = detail + .7 * (F(P + vec2(4, 0)).r + F(P - vec2(4, 0)).r) * .5;
+    float zap = .3 + .7 * step(.6, noise(vec2(dTv * .02 - s * 6., beatCount)));
+    c += ELEC * vd * zap * (.6 + 1.2 * beatEnv) * big() ;
+  }
+
+  // ===== Slats: electric equaliser =====
+  if (id == SLATS) {
+    float idx = floor(f.b * 255. + .5);
+    if (idx >= 1.) {
+      float lv = eq[int(idx)], y = 1. - uv.y;
+      vec3 g = mode > 1.5 ? hsv(idx / NSL + hue, 1., 1.) : mix(ELEC, WHITE, y);
+      c += g * step(y, lv) * (.6 + .8 * y) * on + WHITE * exp(-pow((y - lv) * 30., 2.)) * 1.6 * on;
+    }
+  }
+
+  // ===== Shelves: books flash in a chase =====
+  if (id == SHELF1 || id == SHELF2) {
+    float alt = mod(beatIdx + (id == SHELF1 ? 0. : 1.), 2.);
+    c += mix(YEL, WHITE, .4) * (.12 + detail * 1.2) * beatEnv * alt * on * big();
+  }
+
+  // ===== Cabinet: coal with glowing embers that flare on the bass =====
+  if (id == CABINET || id == LEFTWALL && embers > 0.) {
+    float cracks = smoothstep(.55, .62, noise(P * .02 + vec2(0., s * .2)));
+    c += EMBER * (detail * .8 + cracks * .6) * (low * 1.2 + embers * .6) * max(on, .3);
+  }
+
+  // ===== Left wood panel: a giant VU meter =====
+  if (id == LEFTWALL) {
+    float y = 1. - uv.y, lv = energy * 1.05;
+    float seg = step(.25, fract(y * 18.));
+    vec3 vc = y < .55 ? GREEN : (y < .8 ? YEL : RED);
+    c += vc * step(y, lv) * seg * on * big();
+  }
+
+  // ===== Pillar: current running up and down =====
+  if (id == PILLAR) {
+    float x0 = 855. + (h1(floor(s * 20.) + floor(P.y / 40.)) - .5) * 16.;
+    c += (WHITE * exp(-pow((P.x - x0) / 2.5, 2.)) * 2. + ELEC * exp(-abs(P.x - x0) / 14.) * .6) * beatEnv * on * big();
+  }
+
+  // ===== Flowers & vase: pop on the beat =====
+  if (id == FLOWERS) c += hsv(beatIdx * .27, 1., 1.) * (.3 + detail) * (.4 + 1.6 * beatEnv) * on * big();
+  if (id == VASE) c += WHITE * (.2 + 1.5 * beatEnv * mod(beatIdx, 2.)) * on * big();
+  if (id == GLASS) c += mix(MAG, CYAN, mod(beatIdx, 2.)) * strobe * 2. + EMBER * embers * .3;
+
+  // ===== Sofa: neon seams, bounce, dance floor =====
+  if (sofa) {
+    int k = id == SEAT ? 0 : (id == BACK1 ? 1 : 2);
+    c += hsv(hue + float(k) * .3, .8, 1.) * (detail * .7 + rim) * (.4 + .8 * beatEnv) * on * big();
+    float b = bounce[k];
+    if (b > 0.) {
+      vec2 d = (uv - .5) * 2.;
+      vec3 nn = normalize(vec3(d * (.6 + b * 1.4), 1.));
+      float sh = max(dot(nn, normalize(vec3(-.4, -.8, .6))), 0.);
+      c += hsv(hue + float(k) * .33, 1., 1.) * (sh * sh * 1.4 * b + rim * 2. * b);
+    }
+    if (danceFloor > 0.) {
+      vec2 tile = floor(P / 64.);
+      float lit = step(.5, h1(tile.x * 7. + tile.y * 13. + beatIdx));
+      float gap = step(.08, fract(P.x / 64.)) * step(.08, fract(P.y / 64.));
+      c += hsv(h1(tile.x + tile.y * 3. + beatIdx * .7), 1., 1.) * lit * gap * danceFloor * (.5 + .7 * beatEnv) * on;
+    }
+  }
+
+  // ===== Curtain: electric folds, giant neon EQ bars, signboard, train windows =====
+  if (id == CURTAIN) {
+    float zap = step(.55, noise(vec2(P.x * .01, s * 5.)));
+    c += ELEC * detail * (.25 + zap * .8) * (.5 + beatEnv) * on * big();
+    if (eqBars > 0.) {
+      float col = floor(uv.x * 16.);
+      float lv = eq[int(clamp(col / 15. * (NSL - 1.) + 1., 1., NSL))];
+      float y = 1. - uv.y;
+      float bar = step(.12, fract(uv.x * 16.)) * step(y, lv);
+      c += hsv(col / 16. + hue, 1., 1.) * bar * (.5 + .6 * y) * eqBars * on + WHITE * step(.12, fract(uv.x * 16.)) * exp(-pow((y - lv) * 40., 2.)) * eqBars * on;
+    }
+    if (signOn > 0.) {
+      vec2 su = (uv - vec2(.33, .06)) / vec2(.54, .19);
+      if (all(greaterThan(su, vec2(0.))) && all(lessThan(su, vec2(1.)))) {
+        float txt = texture(sign, vec2(su.x, 1. - su.y)).r;
+        float flick = step(.15, h1(floor(s * 9.))) * (.75 + .25 * noise(vec2(s * 20., 1.)));
+        c += mix(RUST, vec3(1., .7, .3), txt * .5) * txt * signOn * flick * 1.6;
+      }
+    }
+  }
+
+  // ===== Bottle: neon tube; shot in the standoff =====
+  if (id == BOTTLE) {
+    float y = 1. - uv.y;
+    float lvl = clamp(.15 + low * .8 + beatEnv * .15, 0., 1.) * bottleAlive * big();
+    float liq = step(y, lvl);
+    vec3 lc = hsv(y * .6 + hue, .95, 1.);
+    float bub = step(.86, hash(floor(vec2(uv.x * 4., (y - s * 1.2) * 22.)))) * liq;
+    c += (lc * liq * 1.6 + WHITE * bub * 1.5 + WHITE * exp(-pow((y - lvl) * 30., 2.)) * 2.) * max(on, .35) * 1.4;
+    float flick = step(.12, h1(floor(s * 18.)));
+    c += mix(MAG, CYAN, mod(beatIdx, 2.)) * (.6 + 1.4 * beatEnv) * flick * bottleAlive * 2.2 * max(on, .4);
+    c += WHITE * max(0., 1. - shardT * 3.) * step(0., shardT) * 4.;                    // the shot: bottle blows white
+    c += WHITE * smoothstep(.17, .1, uv.y) * bottleAlive * beatEnv * 2.;
+  }
+  vec3 shardC = vec3(0.);
+  if (shardT >= 0.) {                                   // glass shards spraying from the bottle
+    for (int k = 0; k < 28; k++) {
+      float a = -3.1416 * (.1 + .8 * h1(float(k) * 3.7)) + (h1(float(k)) - .5) * .6;
+      float v = 500. + 900. * h1(float(k) * 1.9);
+      vec2 p = bottleBox.xy + vec2(cos(a), sin(a)) * v * shardT + vec2(0., 900. * shardT * shardT);
+      float d = length(P - p);
+      shardC += mix(CYAN, WHITE, .6) * (exp(-d * d / 140.) * 3. + exp(-d / 40.) * .4) * (1. - shardT / 2.);
+    }
+    c += shardC;
+  }
+
+  // ===== Coal train passing (Wasseypur): headlamp + lit windows streaming past =====
+  if (train >= 0.) {
+    float x = mix(2300., -500., train);
+    float lamp = exp(-pow((P.x - x) / 90., 2.)) * exp(-pow((P.y - 700.) / 160., 2.)) * 2.5;
+    float wx = P.x - x - 160.;
+    float win = step(0., wx) * step(wx, 1400.) * step(.25, fract(wx / 95.)) * step(abs(P.y - 712.), 22.);
+    c += vec3(1., .9, .6) * lamp + YEL * win * (.8 + .2 * h1(floor(wx / 95.) + floor(s * 6.)));
+  }
+
+  // ===== Embers rising (coal) =====
+  if (embers > 0. && id != TV) {
+    vec2 g = vec2(P.x / 12., (P.y + s * 70.) / 12.);
+    float sp = step(.988, hash(floor(g))) * smoothstep(.5, .1, length(fract(g) - .5));
+    c += EMBER * sp * embers * 1.6;
+  }
+
+  // ===== Room shake on gunshots (project the room displaced over itself) =====
+  if (length(shake) > .5 && id != TV) c += vec3(1., .95, .9) * clamp(1.4 * (F(P - shake).a - app), 0., .8);
+
+  // ===== Bullet holes =====
+  float holeMask = 1.;
+  for (int k = 0; k < 12; k++) {
+    vec4 h = holes[k];
+    if (h.z > 3.) continue;
+    vec2 d = P - h.xy;
+    float r = length(d), a = atan(d.y, d.x);
+    float r0 = 8. + 6. * h.w, age = h.z;
+    float burst = pow(abs(cos(a * 4. + h.x)), 18.) * exp(-r / 90.) * max(0., 1. - age / .14) * 3.;
+    vec3 hot = mix(WHITE, mix(RUST, RED, smoothstep(.4, 2.5, age)), smoothstep(0., .5, age));
+    float ring = exp(-pow((r - r0) / 3., 2.)) * (1. - age / 3.);
+    float crack = pow(abs(sin(a * 5. + h.y)), 50.) * smoothstep(r0 + 75. * h.w, r0, r) * step(r0, r) * (1. - age / 3.);
+    c += WHITE * burst + hot * ring * 2. + mix(WHITE, RUST, age / 3.) * crack * 1.4;
+    holeMask *= mix(1., smoothstep(r0 - 2., r0, r), 1. - age / 3.);
+  }
+
+  // ===== Coal-brick shatter in the finale =====
+  if (shatterT >= 0. && (id == MARBLE || id == CURTAIN || sofa || id == CABINET || id == LEFTWALL || id == PILLAR)) {
+    float tau = shatterT < 3.5 ? shatterT : shatterT < 4.5 ? 3.5 : max(0., (8. - shatterT) / 3.5 * 2.2);
+    vec4 br = coalBrick(P, tau);
+    if (br.z >= 0.) c = vec3(.22, .14, .1) + app * .55 + mix(EMBER, YEL, .3) * smoothstep(8., 0., br.z) * 2.4 + EMBER * noise(P * .05) * .5 + hsv(br.w + hue, 1., 1.) * beatEnv * .6;
+    else c = EMBER * step(.985, hash(floor(P / 6.) + floor(s * 4.))) * 2.;
+  }
+
+  // ===== Global: strobes, muzzle flash, standoff dark, power =====
+  c += WHITE * strobe * .5 * on;
+  if (standoff > 0. && id != TV && id != MARBLE) c *= 1. - standoff * .85;
+  c *= holeMask;
+  c += mix(vec3(1., .95, .8), RED, mgRed * .5) * flash * (id == TV ? .3 : 1.);
+
+  // ===== Spotlight solos: one object alone, everything else dark =====
+  if (soloActive > .5) {
+    float ph = soloPhase;
+    if (soloAll > .5) {
+      c = c * 1.3 + hsv(hue + float(id) * .09, 1., 1.) * (.5 + .8 * beatEnv) + WHITE * max(0., 1. - ph * 4.) * 1.2;
+    } else if (soloOn[id] > .5) {
+      vec3 sc = vec3(0.);
+      if (id == BOTTLE && bsoloT >= 0.) {
+        sc = bottleShow(P, uv, edge, rim, bsoloT, bsoloB, s) + shardC;
+      } else if (id == BOTTLE) {
+        float y = 1. - uv.y, lv = smoothstep(0., .8, ph);
+        sc = hsv(y * 1.4 - s * 1.5, 1., 1.) * step(y, lv) * 2.6 + WHITE * smoothstep(.17, .1, uv.y) * (1. + 2. * beatEnv) * 2. + WHITE * rim * 2.;
+      } else if (id == CURTAIN) {
+        float w = ph * 1.3 - .15;
+        sc = hsv(uv.x * .8 + s * .2, 1., 1.) * step(uv.x, w) * (.35 + detail * 1.6) * 1.6 + WHITE * exp(-pow((uv.x - w) * 30., 2.)) * 2.;
+      } else if (id == TV) {
+        sc = WHITE * rim * 2.5;
+      } else if (id == SEAT || id == BACK1 || id == BACK2) {
+        float k = id == SEAT ? 0. : (id == BACK1 ? 1. : 2.);
+        float onK = step(k / 3., ph);
+        sc = hsv(k * .3 + hue, 1., 1.) * onK * (.7 + relief * 2.) * 1.3 + WHITE * (detail + rim) * onK * 1.2;
+      } else if (id == PS) {
+        vec2 q = (uv - .5) * vec2(psBox.z / psBox.w, 1.) * 2.;
+        for (int k2 = 0; k2 < 4; k2++) {
+          float ln = float(k2);
+          vec2 at = vec2(k2 == 1 ? .5 : (k2 == 3 ? -.5 : 0.), k2 == 0 ? -.5 : (k2 == 2 ? .5 : 0.));
+          sc += laneColor(ln) * smoothstep(.12, .03, symbolSD(ln, (q - at) / (.45 + .35 * beatEnv))) * 2.;
+        }
+        sc += WHITE * rim * 1.5;
+      } else if (id == SUB) {
+        float r = length((P - subBox.xy) / subBox.z);
+        sc = mix(MAG, CYAN, ph) * (smoothstep(.12, 0., abs(fract(r * 3. - s * 5.) - .5) - .36) * 1.8 + smoothstep(.6, .1, r) * beatEnv * 2.) + WHITE * rim * 1.5;
+      } else if (id == FLOWERS || id == VASE) {
+        sc = hsv(.92 + ph * .2, .9, 1.) * (.6 + detail * 1.5) * (1.2 + beatEnv) * 1.4;
+      } else if (id == SLATS) {
+        float idx = floor(f.b * 255. + .5);
+        sc = hsv(idx / NSL + hue, 1., 1.) * exp(-pow((idx / NSL - ph * 1.2 + .1) * 6., 2.)) * 2.5 * step(1., idx);
+      } else if (id == MARBLE) {
+        float vd = detail + .6 * (F(P + vec2(4, 0)).r + F(P - vec2(4, 0)).r) * .5;
+        float wave = exp(-pow((max(dTv, 0.) - ph * 900.) / 60., 2.));
+        sc = WHITE * vd * 2.2 + ELEC * vd * 1.2 + hsv(hue, .8, 1.) * wave * 1.2;
+      } else if (id == MAC) {
+        float x = ph * 1.3 - .15;
+        sc = WHITE * exp(-pow((uv.x - x) * 18., 2.)) * 2.5 + CYAN * step(uv.x, x) * (.25 + .5 * beatEnv) + WHITE * rim * 1.2;
+      } else if (id == CTL) {
+        sc = laneColor(floor(ph * 4.)) * (1. + 1.6 * beatEnv) * (.6 + detail) + WHITE * rim * 1.5;
+      } else if (id == SHELF1 || id == SHELF2) {
+        float k = id == SHELF1 ? 0. : 1.;
+        sc = mix(YEL, WHITE, .3) * (.25 + detail * 2.) * step(k * .5, ph) * 1.5;
+      }
+      c = sc;
+    } else if (soloTV > .5 && id == MARBLE && dTv < 32.) {
+      c = bulbC * 1.8 * (.6 + .8 * beatEnv);           // the TV solo: only the marquee bulbs
+    } else {
+      c = shardC;                                       // only flying shards cross the dark
+    }
+  }
+  c *= power;
+  return c;
+}`

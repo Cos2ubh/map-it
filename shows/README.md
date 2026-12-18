@@ -1,0 +1,25 @@
+# shows
+
+Each folder is a complete show module for map-it: index.js and score.js, plus the music analysis it
+was choreographed to. To make one the active show: `node tools/use-show.mjs <name>`. That copies it
+into `show/`, which the bench and `npm run build` use.
+
+Some files stay on the machine that made the show and are git-ignored:
+- `track.mp3` is the song itself.
+- `features.js` is a per-pixel texture of the room, generated from that room's scan.
+- `<name>.html` is the exported standalone show, which embeds the audio.
+
+Surfaces are looked up by name from the scanned layout. So a show runs in any room that has
+surfaces with the same names; surfaces a room doesn't have are simply skipped.
+
+| Show | Length | Music | What happens |
+|---|---|---|---|
+| `breakout` | 4:00 | Generated in the show (`music.js`) | The first show: neon outlines, object-specific effects, a brick breakout. |
+| `sanson-ki-mala` | 3:08 | Local track | The bottle is a diya; a mala of beads counts the beat round every outline; liquid gold veins in the marble; petals; a jali lattice burst. Has a 20 s diya-only solo. |
+| `malang` | 4:47 | Local track | An ocean on the curtain; the bottle is a lighthouse. Storm, an underwater bridge, sunrise. Has a 20 s ship-in-a-bottle solo. |
+| `taar-bijli` | 6:53 | Local track (Gangs of Wasseypur) | Electric and gunfight. A marquee TV frame and neon frames on the beat; gunshots leave bullet holes and shake the room. The bottle gets shot and later comes back in a 20 s solo. Also a coal train, a WASSEYPUR sign, coal-brick shatter, spotlight solos and a power cut. |
+| `deewanapan` | 3:35 | **YouTube** (Susheela Raman), synced with `tools/ytsync.mjs` | Two lovers made of light search the room, circle, hide in the lamp (20 s bottle solo), burst out while the room sways, orbit the TV, and merge into the lamp. Also henna drawing itself, a jharokha TV frame, ink-in-silk on the curtain, a heartbeat from the sofa, vines, fireflies and stained glass. |
+
+All shows were mapped to the same room. Its surfaces are curtain, marble, tv, slats, shelf1,
+shelf2, cabinet, ps, sofaseat, sofaback1, sofaback2, bottle, leftwall, pillar, subwoofer,
+glass, flowers, vase, mac and controller.
