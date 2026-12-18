@@ -131,6 +131,20 @@ h2 small { font: 400 15px var(--deva); color: var(--dim); letter-spacing: 0; }
 .stage h3 { margin: 6px 0 0; font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
 .stage .note { margin: 8px 0 0; color: var(--dim); font-size: 14px; max-width: 300px; }
 
+.inbox { margin-top: 36px; }
+.inbox h3 { margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.inbox .hint { margin: 0 0 14px; color: var(--faint); font-size: 13px; }
+#inbox-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.song { display: grid; grid-template-columns: 44px 1fr auto; gap: 16px; align-items: center; padding: 10px 14px 10px 10px;
+  border-radius: 18px; border: 1px dashed rgba(255,255,255,.09); }
+.song .tile { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #2a2a30, #17171b);
+  display: grid; place-items: center; color: var(--faint); font-weight: 600; }
+.song b { display: block; font-weight: 500; font-size: 15px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song small { color: var(--faint); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.chip { font-size: 12px; color: var(--faint); padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+.chip.busy { color: #a5b4fc; border-color: rgba(165,180,252,.3); }
+.chip.ready { color: #86efac; border-color: rgba(134,239,172,.3); }
+
 footer { margin-top: 30px; display: flex; justify-content: space-between; gap: 16px; color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
 kbd { font: inherit; padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; color: var(--dim); }
 
@@ -163,6 +177,11 @@ kbd { font: inherit; padding: 1px 6px; border: 1px solid var(--line); border-rad
     </div>
   </section>
   <ol id="list" aria-label="Shows"></ol>
+  <section class="inbox" id="inbox" hidden aria-label="Songs waiting for a show">
+    <h3>From your <span id="pl-name">Claude</span> playlist</h3>
+    <p class="hint" id="inbox-hint"></p>
+    <ol id="inbox-list"></ol>
+  </section>
   <footer><span id="synced"></span><span><kbd>Space</kbd> play / pause</span></footer>
 </main>
 <script src="/app.js"></script>
