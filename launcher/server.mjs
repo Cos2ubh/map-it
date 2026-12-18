@@ -18,6 +18,7 @@ import {performance} from 'node:perf_hooks'
 import path from 'node:path'
 import {createRequire} from 'node:module'
 import {root, listShows, useShow} from '../tools/use-show.mjs'
+import {tabHolder} from '../tools/yt-busy.mjs'
 
 const require = createRequire(path.join(root, 'package.json'))
 const {chromium} = require('playwright-core')
@@ -116,7 +117,7 @@ const youtubePage = async () => (await isUp(YT_CDP)) ? (await pages(await chrome
 
 function runProcess(label, cmd, args, ms) {
   return new Promise((resolve, reject) => {
-    const child = spawn(cmd, args, {cwd: root, windowsHide: true})
+    const child = spawn(cmd, args, {cwd: root, windowsHide: true, env: {...process.env, YT_LAUNCHER: '1'}})
     let out = ''
     child.stdout.on('data', d => { out += d })
     child.stderr.on('data', d => { out += d })
@@ -133,7 +134,7 @@ function runProcess(label, cmd, args, ms) {
 // ---------- one play at a time ----------
 const CANCEL = Symbol('cancel')
 const run = {id: null, phase: 'idle', step: '', error: null, token: 0, warn: null}
-let benchChild = null, ytChild = null, ytEndedAt = 0
+let benchChild = null, ytChild = null, ytEndedAt = 0, ytLast = ''
 
 async function until(token, fn, ms, message) {
   const end = Date.now() + ms
@@ -247,8 +248,9 @@ function startSync(from = 0) {
   ytChild?.kill()
   const child = spawn(process.execPath, [path.join(root, 'tools', 'ytsync.mjs'), String(from)],
     {cwd: root, windowsHide: true, env: {...process.env, YT_VOLUME: String(VOLUME)}})
+  ytLast = ''
   child.stdout.on('data', d => log('ytsync', String(d).trim()))
-  child.stderr.on('data', d => log('ytsync', String(d).trim()))
+  child.stderr.on('data', d => { ytLast = String(d).trim().split('\n').pop(); log('ytsync', ytLast) })
   child.on('exit', () => { if (ytChild === child) { ytChild = null; ytEndedAt = Date.now() } })
   ytChild = child
 }
@@ -355,11 +357,21 @@ async function play(id, client) {
     }
     if (!run.embedded && show.music.source === 'youtube') {
       if (job) stopJob()
+      const holder = tabHolder()
+      if (holder && holder.pid !== ytChild?.pid) {               // e.g. a song analysis from another session
+        step('Stopping a song analysis so the show can use YouTube')
+        try { process.kill(holder.pid) } catch {}
+        log('stopped ' + holder.what + ' (pid ' + holder.pid + ') to play the show')
+        await sleep(1500)
+      }
       step('Opening the song on YouTube (Chrome)')
       await ensureYouTube(token, show.music.url)
       step('Syncing to YouTube')
       startSync(0)
-      await until(token, async () => (await benchStatus())?.mode === 'playing', 60000, 'YouTube did not start')
+      await until(token, async () => {
+        if (!ytChild) throw Error('The YouTube sync stopped' + (ytLast ? ': ' + ytLast.replace(/^ytsync: /, '') : '') + '. Press Play again.')
+        return (await benchStatus())?.mode === 'playing'
+      }, 60000, 'YouTube did not start')
     } else if (show.music.source !== 'youtube') {
       await command('restart')
       await until(token, async () => (await benchStatus())?.mode === 'playing', 5000, 'The show did not start')
@@ -417,7 +429,7 @@ const uiVersion = () => BOOT + ':' + ['index.html', 'app.js'].map(f => { try { r
 async function state() {
   const lib = library(), show = lib.shows.find(s => s.id === run.id)
   const out = {id: run.id, phase: run.phase, step: run.step, error: run.error, warn: run.warn, time: null,
-    version: lib.version, ui: uiVersion(), player, job: job ? {kind: job.kind, videoId: job.videoId, since: job.since} : null}
+    version: lib.version, ui: uiVersion(), ytTab: !!(show?.music.source === 'youtube' && !run.embedded), player, job: job ? {kind: job.kind, videoId: job.videoId, since: job.since} : null}
   if (run.embedded) out.sync = {seeks: sync.seeks, drift: sync.ema === null ? null : +sync.ema.toFixed(3)}
   if (!show || run.phase !== 'live') return out
   if (run.embedded) {
@@ -460,7 +472,7 @@ const chromeShowBusy = () => {                         // a separate-Chrome YouT
 function stopJob() { if (job?.child) { preempted = true; job.child.kill(); log('stopped ' + job.kind + ' to free YouTube') } job = null }
 function jobStep(kind, videoId, args, ms, cmd = process.execPath) {
   return new Promise((resolve, reject) => {
-    const child = spawn(cmd, args, {cwd: root, windowsHide: true})
+    const child = spawn(cmd, args, {cwd: root, windowsHide: true, env: {...process.env, YT_LAUNCHER: '1'}})
     job = {kind, videoId, child, since: Date.now()}
     let out = ''
     child.stdout.on('data', d => { out += d })
@@ -475,7 +487,7 @@ function jobStep(kind, videoId, args, ms, cmd = process.execPath) {
 }
 let lastPlaylist = 0, ticking = false
 async function backgroundTick() {
-  if (ticking || job || run.phase === 'starting' || chromeShowBusy()) return
+  if (ticking || job || run.phase === 'starting' || chromeShowBusy() || tabHolder()) return
   ticking = true
   try { if (await isUp(YT_CDP)) await backgroundWork() } finally { ticking = false }
 }
