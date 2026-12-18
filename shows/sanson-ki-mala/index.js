@@ -6,6 +6,12 @@ import * as T from 'three'
 import {song, DURATION, ORDER, ID, MAX_ID, GAPS, BURST, CHORUS_IN, BSOLO, presence, energyAt, fluxAt, bandsAt, beatAt,
   recentAccents} from './score.js'
 import * as F from './features.js'
+import {makeStage} from '../effects/stage.js'
+import stageSong from './song.json'
+
+// the shared stage layer: scan-and-identify, 5 s object solos, the door act (effects/stage.js)
+const STAGE = makeStage({song: stageSong, drums: undefined, F,
+  plan: {"colors":["#fbbf24","#f97316","#be123c"],"blocks":[{"at":7,"identify":8,"beats":8,"solos":["door","hero","top4","slab","top1","block1","block2","wall5","ledges"]}],"door":[95,105]}})
 export {default as track} from './track.mp3'
 
 export const title = 'Sanson Ki Mala'
@@ -25,6 +31,7 @@ featTex.needsUpdate = true
 const NS = Math.max(1, F.wall5)
 const arr = (n, v = 0) => ({value: new Array(n).fill(v)})
 export const uniforms = {
+  ...STAGE.uniforms,
   feat: {value: featTex},
   sec: arr(7), eq: arr(NS + 1), bounce: arr(3), shockR: arr(3), shockA: arr(3), hit: arr(MAX_ID),
   beatEnv: {value: 0}, beatCount: {value: 0}, energy: {value: 0}, gapCut: {value: 0}, gapFlash: {value: 0},
@@ -50,6 +57,7 @@ const HIT_ORDER = ['slab', 'seat2', 'ledge1', 'block1', 'seat3', 'block3', 'wall
 const firstBeat = t0 => song.beats.findIndex(x => x >= t0)
 
 export function frame({seconds: t, uniforms: u, surfaces}) {
+  STAGE.frame(t, u)
   if (!boxesSet && surfaces?.length) {
     const by = Object.fromEntries(surfaces.map(s => [s.id, bbox(s)]))
     if (by[ID.slab]) u.slabBox.value.set(...by[ID.slab])
@@ -127,7 +135,7 @@ const CANVAS_BOX = (() => {
   return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2, (Math.max(...xs) - Math.min(...xs)) / 2, (Math.max(...ys) - Math.min(...ys)) / 2]
 })()
 
-export const shader = /* glsl */`
+const SHOW_SHADER = /* glsl */`
 uniform sampler2D feat;
 uniform float sec[7], eq[${NS + 1}], bounce[3], shockR[3], shockA[3], hit[${MAX_ID}];
 uniform float beatEnv, beatCount, energy, gapCut, gapFlash, mala, veinReach, petals, fire, whirl, mandala,
@@ -440,3 +448,5 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
   }
   return c * 1.25;
 }`
+
+export const shader = STAGE.wrap(SHOW_SHADER)

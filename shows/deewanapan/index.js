@@ -8,6 +8,13 @@ import * as T from 'three'
 import {DURATION, ORDER, ID, MAX_ID, DROP, GROOVE, BURST, MERGE, LAST_SILENCE, FADE, BSOLO, layout, song, drums,
   presence, energyAt, vocalAt, bandsAt, beatAt, recentHits} from './score.js'
 import * as F from './features.js'
+import {makeStage} from '../effects/stage.js'
+import stageSong from './song.json'
+import stageDrums from './drums.json'
+
+// the shared stage layer: scan-and-identify, 5 s object solos, the door act (effects/stage.js)
+const STAGE = makeStage({song: stageSong, drums: stageDrums, F,
+  plan: {"colors":["#fb7185","#fbbf24","#7c3aed"],"blocks":[{"at":26.3,"identify":8,"beats":8,"solos":["door","slab","hero","top1","top4","block1","block2"]}],"door":[175,185]}})
 
 export const title = 'Deewanapan'
 export const duration = DURATION
@@ -42,6 +49,7 @@ const arr = (n, v = 0) => ({value: new Array(n).fill(v)})
 const vecs = (n, f) => ({value: Array.from({length: n}, f)})
 const v4 = () => ({value: new T.Vector4()})
 export const uniforms = {
+  ...STAGE.uniforms,
   feat: {value: featTex}, titleTex: {value: titleTex},
   sec: arr(ORDER.length), eq: arr(NS + 1),
   beatEnv: {value: 0}, beatFrac: {value: 0}, beatCount: {value: 0}, energy: {value: 0}, low: {value: 0}, vocal: {value: 0},
@@ -135,6 +143,7 @@ function hitEnv(list, t, k, minS = 0) {
 }
 
 export function frame({seconds: t, uniforms: u}) {
+  STAGE.frame(t, u)
   if (box.slab) u.slabBox.value.set(...box.slab)
   if (box.block1) u.block1Box.value.set(...box.block1)
   if (box.block2) u.subBox.value.set(...box.block2)
@@ -211,7 +220,7 @@ export function frame({seconds: t, uniforms: u}) {
   u.bsoloB.value = Math.max(0, b.index - firstBeat(BSOLO[0]) + b.frac)
 }
 
-export const shader = /* glsl */`
+const SHOW_SHADER = /* glsl */`
 uniform sampler2D feat, titleTex;
 uniform float sec[${ORDER.length}], eq[${NS + 1}];
 uniform float beatEnv, beatFrac, beatCount, energy, low, vocal, kick, snare, hat, heartAge, heartStr,
@@ -543,3 +552,5 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
   c *= id == HERO ? max(master, lamp) : master;
   return c;
 }`
+
+export const shader = STAGE.wrap(SHOW_SHADER)
