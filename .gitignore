@@ -14,3 +14,15 @@ scene/*
 .env.*
 *.key
 *.log
+
+# Personal material that stays on this machine: song audio (copyrighted), the room's
+# appearance image derived from my own scans, exported shows (they embed the audio),
+# and local notes
+*.mp3
+*.mpeg
+*.wav
+*.m4a
+show/features.js
+shows/*/features.js
+shows/*/*.html
+CLAUDE.md
