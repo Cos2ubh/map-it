@@ -71,6 +71,7 @@ function beamAngle(t) {
 export function frame({seconds: t, uniforms: u, surfaces}) {
   if (!boxesSet && surfaces?.length) {
     const by = Object.fromEntries(surfaces.map(s => [s.name, bbox(s)]))
+    if (!by.wall1 && by.door) by.wall1 = by.door   // the door stands in for the wall1
     if (by.slab) u.slabBox.value.set(...by.slab)
     if (by.block1) u.block1Box.value.set(...by.block1)
     if (by.block2) u.subBox.value.set(...by.block2)

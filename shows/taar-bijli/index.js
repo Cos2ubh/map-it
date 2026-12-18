@@ -84,6 +84,7 @@ for (const s of layout.surfaces) {
   box[s.name] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2,
     (Math.max(...xs) - Math.min(...xs)) / 2, (Math.max(...ys) - Math.min(...ys)) / 2]
 }
+if (!box.wall1 && box.door) box.wall1 = box.door   // the door stands in for the wall1
 const inside = (p, poly) => {
   let c = false
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {

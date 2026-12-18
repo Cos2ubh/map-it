@@ -71,6 +71,7 @@ for (const s of layout.surfaces) {
   box[s.name] = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2,
     (Math.max(...xs) - Math.min(...xs)) / 2, (Math.max(...ys) - Math.min(...ys)) / 2]
 }
+if (!box.wall1 && box.door) box.wall1 = box.door   // the door stands in for the wall1
 const C = n => box[n] ? [box[n][0], box[n][1]] : [960, 540]
 const slabOut = layout.surfaces.find(x => x.name === 'slab')?.outline ?? [[190, 126], [768, 126], [768, 502], [190, 502]]
 const pickC = f => slabOut.reduce((a, p) => f(p) > f(a) ? p : a)

@@ -26,9 +26,10 @@ export const BSOLO = [93.62, 113.62]
 
 /* global __LAYOUT__ */
 const layout = __LAYOUT__
-export const NAMES = ['wall1', 'wall3', 'slab', 'wall5', 'ledge1', 'ledge2', 'block3', 'block1', 'seat1', 'seat2',
+export const NAMES = ['wall1', 'door', 'wall3', 'slab', 'wall5', 'ledge1', 'ledge2', 'block3', 'block1', 'seat1', 'seat2',
   'seat3', 'hero', 'wall2', 'wall4', 'block2', 'top3', 'top1', 'top2', 'slab2', 'block4']
 export const ID = Object.fromEntries(NAMES.map(n => [n, layout.surfaces.find(s => s.name === n)?.id ?? 0]))
+if (!ID.wall1) ID.wall1 = ID.door   // no wall1 in the room: the door is the big canvas now
 export const MAX_ID = Math.max(22, ...layout.surfaces.map(s => s.id)) + 1
 export {layout}
 

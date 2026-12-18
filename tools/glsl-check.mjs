@@ -2,8 +2,10 @@
 // map: bundles show/index.js with the current scene/layout.json, wraps shade() the way
 // engine/render.js does, and prints the compile log. Also runs frame() at the given times.
 // Usage: node glsl-check.mjs [seconds...]
+//   SHOW_DIR=shows/<name> checks a library show without touching show/ (it borrows show/features.js)
+//   LAYOUT=<file> checks against another layout (e.g. a test room)
 import {createRequire} from 'node:module'
-import {readFileSync} from 'node:fs'
+import {readFileSync, existsSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import path from 'node:path'
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -11,10 +13,14 @@ const require = createRequire(path.join(root, 'package.json'))
 const {build} = require('esbuild')
 const {chromium} = require('playwright-core')
 
-const layout = readFileSync(path.join(root, 'scene/layout.json'), 'utf8')
+const layout = readFileSync(path.resolve(root, process.env.LAYOUT ?? 'scene/layout.json'), 'utf8')
+const showDir = (process.env.SHOW_DIR ?? 'show').replaceAll('\\', '/')
+const roomTexture = {name: 'room-texture', setup(b) {        // shows/<name> has no features.js of its own
+  b.onResolve({filter: /^\.\/features\.js$/}, a => existsSync(path.join(a.resolveDir, 'features.js')) ? undefined : {path: path.join(root, 'show', 'features.js')})
+}}
 const times = process.argv.slice(2).map(Number)
 const out = await build({
-  stdin: {contents: `import * as S from './show/index.js'; window.S = S`, resolveDir: root, loader: 'js'},
+  stdin: {contents: `import * as S from './${showDir}/index.js'; window.S = S`, resolveDir: root, loader: 'js'}, plugins: [roomTexture],
   absWorkingDir: root, bundle: true, write: false, format: 'iife',
   define: {__LAYOUT__: layout, __MAP__: '""'},
   loader: {'.mp3': 'empty', '.wav': 'empty', '.ogg': 'empty', '.glsl': 'text'},

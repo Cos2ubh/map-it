@@ -118,6 +118,15 @@ export function frame({seconds: t, uniforms: u, surfaces}) {
   }
 }
 
+// The big canvas: the door when the room has one (the owner wants the waves and fire on it), else the wall1
+/* global __LAYOUT__ */
+const CANVAS_BOX = (() => {
+  const s = __LAYOUT__.surfaces.find(x => x.id === (ID.door || ID.wall1))
+  if (!s) return [1410, 401, 508, 400]
+  const xs = s.outline.map(p => p[0]), ys = s.outline.map(p => p[1])
+  return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2, (Math.max(...xs) - Math.min(...xs)) / 2, (Math.max(...ys) - Math.min(...ys)) / 2]
+})()
+
 export const shader = /* glsl */`
 uniform sampler2D feat;
 uniform float sec[7], eq[${NS + 1}], bounce[3], shockR[3], shockA[3], hit[${MAX_ID}];
@@ -125,7 +134,8 @@ uniform float beatEnv, beatCount, energy, gapCut, gapFlash, mala, veinReach, pet
   shatterT, diya, flash, fadeAll, hue, low, bsoloT, bsoloB;
 uniform vec4 slabBox, block1Box, heroBox;
 
-const int WALL1 = ${ID.wall1}, WALL3 = ${ID.wall3}, SLAB = ${ID.slab}, WALL5 = ${ID.wall5},
+const vec4 CANVAS = vec4(${CANVAS_BOX.map(v => v.toFixed(1)).join(', ')});   // centre, half size
+const int WALL1 = ${ID.door || ID.wall1}, WALL3 = ${ID.wall3}, SLAB = ${ID.slab}, WALL5 = ${ID.wall5},
   LEDGE1 = ${ID.ledge1}, LEDGE2 = ${ID.ledge2}, BLOCK3 = ${ID.block3}, BLOCK1 = ${ID.block1},
   SEAT = ${ID.seat1}, BACK1 = ${ID.seat2}, BACK2 = ${ID.seat3}, HERO = ${ID.hero},
   SLAB2 = ${ID.slab2}, CTL = ${ID.block4};
@@ -311,7 +321,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     float fold = detail;
     c += mix(SAPPHIRE, ROSE, .3) * fold * .2 * (sec[2] + sec[3]);
     if (fire > 0.) {
-      float up = (1080. - P.y) / 700.;
+      float up = (CANVAS.y + CANVAS.w - P.y) / (1.4 * CANVAS.w);   // flames rise from the canvas's own bottom edge
       float n = fbm(vec2(P.x * .008, P.y * .006 + s * 1.6)) + .35 * fold;
       float fl = smoothstep(0., .5, n * 1.5 - up * (1.1 - .6 * energy));
       vec3 fc = mix(RUBY, mix(SAFFRON, vec3(1., .9, .4), fl), fl);

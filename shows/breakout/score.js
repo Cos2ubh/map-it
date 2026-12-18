@@ -19,8 +19,9 @@ export const ORDER = ['boot', 'scan', 'portal', 'drop1', 'brk', 'build', 'drop2'
 // Surface ids from the measured layout, which build.js injects as __LAYOUT__
 /* global __LAYOUT__ */
 const layout = __LAYOUT__
-export const NAMES = ['wall1', 'wall3', 'slab', 'wall5', 'ledge1', 'ledge2', 'block3', 'block1', 'seat1', 'seat2', 'seat3', 'hero']
+export const NAMES = ['wall1', 'door', 'wall3', 'slab', 'wall5', 'ledge1', 'ledge2', 'block3', 'block1', 'seat1', 'seat2', 'seat3', 'hero']
 export const ID = Object.fromEntries(NAMES.map(n => [n, layout.surfaces.find(s => s.name === n)?.id ?? 0]))
+if (!ID.wall1) ID.wall1 = ID.door   // no wall1 in the room: the door is the big canvas now
 export const MAX_ID = Math.max(12, ...layout.surfaces.map(s => s.id)) + 1
 
 export const BLOCK1_SYMBOLS = [2, 3, 4, 5]     // bars: triangle, circle, cross, square
