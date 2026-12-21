@@ -2,11 +2,13 @@
 
 > **This fork** of [ardov/map-it](https://github.com/ardov/map-it) (MIT) adds:
 > - **A show launcher.** Double-click `Shows.cmd` (or `npm run shows`) for a page that lists the shows, with Play and Pause. Play starts the server and projector window if needed, loads the show on the newest approved scan, goes fullscreen on the projector and starts it. The list follows `shows/` live. It opens in Google Chrome (the profile named in `.run/launcher.json`), and YouTube shows play right in the page through YouTube's IFrame Player API, so your signed-in account (e.g. Premium) applies. Videos that block embedding fall back to a separate Chrome profile.
-> - **A library of five shows** in [`shows/`](shows/), built for one room: Breakout, Sanson Ki Mala, Malang, Taar Bijli and Deewanapan. `node tools/use-show.mjs <name>` makes one the active show.
-> - **Shows that play against a YouTube video.** A silent pass stores only music features (loudness and band levels), never audio. `tools/ytsync.mjs` then keeps the show on the video's own clock, holding through buffering and ads.
+> - **A library of eight shows** in [`shows/`](shows/), built for one room: Breakout, Sanson Ki Mala, Malang, Taar Bijli, Deewanapan, Animals, Heroine and Pink Lips. Each has a 20 s hero-only solo and 5 s object solos. `node tools/use-show.mjs <name>` makes one the active show.
+> - **An effects library** in [`effects/`](effects/README.md): 36 classic and 13 modern effects (neon with bloom, a neon sign that spells the song, holographic chrome, a moving key light that sculpts the room's real texture, warp tunnel, concert beams, particle streams, shattering surfaces…), all lighting surfaces by name. A show can be a `recipe.json` of timed cues, written per song by its own `make-recipe.mjs`. A shared stage layer adds a room scan and object solos.
+> - **A playlist pipeline.** Songs added to a YouTube playlist (default "Claude") show up in the launcher and are analysed in the background, ready to become shows (`tools/playlist.mjs`, `tools/quick-show.mjs`).
+> - **Shows that play against a YouTube video.** A silent pass stores only music features (loudness and band levels), never audio. `tools/ytsync.mjs` then keeps the show on the video's own clock, holding through buffering and ads. YouTube runs in its own signed-in Chrome profile; a lock (`.run/yt-busy.json`) keeps an analysis from taking the tab while a show plays.
 > - **Music analysis.** Beats, sections, kick/snare/hi-hat hits, gunshots and a vocal curve, which drive object-specific effects.
 > - **Mapping-check options.** Glass, glossy, dark or specular surfaces can skip the grid test with a recorded reason (`gridExempt`), or trust a traced outline (`fillSupport`). Each is then confirmed with a lit-only photo.
-> - **Bench and Windows helpers.** A headless shader check, webcam photo tours, output-window placement, and audio device and Bluetooth reconnect. See [`tools/`](tools/README.md).
+> - **Bench and Windows helpers.** A headless shader check and a headless preview that renders any show on the real map into a contact sheet, webcam photo tours, output-window placement, and audio device and Bluetooth reconnect. See [`tools/`](tools/README.md).
 >
 > Song audio, room scans and exported shows stay on the machine (see `.gitignore`).
 

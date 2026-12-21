@@ -1,44 +1,49 @@
 # effects
 
-A library of reusable projection effects, so a new song can become a show in minutes. Every effect
-lights surfaces by name from the scan (`hero`, `wall1`, `seat1`...), so it works in any room
-and after any rescan, and every effect reacts to the music: energy, bass/mid/treble, the beat, and
-kick, snare and hi-hat hits from the song's analysis.
+A library of reusable projection effects, so a song becomes a show in minutes, and a design language to make each
+show personal to its song. Every effect lights surfaces by name from the scan (`hero`, `wall1`, `seat1`...), so it
+works in any room and after any rescan, and every effect reacts to the music: energy, bass/mid/treble, the beat, and kick,
+snare and hi-hat hits from the song's analysis.
 
 | File | What it is |
 |---|---|
-| `catalog.js` | The effects. Each is a GLSL function `vec3 fx_<name>(Px p, int k)` plus a description, the surfaces it suits and its parameters. |
-| `core.js` | Music drivers from `song.json` / `drums.json`, the room texture, and the GLSL helpers every effect shares. |
-| `compose.js` | Turns a recipe into a map-it show module. Only the effects a recipe uses go into its shader. |
-| `quick.js` | Writes a whole recipe from a song's analysis (see below). |
+| `catalog.js` | The classic effects (36). Each is a GLSL function `vec3 fx_<name>(Px p, int k)` plus a description, the surfaces it suits and its parameters. |
+| `modern.js` | The modern effects (13): neon with bloom, a neon `sign` that spells the show's words, holographic chrome, a moving key light, warp tunnel, beams, particle flow, shatter, ribbons, caustics, an LED wall, glitter, and a lips motif. Same contract. |
+| `core.js` | Music drivers from `song.json` / `drums.json`, the room texture, surface boxes, and the GLSL every effect shares (`Px`, noise, `pal()`, `F()` for the room's appearance, `realEdge()` so outlines only glow on a surface's true edge, not at scan gaps). |
+| `compose.js` | Turns a recipe into a map-it show module. Only the effects a recipe uses go into its shader. Draws `recipe.text` into a texture for the `sign` effect and reads the door's `panels` from the layout. |
+| `quick.js` | Writes a generic first-draft recipe from a song's analysis. A starting point only. |
+| `stage.js` | The shared stage layer every library show wraps around its shader: a laser scan that identifies the objects, 5 s object solos (everything else black), and a door act when there's a door. |
 
 ## Recipes
 
-A show built from the library is a `recipe.json` in its folder: a list of cues, each one effect on some
-surfaces for a stretch of the song.
+A show built from the library is a `recipe.json` in its folder: a list of cues, each one effect on some surfaces for a
+stretch of the song.
 
 ```json
 {"fx": "lasers", "on": ["all"], "from": 60.3, "to": 92.3, "fadeIn": 1.5, "fadeOut": 1.5,
  "src": "hero", "colors": ["#fb7185", "#fbbf24", "#7c3aed"], "params": {"beams": 6}, "intensity": 0.9}
 ```
 
-- `on`: surface names or groups (`all`, `walls`, `furniture`, `seats`, `slabs`, `small`). Missing surfaces are skipped.
+- `on`: surface names or groups (`all`, `walls`, `furniture`, `seats`, `slabs`, `small`). Missing surfaces are skipped; with no
+  wall1, `wall1` means the door.
 - `src`: where effects with a source (lasers, heartbeat, shock) come from.
-- `solo`: dims every other cue while it plays (the hero solos).
+- `solo`: dims every other cue while it plays (the hero solos; a solo `lamp` on the hero makes a blackout).
 - `gate`: scales the cue by a music driver (`energy`, `low`, `mid`, `high`, `beat`, `kick`, `snare`, `hat`, `vocal`).
+- The recipe's `text` is what the `sign` effect spells; `sections` and `solo` give the launcher its chapter names.
 
-The show's `index.js` is three lines around `compose()`; see any quick show.
+## Making a show for a song
 
-## Quick shows
-
-`node tools/quick-show.mjs <videoId>` builds a show for a song the launcher has analysed (songs from
-the Claude playlist land in `.run/inbox/`). `quick.js` splits the song into scenes at the analysis'
-section boundaries, gives each scene an effect set picked for its energy (calm, flow, peak, rotating
-so scenes don't repeat), adds a laser-scan opening, a shockwave on the biggest lift, a 20 s hero
-solo in the calmest stretch mid-song, and keeps the hero lit as a lamp throughout. The recipe it
-writes is plain JSON, so it can be refined by hand afterwards.
+1. Analyse it (the launcher does this for playlist songs; see `tools/README.md`) and read its `plot.png`: intro, verses,
+   choruses, builds, drops, stops, breakdowns.
+2. `node tools/quick-show.mjs <videoId> <id>` creates the folder (index.js, card.json, the analysis).
+3. Write `shows/<id>/make-recipe.mjs`: a theme and palette for the song, its own motif and words, cues timed on its real
+   structure, blackouts on its stops, a hit on its biggest lift, and the 20 s hero solo. Run it from the repo root.
+4. Add the stage layer in `index.js` (see `shows/pink-lips/index.js`), check with `tools/glsl-check.mjs` and look at it with
+   `SHOW_DIR=shows/<id> node tools/preview.mjs .run/sheet.png <seconds...>`.
 
 ## The effects
+
+### Classic (`catalog.js`)
 
 | Effect | What it does | Suits | Parameters |
 |---|---|---|---|
@@ -63,6 +68,7 @@ writes is plain JSON, so it can be refined by hand afterwards.
 | `eq` | Equaliser bars, one per frequency band. | wall1, slab |  |
 | `shock` | One big shockwave ring from a source when the cue starts (for drops). | all | speed |
 | `glitch` | Machine-gun glitch: RGB-split slices of the room on the snare. | all | amount |
+| `riser` | An EDM build-up: light climbs every surface from the bottom, faster and faster, stuttering into the drop. | all | seconds |
 | `stars` | Twinkling stars, brighter on hi-hats. | wall1, wall2, all | cell, density |
 | `fireflies` | Fireflies drifting across the whole room. | all | count, amount |
 | `petals` | Petals tumbling down. | all | speed, density |
@@ -75,5 +81,25 @@ writes is plain JSON, so it can be refined by hand afterwards.
 | `flame` | A flame burning inside the object (a diya in the hero). | hero | amount |
 | `fill` | The object fills up like a glass, one notch per beat. | hero, top2 | beats |
 | `helix` | A spinning double helix inside the object. | hero, wall4 | turns, speed |
-The hand-made shows in `shows/` are where many of these came from; new effects get added here as
-new shows need them.
+| `top4` | Wax top4 glowing from within, each flame flickering on its own. | top4 | amount, count |
+| `panels` | The door panels light up one by one on the beat (or at random), each with a glowing bevel. | door | perBeat, random, bevel |
+
+### Modern (`modern.js`)
+
+| Effect | What it does | Suits | Parameters |
+|---|---|---|---|
+| `neon` | Neon tubes along every edge: a white-hot core, a saturated bloom, and the odd buzz. | all | radius, buzz, drift |
+| `sign` | A neon sign spelling the show's own words (recipe.text) on a surface; the letters buzz on one by one. | wall1, door, wall2 | width, y, x |
+| `sheen` | Holographic chrome: oil-slick colours flowing over every surface, a specular band gliding across. | all | scale, tint, speed |
+| `keylight` | A virtual key light circling the room: the real folds and textures catch it like sculpture. | all | relief, speed, height |
+| `tunnel` | A warp tunnel rushing toward you: rings and ribs flying out of a vanishing point. | wall1, door, slab | speed, sides |
+| `beams` | Moving-head beams sweeping down through haze from the top of the room. | all | fixtures, speed |
+| `flow` | Streams of light particles riding a swirling flow field across the room. | all | cell, speed |
+| `shatter` | The surface breaks into shards that fly apart and fall back (its own image, displaced). | all | seconds, shard |
+| `ribbons` | Silk ribbons twisting across the room, catching the light as they turn. | all | speed |
+| `caustics` | Water caustics: rippling light as if the room were at the bottom of a pool. | all | scale, speed |
+| `led` | An LED wall: the music drawn in glowing dots, band levels rising over a slow plasma. | wall1, wall3, door | cell, plasma |
+| `glitter` | Glam glitter: sparkles with four-point flares twinkling over the surfaces, more on the hi-hats. | all | cell, density |
+| `lips` | Glossy lips floating over the surfaces, pulsing on the beat (made for "Pink Lips"). | wall1, all | cell, speed |
+
+Many of the classic effects came from the hand-made shows in `shows/`; new effects get added as new shows need them.

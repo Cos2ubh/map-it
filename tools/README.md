@@ -19,10 +19,13 @@ which the tools start when needed. Sign in to YouTube in that window once with a
 account and it stays signed in, so shows start without ads. Chrome won't allow DevTools on your
 everyday profile, so this is a separate one. `YT_CDP` points the tools at another browser.
 
+Loads open the video muted (the player's own preference), the analysis unmutes only after routing the sound to the analyser, and an analysis whose process dies stops itself (heartbeat watchdog). `ytsync` sets the player level through YouTube's own API (volume 0 = mute) and rides out a page reload or navigation.
+
 | Tool | What it does |
 |---|---|
 | `yt.mjs account` / `yt.mjs signin` | Reports whether the YouTube window is signed in (and Premium); `signin` shows it on Google's sign-in page. |
 | `yt.mjs search "<query>"` | Lists YouTube results in the YouTube window on the laptop screen. |
+| `yt-busy.mjs` | The YouTube tab lock (`.run/yt-busy.json`): ytsync and load/analyze/search hold it. `yt.mjs` refuses to touch the tab while a show uses it or another tool holds it (unless the launcher calls it, `YT_LAUNCHER=1`); pressing Play stops a foreign holder. |
 | `yt.mjs load <url>` | Opens the video and pauses at 0. Without Premium, ads are muted, skipped with a real click when allowed, and kept playing so they can't stall. |
 | `yt.mjs analyze <features.json>` | One silent pass through the video. Web Audio reroutes the sound away from the speakers, and only music features (loudness and 32 log-band levels, about 58 per second) are kept. |
 | `ytsync.mjs [startAt] [offset] [mute] [stopAfter]` | (`YT_VOLUME=0..1` sets the player level.) Plays a silent show in sync with the video. YouTube supplies the sound and the show follows the video's clock, re-seeking only on real jumps or stalls. Ads are muted and skipped, and the show holds during them. |
@@ -36,7 +39,8 @@ everyday profile, so this is a separate one. `YT_CDP` points the tools at anothe
 ## Bench and checks
 | Tool | What it does |
 |---|---|
-| `glsl-check.mjs [seconds...]` | Compiles the current show's shader in a hidden Edge and runs `frame()` at the given times. Needs neither the projector nor an approved map. |
+| `preview.mjs <sheet.png> <seconds...>` | Renders a show on the real map (`scene/map.bin`) in a hidden Edge and saves a 5-column contact sheet of those moments. `SHOW_DIR=shows/<name>` previews a library show. Needs neither the projector, the bench nor `show/`. |
+| `glsl-check.mjs [seconds...]` | Compiles the current show's shader (or `SHOW_DIR=shows/<name>`, against `LAYOUT=<file>` if given) in a hidden Edge and runs `frame()` at the given times. Needs neither the projector nor an approved map. |
 | `shots.sh <prefix> <t1> <t2> ...` | Seeks the bench to each time and takes one webcam photo per time, into `.run/`. |
 | `fullscreen.mjs [key]` | Moves the output window to the projector, sends a trusted key press (default `f`), and makes the window fullscreen. |
 | `watch.mjs <seconds> [--reload]` | Prints the output tab's console and page errors; `--reload` reloads it first. |
