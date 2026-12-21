@@ -14,7 +14,7 @@ import stageDrums from './drums.json'
 
 // the shared stage layer: scan-and-identify, 5 s object solos, the door act (effects/stage.js)
 const STAGE = makeStage({song: stageSong, drums: stageDrums, F,
-  plan: {"colors":["#60a5fa","#ef4444","#facc15"],"blocks":[{"at":58.4,"identify":8,"beats":8,"solos":["door","slab","block2","block1","wall5"]},{"at":296,"identify":0,"beats":8,"solos":["top4","top1","hero","ledges","wall3"]}],"door":[205,215]}})
+  plan: {top4: {style: 'spark', lightAt: 1}, quiet: [BSOLO, STANDOFF, ...GAPS, [POWERCUT + 1.5, DURATION + 1]], "colors":["#60a5fa","#ef4444","#facc15"],"blocks":[{"at":58.4,"identify":8,"beats":8,"solos":["door","slab","block2","block1","wall5"]},{"at":296,"identify":0,"beats":8,"solos":["top4","top1","hero","ledges","wall3"]}],"door":[205,215]}})
 export {default as track} from './track.mp3'
 
 export const title = 'Taar Bijli'

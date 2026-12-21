@@ -14,7 +14,7 @@ import stageDrums from './drums.json'
 
 // the shared stage layer: scan-and-identify, 5 s object solos, the door act (effects/stage.js)
 const STAGE = makeStage({song: stageSong, drums: stageDrums, F,
-  plan: {"colors":["#fb7185","#fbbf24","#7c3aed"],"blocks":[{"at":26.3,"identify":8,"beats":8,"solos":["door","slab","hero","top1","top4","block1","block2"]}],"door":[175,185]}})
+  plan: {top4: {style: 'lovers', lightAt: 3}, quiet: [BSOLO, LAST_SILENCE, [22.75, 24.64], [FADE + 2, DURATION + 1]], "colors":["#fb7185","#fbbf24","#7c3aed"],"blocks":[{"at":26.3,"identify":8,"beats":8,"solos":["door","slab","hero","top1","top4","block1","block2"]}],"door":[175,185]}})
 
 export const title = 'Deewanapan'
 export const duration = DURATION

@@ -11,7 +11,7 @@ import stageSong from './song.json'
 
 // the shared stage layer: scan-and-identify, 5 s object solos, the door act (effects/stage.js)
 const STAGE = makeStage({song: stageSong, drums: undefined, F,
-  plan: {"colors":["#38bdf8","#14b8a6","#1e40af"],"blocks":[{"at":13.2,"identify":8,"beats":6,"solos":["door","slab","hero","block2","top4","top1","block1","wall5","ledges","wall3"]}],"door":[140,150]}})
+  plan: {top4: {style: 'beacon', lightAt: 1}, quiet: [BSOLO, ...GAPS], "colors":["#38bdf8","#14b8a6","#1e40af"],"blocks":[{"at":13.2,"identify":8,"beats":6,"solos":["door","slab","hero","block2","top4","top1","block1","wall5","ledges","wall3"]}],"door":[140,150]}})
 export {default as track} from './track.mp3'
 
 export const title = 'Malang'

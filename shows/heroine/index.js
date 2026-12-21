@@ -13,7 +13,7 @@ export const title = "Heroine"
 const show = compose({recipe, song, drums, features: F, layout: __LAYOUT__})
 // the shared stage layer: 5 s object solos (effects/stage.js), placed after the opening scan and in the
 // calmest section, clear of the hero solo
-const STAGE = makeStage({song, drums, F, plan: {colors: ["#fb7185","#fbbf24","#7c3aed"], blocks: [{"at":178.6,"identify":0,"beats":12,"solos":["slab","wall1","block1","block2","top1"]}]}})
+const STAGE = makeStage({song, drums, F, plan: {top4: {style: 'glitter', lightAt: 1}, quiet: [recipe.solo, ...recipe.cues.filter(c => c.solo).map(c => [c.from, c.to])], colors: ["#fb7185","#fbbf24","#7c3aed"], blocks: [{"at":178.6,"identify":0,"beats":12,"solos":["slab","wall1","block1","block2","top1"]}]}})
 
 export const duration = show.duration, seed = show.seed
 export const uniforms = {...STAGE.uniforms, ...show.uniforms}

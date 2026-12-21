@@ -11,7 +11,7 @@ import stageSong from './song.json'
 
 // the shared stage layer: scan-and-identify, 5 s object solos, the door act (effects/stage.js)
 const STAGE = makeStage({song: stageSong, drums: undefined, F,
-  plan: {"colors":["#fbbf24","#f97316","#be123c"],"blocks":[{"at":7,"identify":8,"beats":8,"solos":["door","hero","top4","slab","top1","block1","block2","wall5","ledges"]}],"door":[95,105]}})
+  plan: {top4: {style: 'diya', lightAt: 2}, quiet: [BSOLO, ...GAPS], "colors":["#fbbf24","#f97316","#be123c"],"blocks":[{"at":7,"identify":8,"beats":8,"solos":["door","hero","top4","slab","top1","block1","block2","wall5","ledges"]}],"door":[95,105]}})
 export {default as track} from './track.mp3'
 
 export const title = 'Sanson Ki Mala'

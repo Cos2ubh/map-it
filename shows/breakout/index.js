@@ -10,7 +10,7 @@ import {makeStage} from '../effects/stage.js'
 
 // the shared stage layer: scan-and-identify, 5 s object solos, the door act (effects/stage.js)
 const STAGE = makeStage({song: null, drums: undefined, F,
-  plan: {"colors":["#22d3ee","#a855f7","#f43f5e"],"bpm":120,"duration":240,"blocks":[{"at":96,"identify":8,"beats":10,"solos":["door","slab","block1","block2","hero"]}],"door":[170,180]}})
+  plan: {top4: {style: 'arcade', lightAt: 2}, quiet: [], "colors":["#22d3ee","#a855f7","#f43f5e"],"bpm":120,"duration":240,"blocks":[{"at":210,"identify":0,"beats":40,"solos":["hero"]},{"at":96,"identify":8,"beats":10,"solos":["door","slab","block1","block2","hero"]}],"door":[170,180]}})
 export {renderAudio} from './music.js'
 
 export const title = 'Breakout'
