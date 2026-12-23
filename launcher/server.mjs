@@ -18,7 +18,7 @@ import {performance} from 'node:perf_hooks'
 import path from 'node:path'
 import {createRequire} from 'node:module'
 import {root, listShows, useShow} from '../tools/use-show.mjs'
-import {tabHolder} from '../tools/yt-busy.mjs'
+import {tabHolder, isAnalysisPage} from '../tools/yt-busy.mjs'
 
 const require = createRequire(path.join(root, 'package.json'))
 const {chromium} = require('playwright-core')
@@ -115,7 +115,12 @@ const edge = () => connect(CDP), chrome = () => connect(YT_CDP)
 const pages = async b => b.contexts().flatMap(c => c.pages())
 const isOutput = u => (u.startsWith(BENCH + '/') && !u.includes('remote')) || u.startsWith('file:')
 const outputPage = async () => (await pages(await edge())).find(p => isOutput(p.url())) ?? null
-const youtubePage = async () => (await isUp(YT_CDP)) ? (await pages(await chrome())).find(p => p.url().startsWith('https://www.youtube.com/watch')) ?? null : null
+// the show's YouTube tab: never one of tools/analyze-many.mjs's own analysis tabs
+async function youtubePage() {
+  if (!(await isUp(YT_CDP))) return null
+  for (const p of await pages(await chrome())) if (p.url().startsWith('https://www.youtube.com/watch') && !(await isAnalysisPage(p))) return p
+  return null
+}
 
 function runProcess(label, cmd, args, ms) {
   return new Promise((resolve, reject) => {
@@ -232,8 +237,14 @@ async function ensureYouTube(token, url) {
         run.step = v?.ad ? 'YouTube is playing an ad (muted). The show starts right after it' : 'Opening the song on YouTube'
     }, 1000)
     const load = () => runProcess('Loading YouTube', process.execPath, [path.join(root, 'tools', 'yt.mjs'), 'load', url], 200000)
-    try { await load().catch(error => { log('YouTube load failed (' + error.message + '), trying once more'); return load() }) }
-    finally { clearInterval(watch) }
+    try {
+      const out = await load().catch(error => { log('YouTube load failed (' + error.message + '), trying once more'); return load() })
+      const line = out.split('\n').find(l => l.startsWith('settings:'))
+      if (line) log('YouTube ' + line.trim())
+    } finally { clearInterval(watch) }
+  } else {                                                 // already open (paused by stopAll): best quality, Stable volume off
+    const line = (await yt('best').catch(error => 'settings: not applied (' + error.message + ')')).split('\n').find(l => l.startsWith('settings:'))
+    if (line) log('YouTube ' + line.trim())
   }
   const page = await until(token, youtubePage, 15000, 'YouTube did not open')
   const ps = await page.context().newCDPSession(page)

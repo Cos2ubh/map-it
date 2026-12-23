@@ -7,8 +7,11 @@
 //   node yt.mjs account                 -> {loggedIn, premium} for the YouTube window (opens Chrome if needed)
 //   node yt.mjs signin                  -> shows the window on Google's sign-in page for YouTube
 //   node yt.mjs search "<query>"        -> top results (title | channel | length | url)
-//   node yt.mjs load <watch-url>        -> open/navigate the YouTube window, wait out ads, pause at 0
-//   node yt.mjs analyze <out.json>      -> silent full pass, writes ~100 Hz features
+//   node yt.mjs load <watch-url>        -> open/navigate the YouTube window, wait out ads, pause at 0, then the
+//                                          best settings (highest quality, Stable volume off; one "settings:" line)
+//   node yt.mjs best                    -> the same best settings for the open video, only while it's paused
+//   node yt.mjs analyze <out.json>      -> silent full pass, writes ~100 Hz features (one song in this tab, 1x;
+//                                          tools/analyze-many.mjs does several at once in their own tabs, 2x)
 //   node yt.mjs state | play | pause | seek <s> | mute | unmute
 import {createRequire} from 'node:module'
 import {writeFileSync, existsSync, mkdirSync} from 'node:fs'
@@ -52,7 +55,9 @@ if (!(await up())) {
 const browser = await chromium.connectOverCDP(CDP_URL)
 const ctx = browser.contexts()[0]
 const host = u => { try { return new URL(u).hostname } catch { return '' } }
-let page = ctx.pages().find(p => host(p.url()) === 'www.youtube.com')       // not music.youtube.com
+const {isAnalysisPage} = await import('./yt-busy.mjs')
+let page = null                                                      // not music.youtube.com, not an analysis tab
+for (const p of ctx.pages()) if (host(p.url()) === 'www.youtube.com' && !(await isAnalysisPage(p))) { page = p; break }
 
 async function ensurePage() {
   if (page) return page
@@ -89,6 +94,37 @@ async function waitAds(maxS = 150) {
     await page.waitForTimeout(500)
   }
   throw Error('ad did not finish')
+}
+
+// Best playback settings for a show, applied while the video is paused before it starts (never while it
+// plays): the highest video quality offered (not "auto") and YouTube's "Stable volume" OFF (it squashes the
+// music's dynamics; setDrcUserPreference(0) is what its menu toggle calls, saved in yt-player-drc-pref).
+// Prints one line: quality before -> after, Stable volume before -> after.
+async function bestSettings() {
+  const before = await page.evaluate(() => {
+    const mp = document.querySelector('#movie_player'), v = document.querySelector('video')
+    if (!mp?.getAvailableQualityLevels || !v) return {error: 'no YouTube player'}
+    if (!v.paused) return {error: 'the video is playing, so its settings are left alone'}
+    const levels = mp.getAvailableQualityLevels().filter(q => q !== 'auto'), best = levels[0]
+    const out = {quality: mp.getPlaybackQuality(), label: mp.getPlaybackQualityLabel?.(), levels, best, drc: mp.getDrcUserPreference?.(), drcState: mp.getDrcState?.(),
+      hqa: mp.hasHqaAudioTrack?.() ?? false}
+    if (best) { mp.setPlaybackQualityRange(best, best); mp.setPlaybackQuality?.(best) }
+    if (mp.setDrcUserPreference && mp.getDrcUserPreference() !== 0) mp.setDrcUserPreference(0)
+    return out
+  })
+  if (before.error) return console.log('settings: ' + before.error)
+  let after
+  for (let i = 0; i < 16; i++) {                                     // the switch lands once the new format is buffered
+    await page.waitForTimeout(500)
+    after = await page.evaluate(() => { const mp = document.querySelector('#movie_player')
+      return {quality: mp.getPlaybackQuality(), label: mp.getPlaybackQualityLabel?.(), drc: mp.getDrcUserPreference?.(), drcState: mp.getDrcState?.(), paused: document.querySelector('video').paused} })
+    if (after.quality === before.best) break
+  }
+  const sv = p => p === 0 ? 'off' : p === 1 ? 'on' : String(p)
+  console.log(`settings: quality ${before.quality}${before.label ? ' (' + before.label + ')' : ''} -> ${after.quality}${after.label ? ' (' + after.label + ')' : ''}` +
+    ` (best of ${before.levels.join(',')}), stable volume ${sv(before.drc)} -> ${sv(after.drc)}` +
+    (after.drcState === 1 ? ' (this video has no Stable volume track)' : after.drcState === 0 ? ' (applies to this video)' : '') +
+    `, audio ${before.hqa ? 'high-quality track offered' : 'standard (no high-quality track offered)'}`)
 }
 
 async function showWindow() {
@@ -140,7 +176,11 @@ if (cmd === 'account') {
     try { await page.evaluate(() => { const v = document.querySelector('video'); v.pause(); v.currentTime = 0 }); break }
     catch { await page.waitForTimeout(400) }
   }
+  await bestSettings().catch(error => console.log('settings: not applied (' + error.message.split('\n')[0] + ')'))
   console.log(JSON.stringify(await vid()))
+} else if (cmd === 'best') {                                         // the show's video is already open and paused
+  if (!page) throw Error('no YouTube window')
+  await bestSettings()
 } else if (cmd === 'analyze') {
   if (!page) throw Error('load a video first')
   await waitAds()

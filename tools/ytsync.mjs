@@ -9,7 +9,7 @@
 // an error. While it runs it holds .run/yt-busy.json, so tools/yt.mjs won't take the tab mid-show.
 //   node ytsync.mjs [startAt=0] [offset=0] [mute] [stopAfterSeconds]     (YT_VOLUME=0..1 sets the player level)
 import {createRequire} from 'node:module'
-import {holdTab, releaseTab} from './yt-busy.mjs'
+import {holdTab, releaseTab, isAnalysisPage} from './yt-busy.mjs'
 const require = createRequire(new URL('../package.json', import.meta.url))
 const {chromium} = require('playwright-core')
 const startAt = Number(process.argv[2] ?? 0), OFFSET = Number(process.argv[3] ?? 0), DRIFT = .08
@@ -27,14 +27,17 @@ const cmd = async (action, extra = {}) => {
 const status = async () => (await fetch('http://127.0.0.1:8420/status', {headers: {'X-Map-It': '1'}})).json()
 
 const browser = await chromium.connectOverCDP(process.env.YT_CDP ?? 'http://127.0.0.1:9334')   // YouTube's Chrome (tools/yt.mjs)
-const findPage = () => browser.contexts()[0].pages().find(p => p.url().startsWith('https://www.youtube.com/watch'))   // not YouTube Music
+async function findPage() {                       // the watch page (not YouTube Music, not an analysis tab)
+  for (const p of browser.contexts()[0].pages()) if (p.url().startsWith('https://www.youtube.com/watch') && !(await isAnalysisPage(p))) return p
+  return null
+}
 let page = null
-for (let i = 0; i < 40 && !page; i++) { page = findPage(); if (!page) await sleep(250) }
+for (let i = 0; i < 40 && !page; i++) { page = await findPage(); if (!page) await sleep(250) }
 if (!page) fail('no YouTube watch page')
 // run something in the page, riding out a reload or navigation (execution context destroyed) for up to 10 s
 async function inPage(fn, arg) {
   for (let i = 0; ; i++) {
-    try { page = findPage() ?? page; return await page.evaluate(fn, arg) }
+    try { page = (await findPage()) ?? page; return await page.evaluate(fn, arg) }
     catch (error) { if (i >= 40) fail('lost the YouTube video: ' + error.message.split('\n')[0]); await sleep(250) }
   }
 }

@@ -20,7 +20,9 @@ if (!(await up())) spawnSync(process.execPath, [path.join(root, 'tools', 'yt.mjs
 const browser = await chromium.connectOverCDP(CDP_URL)
 const ctx = browser.contexts()[0]
 const host = u => { try { return new URL(u).hostname } catch { return '' } }
-let page = ctx.pages().find(p => host(p.url()) === 'www.youtube.com'), made = false
+const {isAnalysisPage} = await import('./yt-busy.mjs')
+let page = null, made = false                 // a www.youtube.com tab, not an analysis tab
+for (const p of ctx.pages()) if (host(p.url()) === 'www.youtube.com' && !(await isAnalysisPage(p))) { page = p; break }
 if (!page) {                                  // no YouTube tab: open one quietly in the background
   page = await ctx.newPage()
   made = true
