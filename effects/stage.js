@@ -91,7 +91,8 @@ export function makeStage({song, drums = {}, F, plan, layout = __LAYOUT__}) {
     let run = [0]
     const runs = []
     for (let i = 1; i <= top.length; i++) {
-      if (i < top.length && Math.abs(top[i] - top[i - 1]) < 7) { run.push(i); continue }
+      // a step between two top4 can be spread over 2 columns after rounding, so look 2 back too
+      if (i < top.length && Math.abs(top[i] - top[i - 1]) < 7 && (run.length < 2 || Math.abs(top[i] - top[i - 2]) < 7)) { run.push(i); continue }
       if (run.length >= 10) runs.push(run)
       run = [i]
     }
