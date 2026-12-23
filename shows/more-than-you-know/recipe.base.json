@@ -1,0 +1,1284 @@
+{
+ "title": "More Than You Know",
+ "text": "MORE THAN YOU KNOW",
+ "seed": 122,
+ "duration": 243.36,
+ "colors": [
+  "#eaf6ff",
+  "#5cc8ff",
+  "#ffb347"
+ ],
+ "sections": [
+  {
+   "name": "intro",
+   "from": 0,
+   "to": 8.24
+  },
+  {
+   "name": "verse",
+   "from": 8.24,
+   "to": 24.84
+  },
+  {
+   "name": "drop",
+   "from": 24.84,
+   "to": 53.63
+  },
+  {
+   "name": "verse",
+   "from": 53.63,
+   "to": 63.88
+  },
+  {
+   "name": "build",
+   "from": 63.88,
+   "to": 71.68
+  },
+  {
+   "name": "the shatter",
+   "from": 71.68,
+   "to": 118.03
+  },
+  {
+   "name": "breakdown",
+   "from": 118.03,
+   "to": 133.62
+  },
+  {
+   "name": "hero solo",
+   "from": 133.62,
+   "to": 153.62
+  },
+  {
+   "name": "build",
+   "from": 153.62,
+   "to": 165.34
+  },
+  {
+   "name": "final drop",
+   "from": 165.34,
+   "to": 196.56
+  },
+  {
+   "name": "outro",
+   "from": 196.56,
+   "to": 243.36
+  }
+ ],
+ "solo": [
+  133.62,
+  153.62
+ ],
+ "cues": [
+  {
+   "fx": "mtyk_prism",
+   "on": "all",
+   "from": 0.94,
+   "to": 8.24,
+   "fadeIn": 2.5,
+   "fadeOut": 0.02,
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#bfe6ff"
+   ],
+   "params": {
+    "size": 0.72,
+    "anchor": "wall1",
+    "spin": 0.35,
+    "build": 10000
+   }
+  },
+  {
+   "fx": "scan",
+   "on": "all",
+   "from": 3.88,
+   "to": 8.24,
+   "fadeIn": 0.05,
+   "fadeOut": 1,
+   "params": {
+    "seconds": 4.3,
+    "grid": 6
+   },
+   "colors": [
+    "#eaf6ff",
+    "#2f86ff",
+    "#2f86ff"
+   ],
+   "intensity": 0.8
+  },
+  {
+   "fx": "mtyk_prism",
+   "on": "all",
+   "from": 8.24,
+   "to": 24.37,
+   "fadeIn": 1.4,
+   "fadeOut": 0.05,
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#bfe6ff"
+   ],
+   "params": {
+    "size": 0.72,
+    "anchor": "wall1",
+    "spin": 0.35
+   }
+  },
+  {
+   "fx": "mtyk_type",
+   "on": [
+    "wall3"
+   ],
+   "from": 16.06,
+   "to": 40.46,
+   "fadeIn": 0.05,
+   "fadeOut": 1,
+   "params": {
+    "y": 0.148,
+    "width": 0.95,
+    "lines": 1,
+    "draw": 6
+   },
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#ffffff"
+   ]
+  },
+  {
+   "fx": "outline",
+   "on": [
+    "wall3",
+    "wall4",
+    "wall2",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "block3",
+    "block2"
+   ],
+   "from": 19.98,
+   "to": 24.37,
+   "fadeIn": 2,
+   "fadeOut": 0.02,
+   "params": {
+    "width": 2,
+    "kick": 0.6
+   },
+   "colors": [
+    "#3d9dff",
+    "#7fd4ff",
+    "#3d9dff"
+   ],
+   "intensity": 0.45
+  },
+  {
+   "fx": "mtyk_prism",
+   "on": "all",
+   "from": 24.37,
+   "to": 24.84,
+   "fadeIn": 0.02,
+   "fadeOut": 0.02,
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#bfe6ff"
+   ],
+   "solo": true,
+   "params": {
+    "size": 0.72,
+    "anchor": "wall1",
+    "spin": 0.35
+   }
+  },
+  {
+   "fx": "shock",
+   "on": "all",
+   "from": 24.84,
+   "to": 27.34,
+   "fadeIn": 0.05,
+   "fadeOut": 0.4,
+   "src": "wall1",
+   "params": {
+    "speed": 1.2
+   },
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#5cc8ff"
+   ]
+  },
+  {
+   "fx": "mtyk_blinder",
+   "on": [
+    "wall4"
+   ],
+   "from": 24.84,
+   "to": 28.75,
+   "fadeIn": 0.05,
+   "fadeOut": 0.05,
+   "colors": [
+    "#fff4e0",
+    "#ffab3d",
+    "#ff5a1a"
+   ],
+   "params": {
+    "cols": 1,
+    "rows": 6,
+    "size": 0.8,
+    "mode": 0
+   }
+  },
+  {
+   "fx": "mtyk_blinder",
+   "on": [
+    "wall2"
+   ],
+   "from": 24.84,
+   "to": 28.75,
+   "fadeIn": 0.05,
+   "fadeOut": 0.05,
+   "colors": [
+    "#fff4e0",
+    "#ffab3d",
+    "#ff5a1a"
+   ],
+   "params": {
+    "cols": 2,
+    "rows": 6,
+    "size": 0.8,
+    "mode": 0
+   }
+  },
+  {
+   "fx": "mtyk_prism",
+   "on": "all",
+   "from": 24.84,
+   "to": 53.63,
+   "fadeIn": 0.05,
+   "fadeOut": 0.5,
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#bfe6ff"
+   ],
+   "params": {
+    "size": 0.72,
+    "anchor": "wall1",
+    "spin": 0.9
+   }
+  },
+  {
+   "fx": "beams",
+   "on": "all",
+   "from": 24.84,
+   "to": 40.46,
+   "fadeIn": 0.3,
+   "fadeOut": 0.05,
+   "params": {
+    "fixtures": 4,
+    "speed": 0.8
+   },
+   "colors": [
+    "#9fdcff",
+    "#eaf6ff",
+    "#5cc8ff"
+   ],
+   "intensity": 0.75
+  },
+  {
+   "fx": "outline",
+   "on": [
+    "wall3",
+    "wall4",
+    "wall2",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "block3",
+    "block2"
+   ],
+   "from": 24.84,
+   "to": 40.46,
+   "fadeIn": 0.05,
+   "fadeOut": 0.05,
+   "params": {
+    "width": 2,
+    "kick": 1
+   },
+   "colors": [
+    "#3d9dff",
+    "#7fd4ff",
+    "#3d9dff"
+   ],
+   "intensity": 0.5,
+   "gate": "beat"
+  },
+  {
+   "fx": "lasers",
+   "on": "all",
+   "from": 40.46,
+   "to": 53.14,
+   "fadeIn": 0.3,
+   "fadeOut": 0.5,
+   "src": "hero",
+   "params": {
+    "beams": 6,
+    "speed": 0.8
+   },
+   "colors": [
+    "#cfeeff",
+    "#6fd0ff",
+    "#eaf6ff"
+   ],
+   "intensity": 0.85
+  },
+  {
+   "fx": "mtyk_hall",
+   "on": [
+    "wall3",
+    "wall5"
+   ],
+   "from": 40.46,
+   "to": 53.14,
+   "fadeIn": 1,
+   "fadeOut": 0.5,
+   "params": {
+    "speed": 0.5,
+    "size": 2.6,
+    "warm": 0,
+    "anchor": "slab"
+   },
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#bfe6ff"
+   ]
+  },
+  {
+   "fx": "mtyk_prism",
+   "on": "all",
+   "from": 63.88,
+   "to": 71.19,
+   "fadeIn": 0.3,
+   "fadeOut": 0.05,
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#bfe6ff"
+   ],
+   "params": {
+    "size": 0.72,
+    "anchor": "wall1",
+    "spin": 0.5,
+    "build": 7.109999999999995
+   }
+  },
+  {
+   "fx": "riser",
+   "on": [
+    "wall3",
+    "wall4",
+    "wall2",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "block3",
+    "block2"
+   ],
+   "from": 63.88,
+   "to": 71.19,
+   "fadeIn": 0.05,
+   "fadeOut": 0.05,
+   "params": {
+    "seconds": 7.309999999999995
+   },
+   "colors": [
+    "#2f86ff",
+    "#ffb347",
+    "#ffb347"
+   ],
+   "intensity": 0.65
+  },
+  {
+   "fx": "mtyk_prism",
+   "on": "all",
+   "from": 71.19,
+   "to": 71.68,
+   "fadeIn": 0.02,
+   "fadeOut": 0.02,
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#bfe6ff"
+   ],
+   "solo": true,
+   "params": {
+    "size": 0.72,
+    "anchor": "wall1",
+    "spin": 0.5
+   }
+  },
+  {
+   "fx": "mtyk_burst",
+   "on": "all",
+   "from": 71.68,
+   "to": 87.29,
+   "fadeIn": 0.05,
+   "fadeOut": 1,
+   "params": {
+    "seconds": 2.6,
+    "size": 0.72,
+    "spin": 0.5,
+    "anchor": "wall1"
+   },
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#ffb347"
+   ]
+  },
+  {
+   "fx": "mtyk_blinder",
+   "on": [
+    "wall4"
+   ],
+   "from": 71.68,
+   "to": 75.58,
+   "fadeIn": 0.05,
+   "fadeOut": 0.05,
+   "colors": [
+    "#fff4e0",
+    "#ffab3d",
+    "#ff5a1a"
+   ],
+   "params": {
+    "cols": 1,
+    "rows": 6,
+    "size": 0.8,
+    "mode": 0
+   }
+  },
+  {
+   "fx": "mtyk_blinder",
+   "on": [
+    "wall2"
+   ],
+   "from": 71.68,
+   "to": 75.58,
+   "fadeIn": 0.05,
+   "fadeOut": 0.05,
+   "colors": [
+    "#fff4e0",
+    "#ffab3d",
+    "#ff5a1a"
+   ],
+   "params": {
+    "cols": 2,
+    "rows": 6,
+    "size": 0.8,
+    "mode": 0
+   }
+  },
+  {
+   "fx": "mtyk_hall",
+   "on": [
+    "wall1"
+   ],
+   "from": 73.63,
+   "to": 102.9,
+   "fadeIn": 1.5,
+   "fadeOut": 0.05,
+   "params": {
+    "speed": 1,
+    "size": 0.7,
+    "warm": 0,
+    "anchor": "wall1"
+   },
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#bfe6ff"
+   ]
+  },
+  {
+   "fx": "outline",
+   "on": [
+    "wall3",
+    "wall4",
+    "wall2",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "block3",
+    "block2"
+   ],
+   "from": 73.63,
+   "to": 87.29,
+   "fadeIn": 0.05,
+   "fadeOut": 0.05,
+   "params": {
+    "width": 2,
+    "kick": 1
+   },
+   "colors": [
+    "#3d9dff",
+    "#7fd4ff",
+    "#3d9dff"
+   ],
+   "intensity": 0.4,
+   "gate": "kick"
+  },
+  {
+   "fx": "beams",
+   "on": "all",
+   "from": 87.29,
+   "to": 102.9,
+   "fadeIn": 0.5,
+   "fadeOut": 0.05,
+   "params": {
+    "fixtures": 6,
+    "speed": 1
+   },
+   "colors": [
+    "#9fdcff",
+    "#eaf6ff",
+    "#5cc8ff"
+   ],
+   "intensity": 0.75
+  },
+  {
+   "fx": "lasers",
+   "on": "all",
+   "from": 87.29,
+   "to": 118.03,
+   "fadeIn": 0.5,
+   "fadeOut": 0.02,
+   "src": "hero",
+   "params": {
+    "beams": 7,
+    "speed": 1.1
+   },
+   "colors": [
+    "#cfeeff",
+    "#6fd0ff",
+    "#eaf6ff"
+   ],
+   "intensity": 0.85
+  },
+  {
+   "fx": "mtyk_type",
+   "on": [
+    "wall3"
+   ],
+   "from": 87.29,
+   "to": 102.9,
+   "fadeIn": 0.05,
+   "fadeOut": 0.5,
+   "params": {
+    "y": 0.148,
+    "width": 0.95,
+    "lines": 1,
+    "draw": 2.5
+   },
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#ffffff"
+   ]
+  },
+  {
+   "fx": "mtyk_hall",
+   "on": [
+    "wall3",
+    "wall5"
+   ],
+   "from": 102.9,
+   "to": 118.03,
+   "fadeIn": 0.3,
+   "fadeOut": 0.02,
+   "params": {
+    "speed": 1,
+    "size": 2.6,
+    "warm": 1,
+    "anchor": "slab"
+   },
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#ffb347"
+   ]
+  },
+  {
+   "fx": "mtyk_hall",
+   "on": [
+    "wall1"
+   ],
+   "from": 102.9,
+   "to": 118.03,
+   "fadeIn": 0.3,
+   "fadeOut": 0.02,
+   "params": {
+    "speed": 1,
+    "size": 0.7,
+    "warm": 1,
+    "anchor": "wall1"
+   },
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#ffb347"
+   ]
+  },
+  {
+   "fx": "mtyk_blinder",
+   "on": [
+    "wall4"
+   ],
+   "from": 102.9,
+   "to": 118.03,
+   "fadeIn": 0.05,
+   "fadeOut": 0.02,
+   "colors": [
+    "#fff4e0",
+    "#ffab3d",
+    "#ff5a1a"
+   ],
+   "intensity": 0.9,
+   "params": {
+    "cols": 1,
+    "rows": 6,
+    "size": 0.8,
+    "mode": 2
+   }
+  },
+  {
+   "fx": "mtyk_blinder",
+   "on": [
+    "wall2"
+   ],
+   "from": 102.9,
+   "to": 118.03,
+   "fadeIn": 0.05,
+   "fadeOut": 0.02,
+   "colors": [
+    "#fff4e0",
+    "#ffab3d",
+    "#ff5a1a"
+   ],
+   "intensity": 0.9,
+   "params": {
+    "cols": 2,
+    "rows": 6,
+    "size": 0.8,
+    "mode": 2
+   }
+  },
+  {
+   "fx": "mtyk_blinder",
+   "on": [
+    "wall4"
+   ],
+   "from": 118.03,
+   "to": 120.4,
+   "fadeIn": 0.05,
+   "fadeOut": 1,
+   "colors": [
+    "#fff4e0",
+    "#ffab3d",
+    "#ff5a1a"
+   ],
+   "params": {
+    "cols": 1,
+    "rows": 6,
+    "size": 0.8,
+    "mode": 0
+   }
+  },
+  {
+   "fx": "mtyk_blinder",
+   "on": [
+    "wall2"
+   ],
+   "from": 118.03,
+   "to": 120.4,
+   "fadeIn": 0.05,
+   "fadeOut": 1,
+   "colors": [
+    "#fff4e0",
+    "#ffab3d",
+    "#ff5a1a"
+   ],
+   "params": {
+    "cols": 2,
+    "rows": 6,
+    "size": 0.8,
+    "mode": 0
+   }
+  },
+  {
+   "fx": "mtyk_type",
+   "on": [
+    "wall1"
+   ],
+   "from": 118.5,
+   "to": 123.93,
+   "fadeIn": 0.05,
+   "fadeOut": 0.3,
+   "params": {
+    "y": 0.36,
+    "width": 0.8,
+    "lines": 2,
+    "draw": 4
+   },
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#ffb347"
+   ]
+  },
+  {
+   "fx": "mtyk_blinder",
+   "on": [
+    "wall4"
+   ],
+   "from": 120.4,
+   "to": 123.93,
+   "fadeIn": 1,
+   "fadeOut": 0.3,
+   "colors": [
+    "#fff4e0",
+    "#ffab3d",
+    "#ff5a1a"
+   ],
+   "params": {
+    "cols": 1,
+    "rows": 6,
+    "size": 0.8,
+    "mode": 1
+   }
+  },
+  {
+   "fx": "mtyk_blinder",
+   "on": [
+    "wall2"
+   ],
+   "from": 120.4,
+   "to": 123.93,
+   "fadeIn": 1,
+   "fadeOut": 0.3,
+   "colors": [
+    "#fff4e0",
+    "#ffab3d",
+    "#ff5a1a"
+   ],
+   "params": {
+    "cols": 2,
+    "rows": 6,
+    "size": 0.8,
+    "mode": 1
+   }
+  },
+  {
+   "fx": "keylight",
+   "on": [
+    "furniture",
+    "walls",
+    "seats"
+   ],
+   "from": 118.5,
+   "to": 123.93,
+   "fadeIn": 1.5,
+   "fadeOut": 0.3,
+   "params": {
+    "relief": 1.2,
+    "speed": 0.6,
+    "height": 420
+   },
+   "colors": [
+    "#ffd2a0",
+    "#fff1dc",
+    "#ffb347"
+   ],
+   "intensity": 0.7
+  },
+  {
+   "fx": "scan",
+   "on": [
+    "hero"
+   ],
+   "from": 133.62,
+   "to": 137.62,
+   "fadeIn": 0.05,
+   "fadeOut": 1,
+   "solo": true,
+   "params": {
+    "seconds": 2.5,
+    "grid": 5
+   },
+   "colors": [
+    "#ffffff",
+    "#5cc8ff",
+    "#5cc8ff"
+   ]
+  },
+  {
+   "fx": "outline",
+   "on": [
+    "hero"
+   ],
+   "from": 134.12,
+   "to": 153.62,
+   "fadeIn": 1.5,
+   "fadeOut": 0.2,
+   "solo": true,
+   "params": {
+    "width": 2.5,
+    "kick": 1
+   },
+   "colors": [
+    "#eaf6ff",
+    "#9fdcff",
+    "#eaf6ff"
+   ],
+   "intensity": 0.8
+  },
+  {
+   "fx": "mtyk_prism",
+   "on": [
+    "hero"
+   ],
+   "from": 135.59,
+   "to": 153.62,
+   "fadeIn": 0.05,
+   "fadeOut": 0.2,
+   "solo": true,
+   "params": {
+    "size": 1.05,
+    "spin": 0.9,
+    "build": 4,
+    "anchor": -1
+   },
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#bfe6ff"
+   ]
+  },
+  {
+   "fx": "keylight",
+   "on": [
+    "hero"
+   ],
+   "from": 135.59,
+   "to": 147.78,
+   "fadeIn": 2,
+   "fadeOut": 1,
+   "solo": true,
+   "params": {
+    "relief": 1.5,
+    "speed": 1.4,
+    "height": 300
+   },
+   "colors": [
+    "#9fdcff",
+    "#ffffff",
+    "#5cc8ff"
+   ],
+   "intensity": 0.9
+  },
+  {
+   "fx": "riser",
+   "on": [
+    "hero"
+   ],
+   "from": 145.84,
+   "to": 153.62,
+   "fadeIn": 0.5,
+   "fadeOut": 0.05,
+   "solo": true,
+   "params": {
+    "seconds": 7.780000000000001
+   },
+   "colors": [
+    "#2f86ff",
+    "#ffb347",
+    "#ffb347"
+   ],
+   "intensity": 0.9
+  },
+  {
+   "fx": "mtyk_prism",
+   "on": "all",
+   "from": 153.62,
+   "to": 164.86,
+   "fadeIn": 0.2,
+   "fadeOut": 0.05,
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#ffb347"
+   ],
+   "params": {
+    "size": 0.72,
+    "anchor": "wall1",
+    "spin": 0.9,
+    "build": 10.769999999999982
+   }
+  },
+  {
+   "fx": "riser",
+   "on": [
+    "wall3",
+    "wall4",
+    "wall2",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "block3",
+    "block2"
+   ],
+   "from": 153.62,
+   "to": 164.86,
+   "fadeIn": 0.5,
+   "fadeOut": 0.05,
+   "params": {
+    "seconds": 11.240000000000009
+   },
+   "colors": [
+    "#2f86ff",
+    "#ffb347",
+    "#ffb347"
+   ],
+   "intensity": 0.65
+  },
+  {
+   "fx": "mtyk_type",
+   "on": [
+    "wall3"
+   ],
+   "from": 153.62,
+   "to": 164.86,
+   "fadeIn": 0.2,
+   "fadeOut": 0.05,
+   "params": {
+    "y": 0.148,
+    "width": 0.95,
+    "lines": 1,
+    "draw": 7
+   },
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#ffb347"
+   ]
+  },
+  {
+   "fx": "beams",
+   "on": "all",
+   "from": 157.54,
+   "to": 164.86,
+   "fadeIn": 2,
+   "fadeOut": 0.05,
+   "params": {
+    "fixtures": 4,
+    "speed": 2.2
+   },
+   "colors": [
+    "#9fdcff",
+    "#eaf6ff",
+    "#5cc8ff"
+   ],
+   "intensity": 0.6
+  },
+  {
+   "fx": "mtyk_prism",
+   "on": "all",
+   "from": 164.86,
+   "to": 165.34,
+   "fadeIn": 0.02,
+   "fadeOut": 0.02,
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#bfe6ff"
+   ],
+   "solo": true,
+   "params": {
+    "size": 0.72,
+    "anchor": "wall1",
+    "spin": 0.9
+   }
+  },
+  {
+   "fx": "mtyk_prism",
+   "on": "all",
+   "from": 165.34,
+   "to": 166.94,
+   "fadeIn": 0.05,
+   "fadeOut": 0.02,
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#ffb347"
+   ],
+   "params": {
+    "size": 0.72,
+    "anchor": "wall1",
+    "spin": 0.9,
+    "build": -1.6
+   }
+  },
+  {
+   "fx": "shock",
+   "on": "all",
+   "from": 165.34,
+   "to": 167.84,
+   "fadeIn": 0.05,
+   "fadeOut": 0.4,
+   "src": "hero",
+   "params": {
+    "speed": 1.4
+   },
+   "colors": [
+    "#ffb347",
+    "#eaf6ff",
+    "#eaf6ff"
+   ]
+  },
+  {
+   "fx": "mtyk_blinder",
+   "on": [
+    "wall4"
+   ],
+   "from": 165.34,
+   "to": 169.24,
+   "fadeIn": 0.05,
+   "fadeOut": 0.05,
+   "colors": [
+    "#fff4e0",
+    "#ffab3d",
+    "#ff5a1a"
+   ],
+   "params": {
+    "cols": 1,
+    "rows": 6,
+    "size": 0.8,
+    "mode": 0
+   }
+  },
+  {
+   "fx": "mtyk_blinder",
+   "on": [
+    "wall2"
+   ],
+   "from": 165.34,
+   "to": 169.24,
+   "fadeIn": 0.05,
+   "fadeOut": 0.05,
+   "colors": [
+    "#fff4e0",
+    "#ffab3d",
+    "#ff5a1a"
+   ],
+   "params": {
+    "cols": 2,
+    "rows": 6,
+    "size": 0.8,
+    "mode": 0
+   }
+  },
+  {
+   "fx": "mtyk_hall",
+   "on": [
+    "wall1"
+   ],
+   "from": 165.94,
+   "to": 196.56,
+   "fadeIn": 0.8,
+   "fadeOut": 2,
+   "params": {
+    "speed": 1,
+    "size": 0.7,
+    "warm": 1,
+    "anchor": "wall1"
+   },
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#ffb347"
+   ]
+  },
+  {
+   "fx": "mtyk_hall",
+   "on": [
+    "wall3",
+    "wall5"
+   ],
+   "from": 167.29,
+   "to": 196.56,
+   "fadeIn": 1,
+   "fadeOut": 2,
+   "params": {
+    "speed": 1,
+    "size": 2.6,
+    "warm": 1,
+    "anchor": "slab"
+   },
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#ffb347"
+   ]
+  },
+  {
+   "fx": "lasers",
+   "on": "all",
+   "from": 167.29,
+   "to": 196.56,
+   "fadeIn": 0.5,
+   "fadeOut": 1.5,
+   "src": "hero",
+   "params": {
+    "beams": 8,
+    "speed": 1.2
+   },
+   "colors": [
+    "#cfeeff",
+    "#6fd0ff",
+    "#eaf6ff"
+   ],
+   "intensity": 0.85
+  },
+  {
+   "fx": "beams",
+   "on": "all",
+   "from": 169.24,
+   "to": 196.56,
+   "fadeIn": 1,
+   "fadeOut": 1.5,
+   "params": {
+    "fixtures": 6,
+    "speed": 1.2
+   },
+   "colors": [
+    "#9fdcff",
+    "#eaf6ff",
+    "#5cc8ff"
+   ],
+   "intensity": 0.7
+  },
+  {
+   "fx": "mtyk_blinder",
+   "on": [
+    "wall4"
+   ],
+   "from": 180.95,
+   "to": 196.56,
+   "fadeIn": 0.3,
+   "fadeOut": 1,
+   "colors": [
+    "#fff4e0",
+    "#ffab3d",
+    "#ff5a1a"
+   ],
+   "intensity": 0.9,
+   "params": {
+    "cols": 1,
+    "rows": 6,
+    "size": 0.8,
+    "mode": 2
+   }
+  },
+  {
+   "fx": "mtyk_blinder",
+   "on": [
+    "wall2"
+   ],
+   "from": 180.95,
+   "to": 196.56,
+   "fadeIn": 0.3,
+   "fadeOut": 1,
+   "colors": [
+    "#fff4e0",
+    "#ffab3d",
+    "#ff5a1a"
+   ],
+   "intensity": 0.9,
+   "params": {
+    "cols": 2,
+    "rows": 6,
+    "size": 0.8,
+    "mode": 2
+   }
+  },
+  {
+   "fx": "outline",
+   "on": [
+    "wall3",
+    "wall4",
+    "wall2",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "block3",
+    "block2"
+   ],
+   "from": 188.75,
+   "to": 196.56,
+   "fadeIn": 0.05,
+   "fadeOut": 1,
+   "params": {
+    "width": 2,
+    "kick": 1.4
+   },
+   "colors": [
+    "#3d9dff",
+    "#7fd4ff",
+    "#3d9dff"
+   ],
+   "intensity": 0.5,
+   "gate": "kick"
+  },
+  {
+   "fx": "mtyk_prism",
+   "on": "all",
+   "from": 196.56,
+   "to": 202.2,
+   "fadeIn": 1.5,
+   "fadeOut": 2,
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#bfe6ff"
+   ],
+   "params": {
+    "size": 0.72,
+    "anchor": "wall1",
+    "spin": 0.35
+   }
+  },
+  {
+   "fx": "mtyk_type",
+   "on": [
+    "wall3"
+   ],
+   "from": 196.56,
+   "to": 203.6,
+   "fadeIn": 0.2,
+   "fadeOut": 2.5,
+   "params": {
+    "y": 0.148,
+    "width": 0.95,
+    "lines": 1,
+    "draw": 3
+   },
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#ffffff"
+   ]
+  }
+ ]
+}

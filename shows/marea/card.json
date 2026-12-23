@@ -1,0 +1,17 @@
+{
+  "order": 10,
+  "subtitle": "Fred again.. & The Blessed Madonna",
+  "glyph": "M",
+  "tagline": "We've lost dancing: one dancer of light alone under a streetlamp, the words typed on the voice, a tide that rises with every build, and the dancers spilling out of the hero until the whole room moves.",
+  "colors": [
+    "#ffa53a",
+    "#2f6bff",
+    "#ff6f61"
+  ],
+  "music": {
+    "source": "youtube",
+    "by": "Fred again.. & The Blessed Madonna",
+    "url": "https://www.youtube.com/watch?v=l4UkYBr1NnA",
+    "player": "chrome"
+  }
+}
