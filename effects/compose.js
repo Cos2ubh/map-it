@@ -6,11 +6,12 @@
 // "on" takes surface names or groups (all, walls, furniture, slabs, small, seats); unknown names are
 // skipped, so a recipe works in any room. "solo" dims every other cue while it plays (hero solos).
 // "gate" multiplies the cue by a music driver (energy, low, mid, high, beat, kick, snare, hat, vocal).
-// Only the effects a recipe uses go into the shader.
+// Only the effects a recipe uses go into the shader, and each effect is compiled once: its cues run in a
+// loop over a range of cue slots whose bounds and surface masks are uniforms (an inlined copy per cue made
+// a 70-cue show take 25 s to compile). A show can bring its own effects: compose({..., fx: {name: {...}}}).
 import * as T from 'three'
 import {catalog} from './catalog.js'
 import {modern} from './modern.js'
-const FX = {...catalog, ...modern}   // classic + modern effects
 import {musicDrivers, roomTexture, boxes, prelude, smooth} from './core.js'
 
 export const GROUPS = {
@@ -41,7 +42,8 @@ function textTexture(text) {
 
 const hex = c => { const n = parseInt(String(c).replace('#', ''), 16); return new T.Vector3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255) }
 
-export function compose({recipe, song, drums, features, layout}) {
+export function compose({recipe, song, drums, features, layout, fx: own = {}}) {
+  const FX = {...catalog, ...modern, ...own}   // classic + modern + the show's own effects
   const room = boxes(layout)
   const ids = Object.fromEntries(Object.entries(room).map(([n, r]) => [n, r.id]))
   const NB = Math.max(1, ...layout.surfaces.map(s => s.id)) + 1
@@ -64,6 +66,25 @@ export function compose({recipe, song, drums, features, layout}) {
     while (colors.length < 3) colors.push(colors[colors.length - 1])
     return {...c, on, src, params, colors, from: c.from ?? 0, to: c.to ?? duration, fadeIn: c.fadeIn ?? 1.5, fadeOut: c.fadeOut ?? 1.5, intensity: c.intensity ?? 1}
   }).filter(c => c.on === 'all' || c.on.length)
+  // Each effect gets as many call sites ("slots") as it ever has cues playing at once; every frame the CPU
+  // puts the playing cues' indices into those slots (-1 = empty). So the shader holds an effect once or
+  // twice, not once per cue (70 inlined copies took 25 s to compile), and has no loops (slow in D3D's compiler).
+  const used = [...new Set(cues.map(c => c.fx))]
+  const slots = used.map(n => {
+    const ev = cues.filter(c => c.fx === n).flatMap(c => [[c.from, 1], [c.to, -1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1])
+    let now = 0, most = 1
+    for (const [, d] of ev) most = Math.max(most, now += d)
+    return Math.min(most, 6)
+  })
+  const slotAt = used.map((_, i) => slots.slice(0, i).reduce((a, b) => a + b, 0))
+  const NS = Math.max(1, slots.reduce((a, b) => a + b, 0))
+  // which surfaces a cue lights: 24 ids per float (exact in a float32), 96 ids in all; x < 0 means all
+  const onMask = c => {
+    if (c.on === 'all') return new T.Vector4(-1, 0, 0, 0)
+    const m = [0, 0, 0, 0]
+    for (const id of c.on) if (id < 96) m[Math.floor(id / 24)] += 2 ** (id % 24)
+    return new T.Vector4(...m)
+  }
   const NC = Math.max(1, cues.length)
   const text = textTexture(recipe.text ?? recipe.title ?? '')
   const panelQuads = (layout.surfaces.find(s => Array.isArray(s.panels) && s.panels.length)?.panels ?? []).slice(0, 6).map(q => q.slice(0, 4))
@@ -74,6 +95,8 @@ export function compose({recipe, song, drums, features, layout}) {
     cA: {value: Array.from({length: NC}, () => new T.Vector4())},
     cp: {value: Array.from({length: NC}, (_, k) => new T.Vector4(...(cues[k]?.params ?? [0, 0, 0, 0]).concat([0, 0, 0, 0]).slice(0, 4)))},
     cc: {value: Array.from({length: NC * 3}, (_, i) => cues[Math.floor(i / 3)] ? hex(cues[Math.floor(i / 3)].colors[i % 3]) : new T.Vector3())},
+    cOn: {value: Array.from({length: NC}, (_, k) => cues[k] ? onMask(cues[k]) : new T.Vector4())},
+    fxA: {value: new Array(NS).fill(-1)},
     fw: {value: Array.from({length: 4}, () => new T.Vector4(0, 0, 99, 0))},
     mBands: {value: new Array(12).fill(0)},
     // door panels from the scan (the first surface with a "panels" list), up to 6 quads
@@ -85,14 +108,24 @@ export function compose({recipe, song, drums, features, layout}) {
   for (const m of ['mEnergy', 'mFlux', 'mLow', 'mMid', 'mHigh', 'mBeat', 'mPhase', 'mBeatN', 'mKick', 'mSnare', 'mHat', 'mBig', 'mKickAge', 'mKickS', 'mVocal'])
     uniforms[m] = {value: 0}
 
-  // the shader: prelude, the effects in use, and one line per cue
-  const used = [...new Set(cues.map(c => c.fx))]
-  const mask = on => on === 'all' ? 'true' : on.map(id => `id == ${id}`).join(' || ')
-  const shader = prelude({NC, NB, W, H}) + used.map(n => FX[n].glsl).join('\n') + `
+  // the shader: prelude, the effects in use, and one call per slot
+  const shader = prelude({NC, NB, W, H}) + `
+uniform vec4 cOn[${NC}];
+uniform int fxA[${NS}];
+bool cueOn(int k, int id) {
+  vec4 m = cOn[k];
+  if (m.x < 0.) return true;
+  if (id < 0 || id >= 96) return false;
+  int q = id / 24;
+  float v = q == 0 ? m.x : q == 1 ? m.y : q == 2 ? m.z : m.w;
+  return mod(floor(v / exp2(float(id - q * 24))), 2.) > .5;
+}
+` + used.map(n => FX[n].glsl).join('\n') + `
 vec3 shade(int id, vec2 uv, float edge, float seconds) {
   Px p = pxAt(id, uv, edge, seconds);
   vec3 c = vec3(0.);
-${cues.map((c, k) => `  if (cA[${k}].x > .002 && (${mask(c.on)})) c += cA[${k}].x * fx_${c.fx}(p, ${k});`).join('\n')}
+${used.flatMap((n, i) => Array.from({length: slots[i]}, (_, j) =>
+  `  { int k = fxA[${slotAt[i] + j}]; if (k >= 0 && cueOn(k, id)) c += cA[k].x * fx_${n}(p, k); }`)).join('\n')}
   return c / (1. + .12 * max(c.r, max(c.g, c.b)));   // soft knee so stacked cues don't clip flat
 }`
 
@@ -117,6 +150,13 @@ ${cues.map((c, k) => `  if (cA[${k}].x > .002 && (${mask(c.on)})) c += cA[${k}].
       if (c.gate && g[c.gate] !== undefined) w *= .25 + .75 * g[c.gate]
       if (!c.solo) w *= 1 - solo
       u.cA.value[k].set(w, t - c.from, c.src[0], c.src[1])
+    })
+    // fill each effect's slots with its playing cues, strongest first
+    used.forEach((n, i) => {
+      const on = []
+      cues.forEach((c, k) => { if (c.fx === n && u.cA.value[k].x > .002) on.push(k) })
+      on.sort((a, b) => u.cA.value[b].x - u.cA.value[a].x)
+      for (let j = 0; j < slots[i]; j++) u.fxA.value[slotAt[i] + j] = j < on.length ? on[j] : -1
     })
     // up to 4 shells: the latest launches at or before t
     let n = 0
