@@ -96,9 +96,9 @@
     "hero"
    ],
    "from": 0,
-   "to": 270.14,
+   "to": 26.95,
    "fadeIn": 2,
-   "fadeOut": 3,
+   "fadeOut": 0.03,
    "colors": [
     "#ff2d95",
     "#ffd1e8",
@@ -107,104 +107,168 @@
    "intensity": 0.6
   },
   {
-   "fx": "sign",
+   "fx": "pl_girl",
    "on": [
-    "wall1"
+    "slab"
    ],
-   "from": 0.3,
-   "to": 9,
+   "from": 0.47,
+   "to": 4.34,
    "fadeIn": 0.05,
-   "fadeOut": 1.5,
+   "fadeOut": 0.15,
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ],
    "params": {
-    "width": 0.6,
-    "y": 0.36,
-    "x": 0.64
-   },
+    "mode": 3,
+    "move": 1,
+    "at": 0,
+    "screen": 2
+   }
+  },
+  {
+   "fx": "ripples",
+   "on": [
+    "block2",
+    "block1"
+   ],
+   "from": 0.47,
+   "to": 8.31,
+   "fadeIn": 1,
+   "fadeOut": 0.05,
    "colors": [
     "#ff0a78",
     "#ff5ec4",
-    "#ffffff"
-   ]
-  },
-  {
-   "fx": "beams",
-   "on": "all",
-   "from": 0.5,
-   "to": 8.15,
-   "fadeIn": 2,
-   "fadeOut": 1,
-   "params": {
-    "fixtures": 4,
-    "speed": 0.8
-   },
-   "colors": [
-    "#f72585",
-    "#b5179e",
-    "#7209b7"
-   ],
-   "intensity": 0.7
-  },
-  {
-   "fx": "neon",
-   "on": "all",
-   "from": 8.15,
-   "to": 23.45,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ff2d95",
-    "#ff8fc7",
     "#ffd1e8"
    ],
-   "gate": "beat",
-   "intensity": 0.7
-  },
-  {
-   "fx": "glitter",
-   "on": "all",
-   "from": 8.15,
-   "to": 23.45,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ffcf6b",
-    "#ff2d95",
-    "#ffffff"
-   ],
+   "params": {
+    "speed": 1,
+    "rings": 3
+   },
    "intensity": 0.8
   },
   {
-   "fx": "ribbons",
-   "on": "all",
-   "from": 23.45,
-   "to": 30.2,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#f72585",
-    "#b5179e",
-    "#7209b7"
-   ]
-  },
-  {
-   "fx": "lips",
+   "fx": "pl_lipstick",
    "on": [
     "wall1"
    ],
-   "from": 23.45,
-   "to": 30.2,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "params": {
-    "cell": 170,
-    "speed": 0.6
-   },
+   "from": 0.77,
+   "to": 8.31,
+   "fadeIn": 0.05,
+   "fadeOut": 0.05,
    "colors": [
-    "#ff2d95",
-    "#ff8fc7",
+    "#e0115f",
+    "#ff5ec4",
     "#ffd1e8"
    ],
-   "intensity": 0.8
+   "params": {
+    "size": 0.6,
+    "x": 0.5,
+    "y": 0.45,
+    "write": 7.06
+   }
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 4.34,
+   "to": 8.31,
+   "fadeIn": 0.15,
+   "fadeOut": 0.05,
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ],
+   "params": {
+    "mode": 0,
+    "move": 0,
+    "screen": 1
+   }
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 22.88,
+   "to": 28,
+   "fadeIn": 0.05,
+   "fadeOut": 0.15,
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ],
+   "params": {
+    "mode": 1,
+    "move": 0,
+    "at": 2.62,
+    "screen": 2
+   }
+  },
+  {
+   "fx": "keylight",
+   "on": [
+    "wall1"
+   ],
+   "from": 22.88,
+   "to": 30.29,
+   "fadeIn": 1,
+   "fadeOut": 0.05,
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ff5ec4"
+   ],
+   "params": {
+    "speed": 0.8
+   },
+   "intensity": 0.6
+  },
+  {
+   "fx": "ripples",
+   "on": [
+    "block2",
+    "block1"
+   ],
+   "from": 22.88,
+   "to": 79.15,
+   "fadeIn": 0.5,
+   "fadeOut": 1,
+   "colors": [
+    "#ff0a78",
+    "#ff5ec4",
+    "#ffd1e8"
+   ],
+   "params": {
+    "speed": 1.2,
+    "rings": 3
+   },
+   "intensity": 1.15
+  },
+  {
+   "fx": "pl_kiss",
+   "on": "all",
+   "src": "slab",
+   "from": 25.5,
+   "to": 29.6,
+   "fadeIn": 0.05,
+   "fadeOut": 1,
+   "colors": [
+    "#ff0a78",
+    "#e0115f",
+    "#ffd1e8"
+   ],
+   "params": {
+    "mode": 2,
+    "a": 935,
+    "b": 905,
+    "c": 1.3
+   }
   },
   {
    "fx": "lamp",
@@ -228,6 +292,22 @@
    "on": [
     "hero"
    ],
+   "from": 27.3,
+   "to": 27.9,
+   "fadeIn": 0.03,
+   "fadeOut": 0.03,
+   "colors": [
+    "#ff2d95",
+    "#ffd1e8",
+    "#ffffff"
+   ],
+   "intensity": 0.6
+  },
+  {
+   "fx": "lamp",
+   "on": [
+    "hero"
+   ],
    "from": 27.9,
    "to": 28.15,
    "fadeIn": 0.03,
@@ -241,741 +321,1136 @@
    "intensity": 1.2
   },
   {
-   "fx": "sheen",
+   "fx": "pl_girl",
    "on": [
-    "wall2",
-    "wall4",
-    "wall3",
-    "block3",
-    "wall1",
-    "furniture"
+    "slab"
    ],
-   "from": 30.2,
-   "to": 54.4,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "params": {
-    "tint": 0.95
-   },
-   "colors": [
-    "#ff2d95",
-    "#ff8fc7",
-    "#ffd1e8"
-   ]
-  },
-  {
-   "fx": "neon",
-   "on": "all",
-   "from": 30.2,
-   "to": 54.4,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ff2d95",
-    "#ff8fc7",
-    "#ffd1e8"
-   ],
-   "gate": "beat",
-   "intensity": 0.8
-  },
-  {
-   "fx": "flow",
-   "on": [
-    "wall1",
-    "wall2",
-    "wall3"
-   ],
-   "from": 36.55,
-   "to": 54.4,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ffd1e8",
-    "#ffffff",
-    "#ff8fc7"
-   ],
-   "intensity": 0.8
-  },
-  {
-   "fx": "glitter",
-   "on": [
-    "furniture"
-   ],
-   "from": 30.2,
-   "to": 54.4,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ffcf6b",
-    "#ff2d95",
-    "#ffffff"
-   ],
-   "intensity": 0.6
-  },
-  {
-   "fx": "shock",
-   "on": "all",
-   "from": 54.4,
-   "to": 57.4,
-   "fadeIn": 0.02,
-   "fadeOut": 0.5,
-   "src": "hero",
-   "colors": [
-    "#ffffff",
-    "#ff0a78",
-    "#ff5ec4"
-   ]
-  },
-  {
-   "fx": "sign",
-   "on": [
-    "wall1"
-   ],
-   "from": 54.6,
-   "to": 60.4,
-   "fadeIn": 0.05,
-   "fadeOut": 0.8,
-   "params": {
-    "width": 0.6,
-    "y": 0.36,
-    "x": 0.64
-   },
-   "colors": [
-    "#ff0a78",
-    "#ff5ec4",
-    "#ffffff"
-   ]
-  },
-  {
-   "fx": "tunnel",
-   "on": [
-    "wall1"
-   ],
-   "from": 60.4,
-   "to": 79.15,
-   "fadeIn": 1.5,
-   "fadeOut": 1,
-   "params": {
-    "speed": 1.2,
-    "sides": 10
-   },
+   "from": 28,
+   "to": 30.29,
+   "fadeIn": 0.15,
+   "fadeOut": 0.15,
    "colors": [
     "#ff0a78",
     "#b5179e",
-    "#ff8fc7"
-   ],
-   "intensity": 0.85
-  },
-  {
-   "fx": "lips",
-   "on": [
-    "wall2",
-    "wall4",
-    "wall3",
-    "block3"
-   ],
-   "from": 54.4,
-   "to": 79.15,
-   "fadeIn": 0.5,
-   "fadeOut": 1,
-   "params": {
-    "cell": 140
-   },
-   "colors": [
-    "#ff0a78",
-    "#ff5ec4",
-    "#ffffff"
-   ]
-  },
-  {
-   "fx": "beams",
-   "on": "all",
-   "from": 54.4,
-   "to": 79.15,
-   "fadeIn": 0.3,
-   "fadeOut": 1,
-   "params": {
-    "fixtures": 6
-   },
-   "colors": [
-    "#ff0a78",
-    "#ff5ec4",
-    "#ffffff"
-   ]
-  },
-  {
-   "fx": "neon",
-   "on": "all",
-   "from": 54.4,
-   "to": 79.15,
-   "fadeIn": 0.2,
-   "fadeOut": 1,
-   "colors": [
-    "#ff0a78",
-    "#ff5ec4",
-    "#ffffff"
-   ],
-   "gate": "kick"
-  },
-  {
-   "fx": "glitter",
-   "on": "all",
-   "from": 54.4,
-   "to": 79.15,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ffcf6b",
-    "#ff2d95",
-    "#ffffff"
-   ],
-   "intensity": 0.7
-  },
-  {
-   "fx": "caustics",
-   "on": "all",
-   "from": 79.15,
-   "to": 86.65,
-   "fadeIn": 1.5,
-   "fadeOut": 1,
-   "colors": [
-    "#f72585",
-    "#b5179e",
-    "#7209b7"
-   ],
-   "intensity": 0.9
-  },
-  {
-   "fx": "keylight",
-   "on": "all",
-   "from": 79.15,
-   "to": 86.65,
-   "fadeIn": 1.5,
-   "fadeOut": 1,
-   "colors": [
-    "#ffd1e8",
-    "#ffffff",
-    "#ff8fc7"
-   ],
-   "intensity": 0.8
-  },
-  {
-   "fx": "keylight",
-   "on": "all",
-   "from": 86.65,
-   "to": 107.7,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ff8fc7",
-    "#ffffff",
-    "#ff2d95"
-   ],
-   "intensity": 0.9
-  },
-  {
-   "fx": "led",
-   "on": [
-    "wall1"
-   ],
-   "from": 86.65,
-   "to": 107.7,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#7209b7",
-    "#f72585",
-    "#4cc9f0"
-   ]
-  },
-  {
-   "fx": "neon",
-   "on": "all",
-   "from": 86.65,
-   "to": 107.7,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#f72585",
-    "#b5179e",
-    "#7209b7"
-   ],
-   "gate": "beat",
-   "intensity": 0.7
-  },
-  {
-   "fx": "flow",
-   "on": [
-    "wall2",
-    "wall4",
-    "wall3"
-   ],
-   "from": 94,
-   "to": 107.7,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#7209b7",
-    "#f72585",
-    "#4cc9f0"
-   ],
-   "intensity": 0.8
-  },
-  {
-   "fx": "riser",
-   "on": "all",
-   "from": 107.7,
-   "to": 116.4,
-   "fadeIn": 1,
-   "fadeOut": 0.1,
-   "params": {
-    "seconds": 8.7
-   },
-   "colors": [
-    "#ff0a78",
-    "#ff5ec4",
-    "#ffffff"
-   ]
-  },
-  {
-   "fx": "beams",
-   "on": "all",
-   "from": 107.7,
-   "to": 116.4,
-   "fadeIn": 1,
-   "fadeOut": 0.1,
-   "params": {
-    "fixtures": 6,
-    "speed": 2.2
-   },
-   "colors": [
-    "#f72585",
-    "#b5179e",
-    "#7209b7"
-   ],
-   "intensity": 0.8
-  },
-  {
-   "fx": "glitter",
-   "on": "all",
-   "from": 107.7,
-   "to": 116.4,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "params": {
-    "density": 1.6
-   },
-   "colors": [
-    "#ffcf6b",
-    "#ff2d95",
-    "#ffffff"
-   ]
-  },
-  {
-   "fx": "shatter",
-   "on": "all",
-   "from": 116.4,
-   "to": 119.4,
-   "fadeIn": 0.02,
-   "fadeOut": 0.3,
-   "params": {
-    "seconds": 2.5
-   },
-   "colors": [
-    "#ff2d95",
-    "#ff8fc7",
-    "#ffd1e8"
-   ]
-  },
-  {
-   "fx": "sign",
-   "on": [
-    "wall1"
-   ],
-   "from": 116.60000000000001,
-   "to": 122.4,
-   "fadeIn": 0.05,
-   "fadeOut": 0.8,
-   "params": {
-    "width": 0.6,
-    "y": 0.36,
-    "x": 0.64
-   },
-   "colors": [
-    "#ff0a78",
-    "#ff5ec4",
-    "#ffffff"
-   ]
-  },
-  {
-   "fx": "tunnel",
-   "on": [
-    "wall1"
-   ],
-   "from": 122.4,
-   "to": 141.1,
-   "fadeIn": 1.5,
-   "fadeOut": 1,
-   "params": {
-    "speed": 1.2,
-    "sides": 10
-   },
-   "colors": [
-    "#ff0a78",
-    "#b5179e",
-    "#ff8fc7"
-   ],
-   "intensity": 0.85
-  },
-  {
-   "fx": "lips",
-   "on": [
-    "wall2",
-    "wall4",
-    "wall3",
-    "block3"
-   ],
-   "from": 116.4,
-   "to": 141.1,
-   "fadeIn": 0.5,
-   "fadeOut": 1,
-   "params": {
-    "cell": 140
-   },
-   "colors": [
-    "#ff2d95",
-    "#ff8fc7",
-    "#ffd1e8"
-   ]
-  },
-  {
-   "fx": "beams",
-   "on": "all",
-   "from": 116.4,
-   "to": 141.1,
-   "fadeIn": 0.3,
-   "fadeOut": 1,
-   "params": {
-    "fixtures": 6
-   },
-   "colors": [
-    "#ff2d95",
-    "#ff8fc7",
-    "#ffd1e8"
-   ]
-  },
-  {
-   "fx": "neon",
-   "on": "all",
-   "from": 116.4,
-   "to": 141.1,
-   "fadeIn": 0.2,
-   "fadeOut": 1,
-   "colors": [
-    "#ff0a78",
-    "#ff5ec4",
-    "#ffffff"
-   ],
-   "gate": "kick"
-  },
-  {
-   "fx": "glitter",
-   "on": "all",
-   "from": 116.4,
-   "to": 141.1,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ffcf6b",
-    "#ff2d95",
-    "#ffffff"
-   ],
-   "intensity": 0.7
-  },
-  {
-   "fx": "sheen",
-   "on": [
-    "furniture"
-   ],
-   "from": 116.4,
-   "to": 141.1,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "params": {
-    "tint": 0.95
-   },
-   "colors": [
-    "#ff2d95",
-    "#ff8fc7",
     "#ffd1e8"
    ],
-   "intensity": 0.7
-  },
-  {
-   "fx": "caustics",
-   "on": [
-    "wall2",
-    "wall4",
-    "wall3",
-    "block3",
-    "wall1"
-   ],
-   "from": 141.1,
-   "to": 165.55,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ff0a78",
-    "#ff5ec4",
-    "#ffffff"
-   ],
-   "intensity": 0.8
-  },
-  {
-   "fx": "keylight",
-   "on": [
-    "furniture"
-   ],
-   "from": 141.1,
-   "to": 165.55,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ffd1e8",
-    "#ffffff",
-    "#ff8fc7"
-   ],
-   "intensity": 0.8
-  },
-  {
-   "fx": "flow",
-   "on": "all",
-   "from": 141.1,
-   "to": 165.55,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ff2d95",
-    "#ff8fc7",
-    "#ffd1e8"
-   ],
-   "intensity": 0.7
-  },
-  {
-   "fx": "neon",
-   "on": "all",
-   "from": 141.1,
-   "to": 165.55,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ff2d95",
-    "#ff8fc7",
-    "#ffd1e8"
-   ],
-   "gate": "beat",
-   "intensity": 0.8
-  },
-  {
-   "fx": "lips",
-   "on": [
-    "wall1"
-   ],
-   "from": 150,
-   "to": 165.55,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ff0a78",
-    "#ff5ec4",
-    "#ffffff"
-   ],
-   "intensity": 0.9
-  },
-  {
-   "fx": "led",
-   "on": [
-    "wall1"
-   ],
-   "from": 165.55,
-   "to": 176.6,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ff0a78",
-    "#ff5ec4",
-    "#ffffff"
-   ]
-  },
-  {
-   "fx": "beams",
-   "on": "all",
-   "from": 165.55,
-   "to": 176.6,
-   "fadeIn": 1,
-   "fadeOut": 1,
    "params": {
-    "fixtures": 4
-   },
-   "colors": [
-    "#f72585",
-    "#b5179e",
-    "#7209b7"
-   ],
-   "intensity": 0.8
-  },
-  {
-   "fx": "glitter",
-   "on": "all",
-   "from": 165.55,
-   "to": 176.6,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ffcf6b",
-    "#ff2d95",
-    "#ffffff"
-   ],
-   "intensity": 0.8
-  },
-  {
-   "fx": "neon",
-   "on": "all",
-   "from": 165.55,
-   "to": 176.6,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ff0a78",
-    "#ff5ec4",
-    "#ffffff"
-   ],
-   "gate": "kick",
-   "intensity": 0.8
-  },
-  {
-   "fx": "ribbons",
-   "on": "all",
-   "from": 176.6,
-   "to": 181.2,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ffd1e8",
-    "#ffffff",
-    "#ff8fc7"
-   ],
-   "intensity": 0.8
+    "mode": 2,
+    "move": 2,
+    "screen": 1
+   }
   },
   {
    "fx": "lamp",
    "on": [
     "hero"
    ],
-   "from": 179.6,
-   "to": 180.15,
+   "from": 28.15,
+   "to": 180.16,
    "fadeIn": 0.03,
    "fadeOut": 0.03,
+   "colors": [
+    "#ff2d95",
+    "#ffd1e8",
+    "#ffffff"
+   ],
+   "intensity": 0.6
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 30.29,
+   "to": 36.55,
+   "fadeIn": 0.15,
+   "fadeOut": 0.15,
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ],
+   "params": {
+    "mode": 0,
+    "move": 0,
+    "screen": 1
+   }
+  },
+  {
+   "fx": "sheen",
+   "on": [
+    "wall2",
+    "wall4",
+    "block1"
+   ],
+   "from": 30.29,
+   "to": 51.9,
+   "fadeIn": 1.5,
+   "fadeOut": 0.3,
+   "colors": [
+    "#ff0a78",
+    "#ff5ec4",
+    "#ffd1e8"
+   ],
+   "params": {
+    "tint": 0.9,
+    "speed": 0.7
+   },
+   "intensity": 0.4
+  },
+  {
+   "fx": "keylight",
+   "on": [
+    "wall1",
+    "wall3"
+   ],
+   "from": 30.29,
+   "to": 36.55,
+   "fadeIn": 0.05,
+   "fadeOut": 0.05,
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ff5ec4"
+   ],
+   "params": {
+    "speed": 0.8
+   },
+   "intensity": 0.65
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 36.55,
+   "to": 44.27,
+   "fadeIn": 0.15,
+   "fadeOut": 0.15,
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ],
+   "params": {
+    "mode": 0,
+    "move": 1,
+    "screen": 1
+   }
+  },
+  {
+   "fx": "keylight",
+   "on": [
+    "wall3"
+   ],
+   "from": 36.55,
+   "to": 51.9,
+   "fadeIn": 0.05,
+   "fadeOut": 0.3,
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ff5ec4"
+   ],
+   "params": {
+    "speed": 0.8
+   },
+   "intensity": 0.7
+  },
+  {
+   "fx": "pl_kiss",
+   "on": [
+    "wall1"
+   ],
+   "from": 36.55,
+   "to": 44.27,
+   "fadeIn": 0.15,
+   "fadeOut": 0.2,
+   "colors": [
+    "#ff0a78",
+    "#ff5ec4",
+    "#ffd1e8"
+   ],
+   "params": {
+    "mode": 0,
+    "a": 0.65,
+    "b": 110,
+    "c": 0.6
+   }
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 44.27,
+   "to": 49.45,
+   "fadeIn": 0.15,
+   "fadeOut": 0.15,
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ],
+   "params": {
+    "mode": 0,
+    "move": 2,
+    "screen": 1
+   }
+  },
+  {
+   "fx": "pl_kiss",
+   "on": [
+    "wall1",
+    "wall2"
+   ],
+   "from": 44.27,
+   "to": 51.9,
+   "fadeIn": 0.2,
+   "fadeOut": 0.3,
+   "colors": [
+    "#ff5ec4",
+    "#b5179e",
+    "#ffd1e8"
+   ],
+   "params": {
+    "mode": 1,
+    "a": 0.55,
+    "b": 110,
+    "c": 1
+   }
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 49.45,
+   "to": 54.42,
+   "fadeIn": 0.15,
+   "fadeOut": 0.15,
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ],
+   "params": {
+    "mode": 1,
+    "move": 0,
+    "at": 2.5,
+    "screen": 1
+   }
+  },
+  {
+   "fx": "pl_kiss",
+   "on": "all",
+   "src": "slab",
+   "from": 51.95,
+   "to": 54.95,
+   "fadeIn": 0.05,
+   "fadeOut": 0.45,
+   "colors": [
+    "#ff0a78",
+    "#e0115f",
+    "#ffd1e8"
+   ],
+   "params": {
+    "mode": 2,
+    "a": 1572,
+    "b": 430,
+    "c": 2.47
+   }
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 54.42,
+   "to": 60.4,
+   "fadeIn": 0.05,
+   "fadeOut": 0.15,
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ],
+   "params": {
+    "mode": 0,
+    "move": 1,
+    "screen": 1
+   }
+  },
+  {
+   "fx": "pl_kiss",
+   "on": [
+    "wall1",
+    "wall2",
+    "wall4",
+    "wall3",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "block3",
+    "block1",
+    "block2",
+    "top3",
+    "seat1",
+    "seat2",
+    "top1",
+    "top2",
+    "hero"
+   ],
+   "from": 54.95,
+   "to": 79.15,
+   "fadeIn": 0.3,
+   "fadeOut": 1,
+   "colors": [
+    "#ff0a78",
+    "#e0115f",
+    "#ffd1e8"
+   ],
+   "params": {
+    "mode": 0,
+    "a": 0.7
+   }
+  },
+  {
+   "fx": "pl_lipstick",
+   "on": [
+    "wall1"
+   ],
+   "from": 55.3,
+   "to": 65.65,
+   "fadeIn": 0.05,
+   "fadeOut": 0.03,
+   "colors": [
+    "#e0115f",
+    "#ff5ec4",
+    "#ffd1e8"
+   ],
+   "params": {
+    "size": 0.6,
+    "x": 0.5,
+    "y": 0.45,
+    "write": 7.06
+   }
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 60.4,
+   "to": 65.85,
+   "fadeIn": 0.15,
+   "fadeOut": 0.15,
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ],
+   "params": {
+    "mode": 0,
+    "move": 2,
+    "screen": 1
+   }
+  },
+  {
+   "fx": "pl_lipstick",
+   "on": [
+    "wall1"
+   ],
+   "from": 65.65,
+   "to": 68,
+   "fadeIn": 0.03,
+   "fadeOut": 0.05,
+   "colors": [
+    "#e0115f",
+    "#ff5ec4",
+    "#ffd1e8"
+   ],
+   "params": {
+    "size": 0.6,
+    "x": 0.5,
+    "y": 0.45,
+    "write": -1.6
+   }
+  },
+  {
+   "fx": "keylight",
+   "on": [
+    "wall3"
+   ],
+   "from": 65.85,
+   "to": 79.15,
+   "fadeIn": 0.8,
+   "fadeOut": 1,
+   "colors": [
+    "#b5179e",
+    "#ff0a78",
+    "#ff5ec4"
+   ],
+   "params": {
+    "speed": 1.2
+   },
+   "intensity": 0.55
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 65.85,
+   "to": 79.15,
+   "fadeIn": 0.15,
+   "fadeOut": 0.2,
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ],
+   "params": {
+    "mode": 0,
+    "move": 3,
+    "screen": 1
+   }
+  },
+  {
+   "fx": "tunnel",
+   "on": [
+    "wall1"
+   ],
+   "from": 66.3,
+   "to": 79.15,
+   "fadeIn": 1.2,
+   "fadeOut": 1,
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ff5ec4"
+   ],
+   "params": {
+    "speed": 1.1,
+    "sides": 10
+   },
+   "intensity": 0.7
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 79.15,
+   "to": 86.65,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
+   "params": {
+    "mode": 3,
+    "move": 1,
+    "at": 0,
+    "screen": 1
+   },
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "caustics",
+   "on": [
+    "wall2",
+    "wall4",
+    "wall3",
+    "wall1",
+    "block3",
+    "top3",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "seat1",
+    "seat2",
+    "top1",
+    "top2",
+    "block1",
+    "block2"
+   ],
+   "from": 79.15,
+   "to": 86.65,
+   "fadeIn": 1,
+   "fadeOut": 1,
+   "colors": [
+    "#f72585",
+    "#b5179e",
+    "#7209b7"
+   ],
+   "intensity": 0.9
+  },
+  {
+   "fx": "keylight",
+   "on": [
+    "wall2",
+    "wall4",
+    "wall3",
+    "wall1",
+    "block3",
+    "top3",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "seat1",
+    "seat2",
+    "top1",
+    "top2",
+    "block1",
+    "block2"
+   ],
+   "from": 79.15,
+   "to": 86.65,
+   "fadeIn": 1,
+   "fadeOut": 1,
+   "colors": [
+    "#ffd1e8",
+    "#ffffff",
+    "#ff8fc7"
+   ],
+   "intensity": 0.55
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 86.65,
+   "to": 93.95,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
+   "params": {
+    "mode": 0,
+    "move": 0,
+    "at": 0,
+    "screen": 1
+   },
+   "colors": [
+    "#ff5ec4",
+    "#7209b7",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "keylight",
+   "on": [
+    "wall2",
+    "wall4",
+    "wall3",
+    "wall1",
+    "block3",
+    "top3",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "seat1",
+    "seat2",
+    "top1",
+    "top2",
+    "block1",
+    "block2"
+   ],
+   "from": 86.65,
+   "to": 109.56,
+   "fadeIn": 1,
+   "fadeOut": 1.8,
+   "colors": [
+    "#ff2d95",
+    "#ffd1e8",
+    "#b5179e"
+   ],
+   "intensity": 0.7
+  },
+  {
+   "fx": "sheen",
+   "on": [
+    "wall1"
+   ],
+   "from": 86.65,
+   "to": 93.95,
+   "fadeIn": 1,
+   "fadeOut": 1,
+   "params": {
+    "tint": 0.95,
+    "speed": 0.6
+   },
+   "colors": [
+    "#b5179e",
+    "#ff2d95",
+    "#ffd1e8"
+   ],
+   "intensity": 0.45
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 93.95,
+   "to": 100.98,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
+   "params": {
+    "mode": 0,
+    "move": 1,
+    "at": 0,
+    "screen": 1
+   },
+   "colors": [
+    "#ff5ec4",
+    "#7209b7",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "pl_kiss",
+   "on": [
+    "wall1",
+    "wall3",
+    "block1",
+    "block2"
+   ],
+   "from": 93.95,
+   "to": 107.7,
+   "fadeIn": 0.3,
+   "fadeOut": 1.2,
+   "params": {
+    "mode": 1,
+    "a": 0.5,
+    "b": 110,
+    "c": 1
+   },
+   "colors": [
+    "#e0115f",
+    "#b5179e",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "sheen",
+   "on": [
+    "block3",
+    "top3",
+    "wall5",
+    "top1",
+    "top2",
+    "block1",
+    "block2"
+   ],
+   "from": 93.95,
+   "to": 107.7,
+   "fadeIn": 1,
+   "fadeOut": 1,
+   "params": {
+    "tint": 0.95,
+    "speed": 0.8
+   },
    "colors": [
     "#ff2d95",
     "#ff8fc7",
     "#ffd1e8"
    ],
-   "solo": true,
-   "intensity": 1.2
+   "intensity": 0.5
   },
   {
-   "fx": "fill",
+   "fx": "pl_girl",
    "on": [
-    "hero"
+    "slab"
    ],
-   "from": 181.2,
-   "to": 201.2,
-   "fadeIn": 1,
+   "from": 100.98,
+   "to": 107.7,
+   "fadeIn": 0.2,
    "fadeOut": 0.2,
    "params": {
-    "beats": 33
-   },
-   "colors": [
-    "#ff2d95",
-    "#ff8fc7",
-    "#ffffff"
-   ],
-   "solo": true
-  },
-  {
-   "fx": "glitter",
-   "on": [
-    "hero"
-   ],
-   "from": 181.2,
-   "to": 201.2,
-   "fadeIn": 2,
-   "fadeOut": 0.2,
-   "params": {
-    "cell": 10,
-    "density": 2
-   },
-   "colors": [
-    "#ffcf6b",
-    "#ff2d95",
-    "#ffffff"
-   ],
-   "solo": true
-  },
-  {
-   "fx": "lips",
-   "on": [
-    "hero"
-   ],
-   "from": 191.2,
-   "to": 201.2,
-   "fadeIn": 1.5,
-   "fadeOut": 0.2,
-   "params": {
-    "cell": 70,
-    "speed": 0.8
+    "mode": 0,
+    "move": 2,
+    "at": 0,
+    "screen": 1
    },
    "colors": [
     "#ff0a78",
-    "#ff5ec4",
-    "#ffffff"
-   ],
-   "solo": true,
-   "intensity": 0.9
-  },
-  {
-   "fx": "shock",
-   "on": "all",
-   "from": 201.2,
-   "to": 204.2,
-   "fadeIn": 0.02,
-   "fadeOut": 0.5,
-   "src": "hero",
-   "colors": [
-    "#ffffff",
-    "#ff0a78",
-    "#ff5ec4"
+    "#b5179e",
+    "#ffd1e8"
    ]
   },
   {
-   "fx": "sign",
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 107.7,
+   "to": 111.32,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
+   "params": {
+    "mode": 0,
+    "move": 3,
+    "at": 0,
+    "screen": 1
+   },
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "pl_lipstick",
    "on": [
     "wall1"
    ],
-   "from": 201.39999999999998,
-   "to": 207.2,
+   "from": 107.7,
+   "to": 123.43,
    "fadeIn": 0.05,
-   "fadeOut": 0.8,
+   "fadeOut": 0.03,
    "params": {
-    "width": 0.6,
-    "y": 0.36,
-    "x": 0.64
+    "size": 0.5,
+    "x": 0.4,
+    "y": 0.5,
+    "write": 7.06
    },
+   "colors": [
+    "#e0115f",
+    "#ff5ec4",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "keylight",
+   "on": [
+    "wall2",
+    "wall4",
+    "wall3",
+    "block3",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "block1",
+    "block2"
+   ],
+   "from": 109.56,
+   "to": 116.4,
+   "fadeIn": 0.3,
+   "fadeOut": 0.1,
+   "params": {
+    "speed": 2.4
+   },
+   "colors": [
+    "#ff0a78",
+    "#ffd1e8",
+    "#b5179e"
+   ],
+   "gate": "beat",
+   "intensity": 1.1
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 111.32,
+   "to": 117.73,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
+   "params": {
+    "mode": 1,
+    "move": 0,
+    "at": 3.53,
+    "screen": 1
+   },
+   "colors": [
+    "#ff0a78",
+    "#e0115f",
+    "#ffffff"
+   ]
+  },
+  {
+   "fx": "pl_kiss",
+   "on": "all",
+   "from": 114.85,
+   "to": 116.95,
+   "fadeIn": 0.02,
+   "fadeOut": 0.45,
+   "src": "slab",
+   "params": {
+    "mode": 2,
+    "a": 1770,
+    "b": 255,
+    "c": 1.54
+   },
+   "colors": [
+    "#ff0a78",
+    "#e0115f",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "sheen",
+   "on": [
+    "block3",
+    "top3",
+    "wall5",
+    "top1",
+    "top2",
+    "block1",
+    "block2"
+   ],
+   "from": 116.4,
+   "to": 137.51,
+   "fadeIn": 1,
+   "fadeOut": 1,
+   "params": {
+    "tint": 0.95
+   },
+   "colors": [
+    "#b5179e",
+    "#ff2d95",
+    "#ffd1e8"
+   ],
+   "intensity": 0.55
+  },
+  {
+   "fx": "pl_kiss",
+   "on": [
+    "wall2",
+    "wall4",
+    "wall3",
+    "block3",
+    "top3",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "seat1",
+    "seat2",
+    "top1",
+    "top2",
+    "block1",
+    "block2"
+   ],
+   "from": 116.95,
+   "to": 123.43,
+   "fadeIn": 0.3,
+   "fadeOut": 0.2,
+   "params": {
+    "mode": 0,
+    "a": 0.75,
+    "b": 90,
+    "c": 1
+   },
+   "colors": [
+    "#ff0a78",
+    "#e0115f",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 117.73,
+   "to": 123.43,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
+   "params": {
+    "mode": 0,
+    "move": 2,
+    "at": 0,
+    "screen": 1
+   },
+   "colors": [
+    "#ff0a78",
+    "#e0115f",
+    "#ffffff"
+   ]
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 123.43,
+   "to": 130.47,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
+   "params": {
+    "mode": 0,
+    "move": 1,
+    "at": 0,
+    "screen": 1
+   },
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "pl_lipstick",
+   "on": [
+    "wall1"
+   ],
+   "from": 123.43,
+   "to": 125.6,
+   "fadeIn": 0.03,
+   "fadeOut": 0.3,
+   "params": {
+    "size": 0.5,
+    "x": 0.4,
+    "y": 0.5,
+    "write": -1.5
+   },
+   "colors": [
+    "#e0115f",
+    "#ff5ec4",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "pl_kiss",
+   "on": [
+    "wall2",
+    "wall4",
+    "wall3",
+    "wall1",
+    "block3",
+    "top3",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "seat1",
+    "seat2",
+    "top1",
+    "top2",
+    "block1",
+    "block2"
+   ],
+   "from": 123.43,
+   "to": 130.47,
+   "fadeIn": 0.2,
+   "fadeOut": 0.4,
+   "params": {
+    "mode": 0,
+    "a": 1,
+    "b": 105,
+    "c": 1.1
+   },
+   "colors": [
+    "#ff0a78",
+    "#e0115f",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 130.47,
+   "to": 137.51,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
+   "params": {
+    "mode": 0,
+    "move": 3,
+    "at": 0,
+    "screen": 1
+   },
+   "colors": [
+    "#ff0a78",
+    "#e0115f",
+    "#ffffff"
+   ]
+  },
+  {
+   "fx": "pl_kiss",
+   "on": [
+    "wall1",
+    "wall3",
+    "wall2",
+    "wall4",
+    "block3",
+    "block1",
+    "block2"
+   ],
+   "from": 130.47,
+   "to": 137.51,
+   "fadeIn": 0.2,
+   "fadeOut": 1,
+   "params": {
+    "mode": 1,
+    "a": 0.8,
+    "b": 115,
+    "c": 0
+   },
+   "colors": [
+    "#e0115f",
+    "#b5179e",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 137.51,
+   "to": 141.1,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
+   "params": {
+    "mode": 2,
+    "move": 2,
+    "at": 0,
+    "screen": 1
+   },
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "keylight",
+   "on": [
+    "wall2",
+    "wall4",
+    "wall3",
+    "wall1",
+    "block3",
+    "top3",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "seat1",
+    "seat2",
+    "top1",
+    "top2",
+    "block1",
+    "block2"
+   ],
+   "from": 137.51,
+   "to": 141.1,
+   "fadeIn": 0.4,
+   "fadeOut": 0.2,
+   "colors": [
+    "#ff2d95",
+    "#ffd1e8",
+    "#b5179e"
+   ],
+   "intensity": 0.75
+  },
+  {
+   "fx": "pl_kiss",
+   "on": "all",
+   "from": 141.1,
+   "to": 151.6,
+   "fadeIn": 0.02,
+   "fadeOut": 1.5,
+   "src": "slab",
+   "params": {
+    "mode": 3,
+    "a": 7,
+    "b": 100,
+    "c": 420
+   },
+   "colors": [
+    "#ff0a78",
+    "#e0115f",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 141.1,
+   "to": 148.07,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
+   "params": {
+    "mode": 0,
+    "move": 2,
+    "at": 0,
+    "screen": 1
+   },
+   "colors": [
+    "#ff0a78",
+    "#e0115f",
+    "#ffffff"
+   ]
+  },
+  {
+   "fx": "caustics",
+   "on": [
+    "wall2",
+    "wall4",
+    "wall3",
+    "wall1",
+    "block1",
+    "block2"
+   ],
+   "from": 141.1,
+   "to": 153.35,
+   "fadeIn": 1,
+   "fadeOut": 1,
    "colors": [
     "#ff0a78",
     "#ff5ec4",
     "#ffffff"
+   ],
+   "intensity": 0.8
+  },
+  {
+   "fx": "sheen",
+   "on": [
+    "block3",
+    "top3",
+    "wall5",
+    "top1",
+    "top2"
+   ],
+   "from": 141.1,
+   "to": 153.35,
+   "fadeIn": 1,
+   "fadeOut": 1,
+   "params": {
+    "tint": 0.95
+   },
+   "colors": [
+    "#b5179e",
+    "#ff2d95",
+    "#ffd1e8"
+   ],
+   "intensity": 0.6
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 148.07,
+   "to": 155.11,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
+   "params": {
+    "mode": 0,
+    "move": 1,
+    "at": 0,
+    "screen": 1
+   },
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
    ]
   },
   {
@@ -983,9 +1458,9 @@
    "on": [
     "wall1"
    ],
-   "from": 207.2,
-   "to": 225.6,
-   "fadeIn": 1.5,
+   "from": 153.35,
+   "to": 165.55,
+   "fadeIn": 1,
    "fadeOut": 1,
    "params": {
     "speed": 1.2,
@@ -999,69 +1474,429 @@
    "intensity": 0.85
   },
   {
-   "fx": "lips",
+   "fx": "keylight",
    "on": [
     "wall2",
     "wall4",
     "wall3",
-    "block3"
+    "block3",
+    "top3",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "seat1",
+    "seat2",
+    "top1",
+    "top2",
+    "block1",
+    "block2"
    ],
-   "from": 201.2,
-   "to": 225.6,
-   "fadeIn": 0.5,
-   "fadeOut": 1,
-   "params": {
-    "cell": 140
-   },
-   "colors": [
-    "#ff0a78",
-    "#ff5ec4",
-    "#ffffff"
-   ]
-  },
-  {
-   "fx": "beams",
-   "on": "all",
-   "from": 201.2,
-   "to": 225.6,
-   "fadeIn": 0.3,
-   "fadeOut": 1,
-   "params": {
-    "fixtures": 7
-   },
-   "colors": [
-    "#ff0a78",
-    "#ff5ec4",
-    "#ffffff"
-   ]
-  },
-  {
-   "fx": "neon",
-   "on": "all",
-   "from": 201.2,
-   "to": 225.6,
-   "fadeIn": 0.2,
-   "fadeOut": 1,
-   "colors": [
-    "#ff0a78",
-    "#ff5ec4",
-    "#ffffff"
-   ],
-   "gate": "kick"
-  },
-  {
-   "fx": "glitter",
-   "on": "all",
-   "from": 201.2,
-   "to": 225.6,
+   "from": 153.35,
+   "to": 165.55,
    "fadeIn": 1,
    "fadeOut": 1,
    "colors": [
-    "#ffcf6b",
     "#ff2d95",
+    "#ffd1e8",
+    "#b5179e"
+   ],
+   "intensity": 0.8
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 155.11,
+   "to": 165.55,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
+   "params": {
+    "mode": 0,
+    "move": 3,
+    "at": 0,
+    "screen": 1
+   },
+   "colors": [
+    "#ff0a78",
+    "#e0115f",
+    "#ffffff"
+   ]
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 165.55,
+   "to": 176.6,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
+   "params": {
+    "mode": 0,
+    "move": 0,
+    "at": 0,
+    "screen": 1
+   },
+   "colors": [
+    "#ff5ec4",
+    "#7209b7",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "keylight",
+   "on": [
+    "wall2",
+    "wall4",
+    "wall3",
+    "wall1",
+    "block3",
+    "top3",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "seat1",
+    "seat2",
+    "top1",
+    "top2",
+    "block1",
+    "block2"
+   ],
+   "from": 165.55,
+   "to": 176.6,
+   "fadeIn": 0.6,
+   "fadeOut": 1,
+   "params": {
+    "speed": 0.7
+   },
+   "colors": [
+    "#e0115f",
+    "#ffd1e8",
+    "#7209b7"
+   ],
+   "intensity": 0.85
+  },
+  {
+   "fx": "pl_kiss",
+   "on": [
+    "wall1",
+    "wall3"
+   ],
+   "from": 165.55,
+   "to": 176.6,
+   "fadeIn": 0.3,
+   "fadeOut": 1,
+   "params": {
+    "mode": 1,
+    "a": 0.4,
+    "b": 120,
+    "c": 2
+   },
+   "colors": [
+    "#e0115f",
+    "#b5179e",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "caustics",
+   "on": [
+    "wall1",
+    "wall2",
+    "wall4",
+    "wall3",
+    "wall5",
+    "block3",
+    "ledge1",
+    "ledge2",
+    "seat1",
+    "seat2",
+    "block1",
+    "block2"
+   ],
+   "from": 176.6,
+   "to": 181.2,
+   "fadeIn": 0.6,
+   "fadeOut": 1,
+   "colors": [
+    "#ff2d95",
+    "#b5179e",
+    "#ff8fc7"
+   ],
+   "params": {
+    "scale": 0.9,
+    "speed": 0.6
+   },
+   "intensity": 0.75
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 176.6,
+   "to": 181.5,
+   "fadeIn": 0.3,
+   "fadeOut": 0.4,
+   "params": {
+    "mode": 1,
+    "move": 0,
+    "at": 2.33,
+    "screen": 1
+   },
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "pl_kiss",
+   "on": "all",
+   "src": "slab",
+   "from": 178.93,
+   "to": 181.4,
+   "fadeIn": 0.05,
+   "fadeOut": 0.5,
+   "params": {
+    "mode": 2,
+    "a": 936,
+    "b": 930,
+    "c": 1.23
+   },
+   "colors": [
+    "#ff0a78",
+    "#e0115f",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "lamp",
+   "on": [
+    "hero"
+   ],
+   "from": 180.16,
+   "to": 181.3,
+   "fadeIn": 0.03,
+   "fadeOut": 0.9,
+   "colors": [
+    "#ff2d95",
+    "#ff8fc7",
     "#ffffff"
    ],
-   "intensity": 0.7
+   "intensity": 1.5
+  },
+  {
+   "fx": "pl_s3_pour",
+   "on": [
+    "hero"
+   ],
+   "from": 181.2,
+   "to": 201.2,
+   "fadeIn": 0.4,
+   "fadeOut": 0.12,
+   "solo": true,
+   "params": {
+    "b0": 410,
+    "beats": 22,
+    "kiss": 12.8,
+    "end": 19.88
+   },
+   "colors": [
+    "#b5179e",
+    "#ff0a78",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "lamp",
+   "on": [
+    "hero"
+   ],
+   "from": 181.3,
+   "to": 223.5,
+   "fadeIn": 0.03,
+   "fadeOut": 0.03,
+   "colors": [
+    "#ff2d95",
+    "#ffd1e8",
+    "#ffffff"
+   ],
+   "intensity": 0.6
+  },
+  {
+   "fx": "pl_kiss",
+   "on": "all",
+   "src": "hero",
+   "from": 201.2,
+   "to": 204.4,
+   "fadeIn": 0.02,
+   "fadeOut": 0.8,
+   "params": {
+    "mode": 3,
+    "a": 8,
+    "b": 110,
+    "c": 520
+   },
+   "colors": [
+    "#ff0a78",
+    "#e0115f",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 201.2,
+   "to": 215.3,
+   "fadeIn": 0.1,
+   "fadeOut": 0.2,
+   "params": {
+    "mode": 0,
+    "move": 2,
+    "at": 0,
+    "screen": 1
+   },
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "sheen",
+   "on": [
+    "block3",
+    "top3",
+    "wall5",
+    "top1",
+    "top2",
+    "block1"
+   ],
+   "from": 201.2,
+   "to": 251,
+   "fadeIn": 0.5,
+   "fadeOut": 1,
+   "params": {
+    "tint": 0.8
+   },
+   "colors": [
+    "#ff0a78",
+    "#ff5ec4",
+    "#b5179e"
+   ],
+   "intensity": 0.9
+  },
+  {
+   "fx": "ripples",
+   "on": [
+    "block2"
+   ],
+   "from": 201.2,
+   "to": 251,
+   "fadeIn": 0.3,
+   "fadeOut": 1,
+   "params": {
+    "speed": 1.3,
+    "rings": 3
+   },
+   "colors": [
+    "#ff0a78",
+    "#ff5ec4",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "caustics",
+   "on": [
+    "wall1",
+    "wall2",
+    "wall4"
+   ],
+   "from": 202.2,
+   "to": 225.6,
+   "fadeIn": 2,
+   "fadeOut": 0.8,
+   "params": {
+    "scale": 1.2,
+    "speed": 0.8
+   },
+   "colors": [
+    "#b5179e",
+    "#ff0a78",
+    "#ff5ec4"
+   ],
+   "intensity": 0.65
+  },
+  {
+   "fx": "pl_kiss",
+   "on": [
+    "wall1",
+    "wall2",
+    "wall4",
+    "wall3",
+    "wall5"
+   ],
+   "from": 204.4,
+   "to": 225.6,
+   "fadeIn": 0.6,
+   "fadeOut": 0.8,
+   "params": {
+    "mode": 0,
+    "a": 0.9,
+    "b": 105,
+    "c": 1
+   },
+   "colors": [
+    "#ff0a78",
+    "#e0115f",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 215.3,
+   "to": 222.5,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
+   "params": {
+    "mode": 0,
+    "move": 1,
+    "at": 0,
+    "screen": 1
+   },
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 222.5,
+   "to": 225.6,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
+   "params": {
+    "mode": 2,
+    "move": 2,
+    "at": 0,
+    "screen": 1
+   },
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ]
   },
   {
    "fx": "lamp",
@@ -1081,70 +1916,43 @@
    "intensity": 1.2
   },
   {
-   "fx": "shock",
-   "on": "all",
+   "fx": "lamp",
+   "on": [
+    "hero"
+   ],
    "from": 223.75,
-   "to": 226,
-   "fadeIn": 0.02,
-   "fadeOut": 0.5,
-   "src": "hero",
+   "to": 269.4,
+   "fadeIn": 0.03,
+   "fadeOut": 0.03,
    "colors": [
-    "#ffffff",
     "#ff2d95",
-    "#ff8fc7"
-   ]
+    "#ffd1e8",
+    "#ffffff"
+   ],
+   "intensity": 0.6
   },
   {
-   "fx": "led",
+   "fx": "tunnel",
    "on": [
     "wall1"
    ],
    "from": 225.6,
    "to": 251,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ff2d95",
-    "#ff8fc7",
-    "#ffd1e8"
-   ]
-  },
-  {
-   "fx": "beams",
-   "on": "all",
-   "from": 225.6,
-   "to": 251,
-   "fadeIn": 1,
-   "fadeOut": 1,
+   "fadeIn": 0.15,
+   "fadeOut": 1.2,
    "params": {
-    "fixtures": 6
+    "speed": 1.4,
+    "sides": 10
    },
-   "colors": [
-    "#f72585",
-    "#b5179e",
-    "#7209b7"
-   ]
-  },
-  {
-   "fx": "flow",
-   "on": [
-    "wall2",
-    "wall4",
-    "wall3"
-   ],
-   "from": 225.6,
-   "to": 251,
-   "fadeIn": 1,
-   "fadeOut": 1,
    "colors": [
     "#ff0a78",
     "#ff5ec4",
-    "#ffffff"
+    "#ffd1e8"
    ],
-   "intensity": 0.8
+   "intensity": 1.05
   },
   {
-   "fx": "lips",
+   "fx": "pl_kiss",
    "on": [
     "wall2",
     "wall4",
@@ -1153,116 +1961,240 @@
    ],
    "from": 225.6,
    "to": 251,
-   "fadeIn": 1,
+   "fadeIn": 0.5,
    "fadeOut": 1,
+   "params": {
+    "mode": 1,
+    "a": 0.5,
+    "b": 110,
+    "c": 0
+   },
    "colors": [
     "#ff2d95",
-    "#ff8fc7",
+    "#e0115f",
     "#ffd1e8"
    ]
   },
   {
-   "fx": "sheen",
+   "fx": "pl_girl",
    "on": [
-    "furniture"
+    "slab"
    ],
    "from": 225.6,
-   "to": 251,
-   "fadeIn": 1,
-   "fadeOut": 1,
+   "to": 239.7,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
    "params": {
-    "tint": 0.95
+    "mode": 0,
+    "move": 3,
+    "at": 0,
+    "screen": 1
    },
    "colors": [
     "#ff0a78",
-    "#ff5ec4",
-    "#ffffff"
-   ],
-   "intensity": 0.7
-  },
-  {
-   "fx": "neon",
-   "on": "all",
-   "from": 225.6,
-   "to": 251,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ff2d95",
-    "#ff8fc7",
+    "#b5179e",
     "#ffd1e8"
-   ],
-   "gate": "beat"
+   ]
   },
   {
-   "fx": "glitter",
-   "on": "all",
-   "from": 225.6,
-   "to": 251,
-   "fadeIn": 1,
-   "fadeOut": 1,
-   "colors": [
-    "#ffcf6b",
-    "#ff2d95",
-    "#ffffff"
-   ],
-   "intensity": 0.8
-  },
-  {
-   "fx": "sign",
+   "fx": "pl_girl",
    "on": [
-    "wall1"
+    "slab"
    ],
-   "from": 251.6,
-   "to": 268,
-   "fadeIn": 0.5,
-   "fadeOut": 4,
+   "from": 239.7,
+   "to": 251,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
    "params": {
-    "width": 0.6,
-    "y": 0.36,
-    "x": 0.64
+    "mode": 0,
+    "move": 2,
+    "at": 0,
+    "screen": 1
    },
    "colors": [
-    "#ff2d95",
-    "#ff8fc7",
+    "#ff0a78",
+    "#b5179e",
     "#ffd1e8"
-   ],
-   "intensity": 0.9
+   ]
   },
   {
-   "fx": "lips",
+   "fx": "pl_girl",
    "on": [
-    "wall1"
+    "slab"
    ],
    "from": 251,
-   "to": 268,
-   "fadeIn": 1,
-   "fadeOut": 4,
+   "to": 258.9,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
    "params": {
-    "speed": 0.4
+    "mode": 0,
+    "move": 0,
+    "at": 0,
+    "screen": 1
    },
    "colors": [
-    "#ffd1e8",
-    "#ffffff",
-    "#ff8fc7"
-   ],
-   "intensity": 0.6
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ]
   },
   {
    "fx": "keylight",
    "on": [
-    "furniture"
+    "furniture",
+    "block1"
    ],
    "from": 251,
-   "to": 262,
+   "to": 268,
    "fadeIn": 1,
    "fadeOut": 4,
    "colors": [
+    "#ff8fc7",
     "#ffd1e8",
-    "#ffffff",
-    "#ff8fc7"
+    "#ff5ec4"
    ],
-   "intensity": 0.5
+   "intensity": 0.55
+  },
+  {
+   "fx": "pl_lipstick",
+   "on": [
+    "wall1"
+   ],
+   "from": 251.62,
+   "to": 267.17,
+   "fadeIn": 0.3,
+   "fadeOut": 0.05,
+   "params": {
+    "size": 0.5,
+    "x": 0.4,
+    "y": 0.5,
+    "write": 7.06
+   },
+   "colors": [
+    "#e0115f",
+    "#ff5ec4",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 258.9,
+   "to": 264.1,
+   "fadeIn": 0.2,
+   "fadeOut": 0.2,
+   "params": {
+    "mode": 1,
+    "move": 0,
+    "at": 2.59,
+    "screen": 1
+   },
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "pl_kiss",
+   "on": "all",
+   "src": "slab",
+   "from": 261.49,
+   "to": 268.8,
+   "fadeIn": 0.05,
+   "fadeOut": 1.4,
+   "params": {
+    "mode": 2,
+    "a": 1745,
+    "b": 255,
+    "c": 1.5
+   },
+   "colors": [
+    "#ff0a78",
+    "#e0115f",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "pl_girl",
+   "on": [
+    "slab"
+   ],
+   "from": 264.1,
+   "to": 270.14,
+   "fadeIn": 0.05,
+   "fadeOut": 0.05,
+   "params": {
+    "mode": 3,
+    "move": 0,
+    "at": 5.92,
+    "screen": 2
+   },
+   "colors": [
+    "#ff0a78",
+    "#b5179e",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "pl_lipstick",
+   "on": [
+    "wall1"
+   ],
+   "from": 267.17,
+   "to": 269.6,
+   "fadeIn": 0.05,
+   "fadeOut": 0.3,
+   "params": {
+    "size": 0.5,
+    "x": 0.4,
+    "y": 0.5,
+    "write": -1.7
+   },
+   "colors": [
+    "#e0115f",
+    "#ff5ec4",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "ripples",
+   "on": [
+    "block2"
+   ],
+   "from": 268.85,
+   "to": 270.14,
+   "fadeIn": 0.05,
+   "fadeOut": 0.1,
+   "params": {
+    "speed": 1.6,
+    "rings": 3
+   },
+   "colors": [
+    "#ff0a78",
+    "#ff5ec4",
+    "#ffd1e8"
+   ]
+  },
+  {
+   "fx": "lamp",
+   "on": [
+    "hero",
+    "block1"
+   ],
+   "from": 269.4,
+   "to": 270.14,
+   "fadeIn": 0.03,
+   "fadeOut": 0.1,
+   "gate": "kick",
+   "colors": [
+    "#ff2d95",
+    "#ff8fc7",
+    "#ffffff"
+   ],
+   "intensity": 1.4
   }
  ]
 }

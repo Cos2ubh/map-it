@@ -101,6 +101,6 @@ const sections = [['opening', 0, 8.15], ['intro', 8.15, 23.45], ['pre-chorus', 2
   ['break', 79.15, 86.65], ['verse', 86.65, 107.7], ['build', 107.7, 116.4], ['chorus', 116.4, 141.1], ['hook', 141.1, 176.6],
   ['breakdown', 176.6, 181.2], ['hero solo', 181.2, 201.2], ['chorus', 201.2, 225.6], ['finale', 225.6, 251], ['outro', 251, D]]
   .map(([name, from, to]) => ({name, from, to}))
-writeFileSync('shows/pink-lips/recipe.json', JSON.stringify({title: 'Pink Lips', text: 'PINK LIPS', seed: 136, duration: D, colors: HOT,
+writeFileSync('shows/pink-lips/recipe.base.json', JSON.stringify({title: 'Pink Lips', text: 'PINK LIPS', seed: 136, duration: D, colors: HOT,
   sections, solo: [181.2, 201.2], cues}, null, 1))
 console.log(cues.length + ' cues, ' + new Set(cues.map(c => c.fx)).size + ' effects')
