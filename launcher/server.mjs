@@ -50,7 +50,8 @@ function scenesOf(score) {
 function readLibrary() {
   const scan = readJson(path.join(root, 'scene', 'verification.json')) ?? {}
   const layout = readJson(path.join(root, 'scene', 'layout.json')) ?? {surfaces: []}
-  const shows = listShows().map(id => {
+  // a show is listed once its folder has index.js and card.json; a half-built or broken folder is skipped, never fatal
+  const shows = listShows().filter(id => ['index.js', 'card.json'].every(f => existsSync(path.join(root, 'shows', id, f)))).map(id => { try {
     const dir = path.join(root, 'shows', id), card = readJson(path.join(dir, 'card.json')) ?? {}
     const index = readFileSync(path.join(dir, 'index.js'), 'utf8')
     const score = existsSync(path.join(dir, 'score.js')) ? readFileSync(path.join(dir, 'score.js'), 'utf8') : ''
@@ -67,7 +68,8 @@ function readLibrary() {
       music: card.music ?? {source: imports.includes('track.mp3') ? 'track' : /renderAudio/.test(index) ? 'generated' : 'silent'},
       missing: imports.filter(f => f !== 'features.js' && !existsSync(path.join(dir, f))),
     }
-  }).sort((a, b) => a.order - b.order || a.title.localeCompare(b.title))
+  } catch (error) { log('skipping show ' + id + ': ' + error.message); return null } })
+    .filter(Boolean).sort((a, b) => a.order - b.order || a.title.localeCompare(b.title))
   const pl = readJson(path.join(root, '.run', 'playlist.json'))
   const withShow = new Set(shows.map(s => s.music.url && new URL(s.music.url).searchParams.get('v')).filter(Boolean))
   const inbox = (pl?.songs ?? []).filter(x => !withShow.has(x.videoId))
@@ -429,7 +431,8 @@ const uiVersion = () => BOOT + ':' + ['index.html', 'app.js'].map(f => { try { r
 async function state() {
   const lib = library(), show = lib.shows.find(s => s.id === run.id)
   const out = {id: run.id, phase: run.phase, step: run.step, error: run.error, warn: run.warn, time: null,
-    version: lib.version, ui: uiVersion(), ytTab: !!(show?.music.source === 'youtube' && !run.embedded), player, job: job ? {kind: job.kind, videoId: job.videoId, since: job.since} : null}
+    version: lib.version, ui: uiVersion(), ytTab: !!(show?.music.source === 'youtube' && !run.embedded), player, job: job ? {kind: job.kind, videoId: job.videoId, since: job.since} : null,
+    warm: warm && {title: warm.title, left: warm.left}}
   if (run.embedded) out.sync = {seeks: sync.seeks, drift: sync.ema === null ? null : +sync.ema.toFixed(3)}
   if (!show || run.phase !== 'live') return out
   if (run.embedded) {
@@ -458,6 +461,51 @@ async function state() {
   }
   return out
 }
+
+// ---------- warm-up: every show compiled once in the projector's browser while nothing plays ----------
+// Edge keeps compiled GPU programs on disk, keyed by their source, so a show that has been loaded once
+// starts in a fraction of a second next time instead of 5-30 s. While nothing is playing and the projector
+// is dark, load each show whose code, effects or scan changed since its last warm-up: the page compiles a
+// show as it loads and draws nothing until Play, so the wall stays black. Pressing Play cancels it at once.
+const WARM_FILE = path.join(root, '.run', 'warm.json')
+let warm = null, warming = false
+const stamp = p => { try { const s = statSync(p); return s.isDirectory() ? readdirSync(p).sort().map(f => f + '=' + stamp(path.join(p, f))).join(',') : s.size + ':' + Math.round(s.mtimeMs) } catch { return '' } }
+const warmKey = id => createHash('sha1').update([path.join('shows', id), 'effects', 'engine', 'scene/layout.json', 'scene/map.bin', 'show/features.js']
+  .map(p => stamp(path.join(root, p))).join('|')).digest('hex').slice(0, 16)
+async function warmTick() {
+  if (warming || !['idle', 'live'].includes(run.phase)) return
+  warming = true
+  const token = run.token
+  try {
+    const st = await benchStatus()
+    if (!st?.live || st.busy || st.camera || !['stopped', 'finished'].includes(st.mode) || !['black', 'show'].includes(st.view)) return
+    if (!['idle', 'ended'].includes((await state()).phase) || !(await cdpUp())) return
+    const page = await outputPage()
+    if (!page) return
+    const done = readJson(WARM_FILE) ?? {}
+    const newest = d => { try { return Math.max(0, ...readdirSync(d).map(f => statSync(path.join(d, f)).mtimeMs)) } catch { return Date.now() } }
+    // skip shows still being written (changed in the last 2 minutes) or missing files
+    const todo = library().shows.filter(s => !s.missing.length && Date.now() - newest(path.join(root, 'shows', s.id)) > 120000 && done[s.id] !== warmKey(s.id))
+    if (!todo.length || token !== run.token) return
+    const show = todo[0], key = warmKey(show.id), t0 = Date.now()
+    warm = {id: show.id, title: show.title, left: todo.length}
+    log('warming up', show.title + ',', todo.length, 'to go')
+    const {missing} = useShow(show.id)
+    if (!missing.length) {
+      await page.goto(BENCH + '/', {waitUntil: 'load', timeout: 60000})
+      await until(token, async () => {
+        const s = await benchStatus()
+        return s?.live && s.title === show.title && (s.ready || s.error)
+      }, 120000, 'warm-up of ' + show.title + ' timed out')
+    }
+    done[show.id] = key
+    writeFileSync(WARM_FILE, JSON.stringify(done, null, 1))
+    log('warm:', show.title, 'in', Math.round((Date.now() - t0) / 1000), 's')
+  } catch (error) {
+    if (error !== CANCEL && token === run.token) log('warm-up:', error.message)
+  } finally { warm = null; warming = false }
+}
+setInterval(warmTick, 6000)
 
 // ---------- the playlist: refreshed every few minutes; new songs analysed while YouTube is free ----------
 // Analysis is the silent feature pass from tools/yt.mjs (Web Audio, nothing reaches the speakers, nothing

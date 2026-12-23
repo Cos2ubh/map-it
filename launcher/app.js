@@ -174,6 +174,8 @@ function paint() {
   else if (state.phase === 'paused') text = current.title + ' is paused'
   else if (state.phase === 'ended') text = current.title + ' finished. Play it again or pick another.'
   if (state.warn && ['playing', 'paused'].includes(state.phase)) { text = state.warn; cls = 'warn' }
+  if (state.warm && ['idle', 'ended'].includes(state.phase))
+    text = 'Getting ' + state.warm.title + ' ready so it starts instantly (' + state.warm.left + ' left). You can press Play any time.'
   statusEl.className = 'status ' + cls
   statusEl.replaceChildren(document.createTextNode(text))
   if (state.phase === 'starting') statusEl.append(el('span', 'dots'))
