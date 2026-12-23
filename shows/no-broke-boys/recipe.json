@@ -217,7 +217,8 @@
   {
    "fx": "chase",
    "on": [
-    "wall3"
+    "wall3",
+    "block1"
    ],
    "from": 3.81,
    "to": 18.68,
@@ -255,6 +256,27 @@
     "#c6ff00"
    ],
    "intensity": 0.7
+  },
+  {
+   "fx": "nbb_strips",
+   "on": [
+    "block2"
+   ],
+   "from": 3.81,
+   "to": 13.19,
+   "fadeIn": 0.05,
+   "fadeOut": 0.3,
+   "params": {
+    "lines": 12,
+    "vertical": 0,
+    "mode": 2,
+    "width": 1.4
+   },
+   "colors": [
+    "#c6ff00",
+    "#c6ff00",
+    "#c6ff00"
+   ]
   },
   {
    "fx": "nbb_cat",
@@ -318,7 +340,8 @@
   {
    "fx": "nbb_strips",
    "on": [
-    "wall2"
+    "wall2",
+    "block2"
    ],
    "from": 13.19,
    "to": 18.68,
@@ -399,7 +422,8 @@
   {
    "fx": "nbb_strips",
    "on": [
-    "wall2"
+    "wall2",
+    "block2"
    ],
    "from": 38.83,
    "to": 42.72,
@@ -441,7 +465,8 @@
   {
    "fx": "chase",
    "on": [
-    "wall3"
+    "wall3",
+    "block1"
    ],
    "from": 38.83,
    "to": 42.72,
@@ -506,7 +531,9 @@
     "wall3",
     "wall5",
     "ledge1",
-    "ledge2"
+    "ledge2",
+    "block1",
+    "block2"
    ],
    "from": 45.92,
    "to": 46.42,
@@ -564,7 +591,8 @@
   {
    "fx": "nbb_strips",
    "on": [
-    "wall2"
+    "wall2",
+    "block2"
    ],
    "from": 45.92,
    "to": 52.79,
@@ -640,11 +668,32 @@
    "gate": "snare"
   },
   {
+   "fx": "chase",
+   "on": [
+    "block1"
+   ],
+   "from": 45.92,
+   "to": 59.21,
+   "fadeIn": 0.05,
+   "fadeOut": 0.3,
+   "params": {
+    "bulbs": 40,
+    "speed": 0.8
+   },
+   "colors": [
+    "#c6ff00",
+    "#c9d2dc",
+    "#c6ff00"
+   ]
+  },
+  {
    "fx": "pulse",
    "on": [
     "wall2",
     "wall4",
-    "wall5"
+    "wall5",
+    "block1",
+    "block2"
    ],
    "from": 52.79,
    "to": 53.29,
@@ -662,7 +711,8 @@
   {
    "fx": "nbb_strips",
    "on": [
-    "wall2"
+    "wall2",
+    "block2"
    ],
    "from": 52.79,
    "to": 59.21,
@@ -749,7 +799,9 @@
     "wall3",
     "wall5",
     "ledge1",
-    "ledge2"
+    "ledge2",
+    "block1",
+    "block2"
    ],
    "from": 60.12,
    "to": 60.62,
@@ -806,7 +858,8 @@
   {
    "fx": "nbb_strips",
    "on": [
-    "wall2"
+    "wall2",
+    "block2"
    ],
    "from": 60.12,
    "to": 67.45,
@@ -848,7 +901,8 @@
   {
    "fx": "chase",
    "on": [
-    "wall3"
+    "wall3",
+    "block1"
    ],
    "from": 60.12,
    "to": 67.45,
@@ -889,7 +943,9 @@
     "wall3",
     "wall5",
     "ledge1",
-    "ledge2"
+    "ledge2",
+    "block1",
+    "block2"
    ],
    "from": 67.45,
    "to": 67.95,
@@ -926,7 +982,8 @@
   {
    "fx": "nbb_strips",
    "on": [
-    "wall2"
+    "wall2",
+    "block2"
    ],
    "from": 67.45,
    "to": 74.33,
@@ -986,6 +1043,25 @@
    "gate": "snare"
   },
   {
+   "fx": "chase",
+   "on": [
+    "block1"
+   ],
+   "from": 67.45,
+   "to": 74.33,
+   "fadeIn": 0.05,
+   "fadeOut": 0.3,
+   "params": {
+    "bulbs": 40,
+    "speed": 1.1
+   },
+   "colors": [
+    "#c6ff00",
+    "#c9d2dc",
+    "#c6ff00"
+   ]
+  },
+  {
    "fx": "nbb_cat",
    "on": [
     "block3",
@@ -1023,6 +1099,46 @@
     "#c6ff00",
     "#c9d2dc",
     "#5b6b7d"
+   ]
+  },
+  {
+   "fx": "chase",
+   "on": [
+    "block1"
+   ],
+   "from": 74.77,
+   "to": 82.8,
+   "fadeIn": 0.05,
+   "fadeOut": 0.3,
+   "params": {
+    "bulbs": 32,
+    "speed": 0.25
+   },
+   "colors": [
+    "#c6ff00",
+    "#c9d2dc",
+    "#c6ff00"
+   ]
+  },
+  {
+   "fx": "nbb_strips",
+   "on": [
+    "block2"
+   ],
+   "from": 74.77,
+   "to": 81.43,
+   "fadeIn": 0.05,
+   "fadeOut": 0.3,
+   "params": {
+    "lines": 12,
+    "vertical": 0,
+    "mode": 2,
+    "width": 1.4
+   },
+   "colors": [
+    "#c6ff00",
+    "#c6ff00",
+    "#c6ff00"
    ]
   },
   {
@@ -1072,7 +1188,8 @@
   {
    "fx": "nbb_strips",
    "on": [
-    "wall2"
+    "wall2",
+    "block2"
    ],
    "from": 81.43,
    "to": 82.8,
@@ -1173,7 +1290,8 @@
   {
    "fx": "chase",
    "on": [
-    "wall3"
+    "wall3",
+    "block1"
    ],
    "from": 82.8,
    "to": 90.13,
@@ -1189,6 +1307,27 @@
     "#c6ff00"
    ],
    "intensity": 0.7
+  },
+  {
+   "fx": "nbb_strips",
+   "on": [
+    "block2"
+   ],
+   "from": 82.8,
+   "to": 90.13,
+   "fadeIn": 0.05,
+   "fadeOut": 0.3,
+   "params": {
+    "lines": 12,
+    "vertical": 0,
+    "mode": 1,
+    "width": 1.6
+   },
+   "colors": [
+    "#c6ff00",
+    "#c6ff00",
+    "#c6ff00"
+   ]
   },
   {
    "fx": "glitch",
@@ -1254,7 +1393,8 @@
   {
    "fx": "chase",
    "on": [
-    "wall3"
+    "wall3",
+    "block1"
    ],
    "from": 90.13,
    "to": 96.08,
@@ -1274,7 +1414,8 @@
   {
    "fx": "nbb_strips",
    "on": [
-    "wall2"
+    "wall2",
+    "block2"
    ],
    "from": 90.13,
    "to": 96.08,
@@ -1414,7 +1555,8 @@
   {
    "fx": "nbb_strips",
    "on": [
-    "wall2"
+    "wall2",
+    "block2"
    ],
    "from": 119.21,
    "to": 122.88,
@@ -1441,7 +1583,9 @@
     "wall3",
     "wall5",
     "ledge1",
-    "ledge2"
+    "ledge2",
+    "block1",
+    "block2"
    ],
    "from": 122.88,
    "to": 123.38,
@@ -1520,7 +1664,8 @@
   {
    "fx": "nbb_strips",
    "on": [
-    "wall2"
+    "wall2",
+    "block2"
    ],
    "from": 122.88,
    "to": 132.42,
@@ -1578,7 +1723,8 @@
   {
    "fx": "chase",
    "on": [
-    "wall3"
+    "wall3",
+    "block1"
    ],
    "from": 122.88,
    "to": 132.42,
@@ -1603,7 +1749,9 @@
     "wall3",
     "wall5",
     "ledge1",
-    "ledge2"
+    "ledge2",
+    "block1",
+    "block2"
    ],
    "from": 133.4,
    "to": 133.9,
@@ -1661,7 +1809,8 @@
   {
    "fx": "nbb_strips",
    "on": [
-    "wall2"
+    "wall2",
+    "block2"
    ],
    "from": 133.4,
    "to": 147.15,
@@ -1719,7 +1868,8 @@
   {
    "fx": "chase",
    "on": [
-    "wall3"
+    "wall3",
+    "block1"
    ],
    "from": 133.4,
    "to": 147.15,
@@ -1778,7 +1928,8 @@
   {
    "fx": "chase",
    "on": [
-    "wall3"
+    "wall3",
+    "block1"
    ],
    "from": 147.15,
    "to": 152.18,
@@ -1837,7 +1988,8 @@
   {
    "fx": "nbb_strips",
    "on": [
-    "wall2"
+    "wall2",
+    "block2"
    ],
    "from": 149.24,
    "to": 152.18,
@@ -1863,7 +2015,9 @@
     "wall3",
     "wall5",
     "ledge1",
-    "ledge2"
+    "ledge2",
+    "block1",
+    "block2"
    ],
    "from": 152.18,
    "to": 152.68,
@@ -1920,7 +2074,8 @@
   {
    "fx": "nbb_strips",
    "on": [
-    "wall2"
+    "wall2",
+    "block2"
    ],
    "from": 152.18,
    "to": 161.35,
@@ -1978,7 +2133,8 @@
   {
    "fx": "chase",
    "on": [
-    "wall3"
+    "wall3",
+    "block1"
    ],
    "from": 152.18,
    "to": 161.35,
@@ -2021,7 +2177,9 @@
    "on": [
     "wall2",
     "wall4",
-    "wall5"
+    "wall5",
+    "block1",
+    "block2"
    ],
    "from": 159.51,
    "to": 161.35,

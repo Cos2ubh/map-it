@@ -43,6 +43,16 @@ for (const [k, w] of windows.entries()) {
   }
   log.push(`s${k + 1}: ${owned.length} owned -> ${ok.length} cues`)
 }
+// last: parts/objects.mjs may extend any cue (e.g. add surfaces to a cue's targets) and add cues; it gets the
+// merged recipe and returns the full cue list (used for the block1 + block2 layer, 2026-12-24)
+const objFile = path.join(dir, 'parts', 'objects.mjs')
+if (existsSync(objFile)) {
+  try {
+    const mod = await import(pathToFileURL(objFile).href + '?t=' + Date.now())
+    const out = mod.default({...recipe, cues}, {song, drums})
+    if (Array.isArray(out?.cues)) { log.push(`objects: ${cues.length} -> ${out.cues.length} cues`); cues = out.cues }
+  } catch (error) { log.push(`objects: SKIPPED (${error.message})`) }
+}
 recipe.cues = cues.sort((a, b) => (a.from ?? 0) - (b.from ?? 0))
 writeFileSync(path.join(dir, 'recipe.json'), JSON.stringify(recipe, null, 1))
 console.log(path.basename(dir) + ': ' + recipe.cues.length + ' cues | ' + log.join(' | '))

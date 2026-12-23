@@ -1232,7 +1232,9 @@
     "block3",
     "top3",
     "wall5",
-    "seat1"
+    "seat1",
+    "block1",
+    "block2"
    ],
    "from": 18.63,
    "to": 40.02,
@@ -1258,7 +1260,9 @@
     "block3",
     "top3",
     "wall5",
-    "seat1"
+    "seat1",
+    "block1",
+    "block2"
    ],
    "from": 40.02,
    "to": 47.4,
@@ -1323,7 +1327,9 @@
    "on": [
     "wall3",
     "ledge1",
-    "ledge2"
+    "ledge2",
+    "block1",
+    "block2"
    ],
    "from": 55.64,
    "to": 79.06,
@@ -1389,7 +1395,9 @@
     "ledge2",
     "wall2",
     "wall4",
-    "wall5"
+    "wall5",
+    "block1",
+    "block2"
    ],
    "from": 79.06,
    "to": 95.16,
@@ -1435,7 +1443,9 @@
     "ledge2",
     "wall2",
     "wall4",
-    "wall5"
+    "wall5",
+    "block1",
+    "block2"
    ],
    "from": 95.16,
    "to": 104.4,
@@ -1502,7 +1512,9 @@
    "on": [
     "wall1",
     "wall2",
-    "wall4"
+    "wall4",
+    "block1",
+    "block2"
    ],
    "from": 111.73,
    "to": 141.65,
@@ -1658,7 +1670,9 @@
     "wall5",
     "ledge1",
     "ledge2",
-    "seat1"
+    "seat1",
+    "block1",
+    "block2"
    ],
    "from": 163.41,
    "to": 172.92000000000002,
@@ -1742,7 +1756,9 @@
     "wall4",
     "wall3",
     "ledge1",
-    "ledge2"
+    "ledge2",
+    "block1",
+    "block2"
    ],
    "from": 174.66,
    "to": 198.08,
@@ -1806,7 +1822,9 @@
     "wall5",
     "ledge1",
     "ledge2",
-    "wall1"
+    "wall1",
+    "block1",
+    "block2"
    ],
    "from": 200.45,
    "to": 217.6,
@@ -1871,7 +1889,9 @@
     "block3",
     "wall5",
     "ledge1",
-    "ledge2"
+    "ledge2",
+    "block1",
+    "block2"
    ],
    "from": 221.49,
    "to": 235.16,
@@ -2029,7 +2049,9 @@
     "wall5",
     "ledge1",
     "ledge2",
-    "block3"
+    "block3",
+    "block1",
+    "block2"
    ],
    "from": 248.81,
    "to": 274.2,
