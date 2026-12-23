@@ -12,7 +12,7 @@ export const fx = {
       'mode 0 RAIN: kisses fall over the cue\'s surfaces in 4 depth layers (far = small, slow, dim; nearest = soft focus), swaying and turning, ' +
       'land ON the beats with a squash and a flash and stick as prints that fade over ~8 beats; the rain thickens with the energy. ' +
       'a = density 0..1 (.7), b = kiss width px at mid depth (90), c = fall speed x (1). Kisses already falling when the cue starts are shown; prints only from landings after it. ' +
-      'mode 1 STAMP: prints stamp onto scattered spots ON the beats: a press-in, a squash, a lipstick smudge on about half, a bloom ring, then a slow fade; ' +
+      'mode 1 STAMP: prints stamp onto scattered spots ON the beats: a press-in, a squash, a bloom ring, then a slow fade; ' +
       'each spot re-stamps once per 16 beats, so the prints build up over the first 16 beats (~7 s) of the cue and then keep rolling. ' +
       'a = density 0..1 (.6), b = kiss width px (100), c = trigger: 0 every beat (the kicks), 1 beats 2 and 4 (the snares), 2 once per bar. ' +
       'mode 2 FLIGHT: ONE kiss blown from the cue\'s src (cue.src, e.g. "slab" = the slab centre 628,346) along an upward arc to a target, ' +
@@ -23,7 +23,7 @@ export const fx = {
       'mode 3 BURST: a fan of kisses bursts up and out of the src (cue.src, e.g. "hero" = its neck) at cue.from with a flash, flies out spinning, ' +
       'lands as scattered prints 0.7-1.3 s later (0.45-1.25 x the reach away), which fade over ~10 s. a = count 1..8 (7), b = kiss width px (100), c = reach px (420). Put it on "all". ' +
       'Colours: [lipstick, second shade / deep rim, gloss], e.g. ["#ff0a78", "#e0115f", "#ffd1e8"]. Music: landings and stamps on the beats, flashes scaled by the kick, gloss glints on the hats. ' +
-      'Cost: ~330 ms compile per pl_kiss slot, and every pl_kiss cue playing at the same time as another adds a slot, so overlap them sparingly (rain + one flight is fine).',
+      'Cost: about 300 ms compile per pl_kiss slot (branch-free since the finalizer), so never overlap two pl_kiss cues (abut them).',
     suits: ['all', 'wall1'],
     params: {mode: 0, a: 0, b: 0, c: 0},
     glsl: `
@@ -43,14 +43,14 @@ vec3 plkShape(vec2 q) {
   float dU = max(max(q.y - top, uB - q.y), ax - 1.);
   float dL = max(max(q.y - lT, bot - q.y), ax * 1.08 - 1.);
   float up = step(dU, dL);
-  float h = up > .5 ? (q.y - uB) / max(top - uB, .01) : (lT - q.y) / max(lT - bot, .01);
+  float h = mix((lT - q.y) / max(lT - bot, .01), (q.y - uB) / max(top - uB, .01), up);
   return vec3(min(dU, dL), up, clamp(h, 0., 1.));
 }
 
 // One kiss. C centre px, u half width px, ang rotation, flip = x scale of its turn in the air, pr 0 = flying (puffy,
-// glossy) .. 1 = print (creased, satin), sq squash, sm smudge (direction, length in lip units), bl flash, rg bloom ring
+// glossy) .. 1 = print (creased, satin), sq squash, bl flash, rg bloom ring
 // radius (lip units, < 0 = none), sd seed, soft = extra edge blur. Returns premultiplied colour + alpha; adds its halo to glow.
-vec4 plkKiss(vec2 P, vec2 C, float u, float ang, float flip, float pr, vec2 sq, vec3 sm, float bl, float rg, float sd, float soft, int k, inout vec3 glow) {
+vec4 plkKiss(vec2 P, vec2 C, float u, float ang, float flip, float pr, vec2 sq, float bl, float rg, float sd, float soft, int k, inout vec3 glow) {
   vec2 d = P - C;
   float cs = cos(ang), sn = sin(ang);
   vec2 q = vec2(cs * d.x + sn * d.y, -sn * d.x + cs * d.y) / (u * sq);
@@ -61,13 +61,8 @@ vec4 plkKiss(vec2 P, vec2 C, float u, float ang, float flip, float pr, vec2 sq, 
   float n1 = noise(q * 8. + sd * 31.);
   float dd = s.x + (n1 - .5) * .06 * pr, aa = px * 1.2 + soft;     // a print's edge is torn a little
   float fill = smoothstep(aa, -aa, dd);
-  // the smudge: the print smeared along sm.xy as the lips lift, thinning out and streaky along the drag
-  float along = dot(q, sm.xy), perp = dot(q, vec2(-sm.y, sm.x));
-  float m = clamp(along - .15, 0., sm.z);          // swept: the lips' own outline stretched along the drag
-  float smear = smoothstep(aa * 2., -aa * 2., plkShape(q - sm.xy * m).x + (n1 - .5) * .1) * (1. - fill) * step(.001, sm.z)
-    * (1. - .65 * m / max(sm.z, .01)) * (.7 + .3 * sin(perp * 47. + sd) * sin(perp * 13. - sd));
   // crease lines: the upper lip's fan up from below the mouth, the lower lip's fan down from above it
-  vec2 r = q - (s.y > .5 ? vec2(0., -.85) : vec2(0., .72));
+  vec2 r = q - vec2(0., mix(.72, -.85, step(.5, s.y)));
   float rr = max(length(r), .2), tn = r.x / max(abs(r.y), .3), th = tn / (1. + .28 * tn * tn);
   float v = th * 15. + .5 * sin(th * 7. + rr * 5. + sd) + .35 * sin(rr * 9. - th * 3. + sd * 2.);
   float id = floor(v), f = abs(fract(v) - .5), hid = hash(vec2(id, sd + s.y)), lw = .05 + .08 * hid + .07 * (1. - s.z);
@@ -83,7 +78,7 @@ vec4 plkKiss(vec2 P, vec2 C, float u, float ang, float flip, float pr, vec2 sq, 
   vec3 col = lip * shade * (1. - mix(.3, .8, pr) * crease);
   col = mix(col, deep, rim * mix(.35, .5, pr));
   // the gloss: a wet highlight on the lower lip, a smaller one on each lobe of the upper lip, broken by the creases
-  vec3 gp = s.y > .5 ? vec3(.45, .42, .55) : vec3(.38, .3, 1.);
+  vec3 gp = mix(vec3(.38, .3, 1.), vec3(.45, .42, .55), step(.5, s.y));
   float gl = gp.z * exp(-plkSq((s.z - gp.x) / .18) - plkSq((abs(q.x) - gp.y) / .22));
   gl *= (1. - .7 * crease) * mix(1.05, .5, pr) * (1. + .7 * mHat * (1. - pr));
   col = (col + C2(k) * gl) * (1. + bl * .9);       // + the landing flash
@@ -92,101 +87,97 @@ vec4 plkKiss(vec2 P, vec2 C, float u, float ang, float flip, float pr, vec2 sq, 
   float halo = exp(-ou * 14.) * (1. - fill) * (.1 + .45 * bl);
   float ring = exp(-plkSq((eo - rg) / .04)) * (1. - fill) * bl * step(0., rg);
   glow += lip * halo + mix(lip, C2(k), .5) * ring;
-  float a = fill + smear;
-  col = col * fill + lip * .9 * smear;
-  return vec4(col, a);
+  return vec4(col * fill, fill);
 }
 
 vec3 fx_pl_kiss(Px p, int k) {
+  // (branch-free: ANGLE turns every ?: into an if/else block for the D3D compiler, so modes are picked by one-hot weights)
   int mode = int(cp[k].x + .5);
+  vec4 M = vec4(equal(ivec4(mode), ivec4(0, 1, 2, 3)));          // rain, stamp, flight, burst
   float A = cp[k].y, Bp = cp[k].z, Cq = cp[k].w, T = cA[k].y, B = mBeatN;
   vec2 P = p.P, S = cA[k].zw;
-  bool cell = mode < 2;                           // rain and stamp: spots in cells, beat clock; flight and burst: cue clock
-  float dens = A > 0. ? A : mode == 0 ? .7 : .6;
-  float size = mode == 2 ? 200. : Bp > 0. ? Bp : mode == 0 ? 90. : 100.;
-  float spd = Cq > 0. ? Cq : 1., Tf = Cq > 0. ? Cq : 1.6, reach = Cq > 0. ? Cq : 420.;
-  int n = mode == 0 ? 8 : mode == 1 ? 3 : mode == 2 ? 7 : int(clamp(A > 0. ? A : 7., 1., 8.));
+  float cell = M.x + M.y;                         // rain and stamp: spots in cells, beat clock; flight and burst: cue clock
+  float hasA = step(1e-6, A), hasC = step(1e-6, Cq);
+  float dens = mix(.6 + .1 * M.x, A, hasA);
+  float size = mix(mix(100. - 10. * M.x, Bp, step(1e-6, Bp)), 200., M.z);
+  float spd = mix(1., Cq, hasC), Tf = mix(1.6, Cq, hasC), reach = mix(420., Cq, hasC);
+  int n = int(dot(M, vec4(8., 3., 7., clamp(mix(7., A, hasA), 1., 8.))));
   // the flight's arc bows upward
-  vec2 tgt = vec2(A != 0. ? A : 1570., Bp != 0. ? Bp : 400.), dv = tgt - S;
+  vec2 tgt = mix(vec2(1570., 400.), vec2(A, Bp), step(1e-6, abs(vec2(A, Bp)))), dv = tgt - S;
   vec2 perp = normalize(vec2(-dv.y, dv.x) + vec2(0., .001));
   perp *= -sign(perp.y + .0001);
   vec2 arc = (S + tgt) * .5 + perp * length(dv) * .3;
   // a little puff of light at the source as the kisses leave
   vec2 ds = P - S;
-  vec3 glow = cell ? vec3(0.) : mix(C0(k), C2(k), .6) * exp(-T * 8. - dot(ds, ds) / (mode == 2 ? 1800. : 5000.)) * (mode == 2 ? .7 : 1.4) * (.8 + .5 * mBig);
+  vec3 glow = (1. - cell) * mix(C0(k), C2(k), .6) * exp(-T * 8. - dot(ds, ds) / mix(5000., 1800., M.z)) * mix(1.4, .7, M.z) * (.8 + .5 * mBig);
   vec3 col = vec3(0.), under = vec3(0.);
   // the kiss drawn in full at this pixel
   vec2 kC = vec2(-1e4);
   float kU = 1., kAng = 0., kFlip = 1., kAS = 0., kLand = 0., kH = 0., kSoft = 0., kAl = 0., kD = 2., kIn = 0.;
   // per mode: fade of a print = (floor, hold, time constant, gone by) in beats (rain, stamp) or seconds (flight, burst)
-  vec4 fade = mode == 0 ? vec4(.35, 2., 3., 9.) : mode == 1 ? vec4(.55, 0., 3., 15.6) : mode == 2 ? vec4(1., 0., 1., 1e4) : vec4(.55, 0., 2., 10.);
+  vec4 fade = mat4(vec4(.35, 2., 3., 9.), vec4(.55, 0., 3., 15.6), vec4(1., 0., 1., 1e4), vec4(.55, 0., 2., 10.)) * M;
   for (int i = 0; i < n; i++) {
     float fi = float(i);
     // the instance: from S0 via Ct to E over 'travel', 'local' = time since it set off, U = half width, h = its seed
     vec2 S0, Ct, E, wob = vec2(0.);
     float U, travel, local, h, al = 1., z = 1., glint = 0., age = 0.;
-    if (cell) {
-      float L = mode == 0 ? floor(fi * .5) : 0.;
-      z = mode == 0 ? .5 + .22 * L : 1.;
+    if (cell > .5) {
+      float L = M.x * floor(fi * .5);
+      z = mix(1., .5 + .22 * L, M.x);
       U = size * z * .5;
-      vec2 cs = mode == 0 ? vec2(U / .27, 1e5) : vec2(size * 2.1);
-      vec2 off = mode == 0 ? vec2((fi - 2. * L) * .5 * cs.x + L * 53.7, 0.) : vec2(fract(fi * .618), fract(fi * .382 + .1)) * cs;
+      vec2 cs = mix(vec2(size * 2.1), vec2(U / .27, 1e5), M.x);
+      vec2 off = mix(vec2(fract(fi * .618), fract(fi * .382 + .1)) * cs, vec2((fi - 2. * L) * .5 * cs.x + L * 53.7, 0.), M.x);
       vec2 ci = floor((P + off) / cs), cc = (ci + .5) * cs - off;
       float v = (70. + 110. * z) * spd, y0 = -U * 1.6;
-      float cyc = mode == 0 ? ceil((1060. - y0) / v) + 10. : 16.;
+      float cyc = mix(16., ceil((1060. - y0) / v) + 10., M.x);
       float h0 = hash(ci + fi * 19.3);
-      float o = mode == 0 ? floor(h0 * cyc) : Cq > 1.5 ? 4. * floor(h0 * 4.) : Cq > .5 ? 2. * floor(h0 * 8.) + 1. : floor(h0 * 16.);
-      o -= mode == 1 ? .3 : 0.;                   // a stamp presses in for .3 beat and lands on its beat
+      // stamps: c 0 every beat, 1 beats 2 and 4, 2 once a bar; a stamp presses in for .3 beat and lands on its beat
+      float o = mix(mix(floor(h0 * 16.), mix(2. * floor(h0 * 8.) + 1., 4. * floor(h0 * 4.), step(1.5, Cq)), step(.5, Cq)), floor(h0 * cyc), M.x) - .3 * M.y;
       float j = floor((B - o) / cyc);
       local = B - o - j * cyc;
       h = hash(ci * 1.7 + vec2(j * 5.3, fi + 3.));
       vec2 hv = vec2(fract(h * 13.1), fract(h * 71.3));
-      E = mode == 0 ? vec2(cc.x + (hv.x - .5) * cs.x * .1, mix(90., 1050., hv.y)) : cc + (hv - .5) * cs * .16;
-      S0 = mode == 0 ? vec2(E.x, y0) : E;
+      E = mix(cc + (hv - .5) * cs * .16, vec2(cc.x + (hv.x - .5) * cs.x * .1, mix(90., 1050., hv.y)), M.x);
+      S0 = mix(E, vec2(E.x, y0), M.x);
       Ct = (S0 + E) * .5;
-      travel = mode == 0 ? ceil((E.y - y0) / v) : .3;     // rain lands exactly on a beat
-      float swF = .5 + .35 * fract(h * 5.7), ph = min(local, travel) * swF + h * 40.;
-      wob = mode == 0 ? vec2(sin(ph) * cs.x * .1, .3 * sin(ph + 1.2)) : vec2(0.);
-      al = smoothstep(h - .04, h + .04, mode == 0 ? clamp(dens * (.45 + mEnergy), 0., 1.) : dens) * (mode == 0 ? .5 + .7 * (z - .5) : 1.)
-        * step((local - (mode == 0 ? travel : 0.)) * PLK_BEAT, T + .05);   // prints only from after the cue began
+      travel = mix(.3, ceil((E.y - y0) / v), M.x);     // rain lands exactly on a beat
+      float ph = min(local, travel) * (.5 + .35 * fract(h * 5.7)) + h * 40.;
+      wob = M.x * vec2(sin(ph) * cs.x * .1, .3 * sin(ph + 1.2));
+      al = smoothstep(h - .04, h + .04, mix(dens, clamp(dens * (.45 + mEnergy), 0., 1.), M.x)) * mix(1., .5 + .7 * (z - .5), M.x)
+        * step((local - M.x * travel) * PLK_BEAT, T + .05);   // prints only from after the cue began
     } else {
       float hb = hash(vec2(fi, floor(S.x) * .013 + float(k) * 1.37 + 1.));
-      h = mode == 2 ? .37 : hb;
-      local = T;
+      h = mix(hb, .37, M.z);
       S0 = S;
-      if (mode == 2) {
-        E = tgt; Ct = arc; travel = Tf; U = size * .5;
-        if (i > 0) {                              // the glitter trail: glints dropped along the path, fading
-          local = (floor(T / .055) - fi + 1.) * .055;
-          age = T - local;
-          glint = 1.;
-          al = step(0., local) * step(local, Tf) * max(1. - age / .34, 0.) * (.75 + .25 * sin(p.t * 37. + local * 90.) + .5 * mHat);
-        }
-      } else {
-        float nn = float(n), th = mix(-2.85, -.3, (fi + .5 + (hb - .5) * .9) / nn), R = reach * (.45 + .8 * fract(hb * 7.7));
-        vec2 dir = vec2(cos(th), sin(th));
-        E = S + dir * R + vec2(0., R * (.1 + .35 * (1. - abs(dir.y))));
-        Ct = S + dir * R * .7 - vec2(0., R * .25);
-        travel = .7 + .6 * fract(hb * 3.1);
-        U = size * .5 * (.8 + .35 * fract(hb * 5.3));
-      }
+      // burst: a fan out of the source; flight: one kiss along the arc, the other instances are its glitter trail
+      float th = mix(-2.85, -.3, (fi + .5 + (hb - .5) * .9) / float(n)), R = reach * (.45 + .8 * fract(hb * 7.7));
+      vec2 dir = vec2(cos(th), sin(th));
+      E = mix(S + dir * R + vec2(0., R * (.1 + .35 * (1. - abs(dir.y)))), tgt, M.z);
+      Ct = mix(S + dir * R * .7 - vec2(0., R * .25), arc, M.z);
+      travel = mix(.7 + .6 * fract(hb * 3.1), Tf, M.z);
+      U = size * .5 * mix(.8 + .35 * fract(hb * 5.3), 1., M.z);
+      float lt = (floor(T / .055) - fi + 1.) * .055;  // the trail: glints dropped along the path, fading
+      glint = M.z * step(.5, fi);
+      local = mix(T, lt, glint);
+      age = (T - lt) * glint;
+      al = mix(1., step(0., lt) * step(lt, Tf) * max(1. - (T - lt) / .34, 0.) * (.75 + .25 * sin(p.t * 37. + lt * 90.) + .5 * mHat), glint);
     }
     // shared: travel, land, print
     float t = clamp(local / travel, 0., 1.);
-    float e = mode == 3 ? 1. - plkSq(1. - t) : mode == 2 ? mix(t, t * t * (3. - 2. * t), .5) : t;
-    float a = local - travel, aS = a * (cell ? PLK_BEAT : 1.), landed = step(0., a), settle = smoothstep(.75, 1., t);
+    float e = dot(M, vec4(t, t, mix(t, t * t * (3. - 2. * t), .5), 1. - plkSq(1. - t)));
+    float a = local - travel, aS = a * mix(1., PLK_BEAT, cell), landed = step(0., a), settle = smoothstep(.75, 1., t);
     vec2 C = plkBez(S0, Ct, E, e) + vec2(wob.x, 0.);
-    float u = U * mix(mode == 1 ? 1.45 : mode == 2 ? .28 : mode == 3 ? .22 : 1., 1., e) * (mode == 2 ? 1. + .05 * mBeat * (1. - landed) : 1.);
-    float fin = mode == 2 ? -.12 : (fract(h * 3.7) - .5) * (mode == 1 ? .9 : .6);
-    float ang = fin + (mode == 0 ? wob.y : mode == 2 ? .45 * sin(t * 6.283) : mode == 3 ? (fract(h * 9.1) - .5) * 6. : 0.) * (1. - e);
-    float flip = cos(mode == 2 ? 6.283 * smoothstep(.12, .88, t) : (mode == 0 ? local * (.5 + .6 * fract(h * 2.9)) + h * 9. : mode == 3 ? t * 9. : 0.) * (1. - settle));
+    float u = U * mix(dot(M, vec4(1., 1.45, .28, .22)), 1., e) * (1. + M.z * .05 * mBeat * (1. - landed));
+    float ang = mix((fract(h * 3.7) - .5) * mix(.6, .9, M.y), -.12, M.z)
+      + dot(M, vec4(wob.y, 0., .45 * sin(t * 6.283), (fract(h * 9.1) - .5) * 6.)) * (1. - e);
+    float flip = cos(mix((M.x * (local * (.5 + .6 * fract(h * 2.9)) + h * 9.) + M.w * t * 9.) * (1. - settle), 6.283 * smoothstep(.12, .88, t), M.z));
     // trail glints sit where the kiss was, sinking a little
     C += glint * (perp * (fract(local * 13.7) - .5) * 46. * mix(.4, 1., e) + vec2(0., age * 40.));
     u = mix(u, U * .2 * mix(.45, 1., e) * (1. - age * 1.4) * (.7 + .6 * fract(local * 31.3)), glint);
     float sp = exp(-aS * 9.) * cos(aS * 24.) * landed;
     vec2 sq = vec2(1. + .15 * sp, 1. - .14 * sp);
-    al *= landed > .5 ? (fade.x + (1. - fade.x) * exp(-max(a - fade.y, 0.) / fade.z)) * smoothstep(fade.w, fade.w - 3., a) * (.9 + .15 * mKick)
-      : mode == 1 ? 1. - plkSq(1. - e) : smoothstep(0., .1, local);
+    al *= mix(mix(smoothstep(0., .1, local), 1. - plkSq(1. - e), M.y),
+              (fade.x + (1. - fade.x) * exp(-max(a - fade.y, 0.) / fade.z)) * smoothstep(fade.w, fade.w - 3., a) * (.9 + .15 * mKick), landed);
     vec2 d = P - C, gq = d / u;
     glow += glint * al * mix(C0(k), C2(k), .65) * (exp(-dot(gq, gq) * 9.) + .7 * exp(-min(abs(gq.x), abs(gq.y)) * 14. - max(abs(gq.x), abs(gq.y)) * 1.8));
     // is this pixel inside its lips (cheap outline only)? The last kiss that covers it is drawn in full after the loop;
@@ -198,18 +189,16 @@ vec3 fx_pl_kiss(Px p, int k) {
     if (inside > .5 || (kIn < .5 && ok > .5 && sd < kD)) {
       under = mix(under, under * (1. - kAl) + mix(C0(k), C1(k), .25 * fract(kH * 35.2)) * kAl * .8, inside * kIn);
       kC = C; kU = u; kAng = ang; kFlip = flip; kAS = aS; kLand = landed; kH = h; kAl = al;
-      kSoft = (1. - landed) * (mode == 0 ? step(1., z) * .07 * (1. - settle) : mode == 1 ? .06 * (1. - e) : 0.);
+      kSoft = (1. - landed) * (M.x * step(1., z) * .07 * (1. - settle) + M.y * .06 * (1. - e));
       kD = sd; kIn = inside;
     }
   }
   if (kAl > .003) {                               // no kiss near this pixel: nothing more to draw
-    // the landing: print texture, flash, bloom ring, a smudge on about half the stamps
-    float sa = step(.5, fract(kH * 17.9)) * 3.1416 + (fract(kH * 23.1) - .5) * 1.1;   // dragged to one side
-    vec3 sm = vec3(cos(sa), sin(sa), mode == 1 ? kLand * step(.5, fract(kH * 9.7)) * .45 * smoothstep(.02, .25, kAS) : 0.);
-    float rg = mode == 0 ? -1. : .12 + (mode == 2 ? .8 : .5) * (1. - exp(-kAS * 6.));
+    // the landing: print texture, flash, bloom ring
+    float rg = mix(.12 + mix(.5, .8, M.z) * (1. - exp(-kAS * 6.)), -1., M.x);
     float sp = exp(-kAS * 9.) * cos(kAS * 24.) * kLand;
     vec3 g = vec3(0.);
-    vec4 kc = plkKiss(P, kC, kU, kAng, kFlip, kLand * smoothstep(0., .05, kAS), vec2(1. + .15 * sp, 1. - .14 * sp), sm,
+    vec4 kc = plkKiss(P, kC, kU, kAng, kFlip, kLand * smoothstep(0., .05, kAS), vec2(1. + .15 * sp, 1. - .14 * sp),
       kLand * exp(-kAS * 5.) * (.6 + .6 * mKick), rg, kH * 57., kSoft, k, g);
     col = under * (1. - kc.a * kAl) + kc.rgb * kAl;
     glow += g * kAl;

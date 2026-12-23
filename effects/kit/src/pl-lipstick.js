@@ -145,13 +145,13 @@ vec2 plwBez(vec2 p, vec2 A, vec2 B, vec2 C) {
   if (h >= 0.) {
     h = sqrt(h);
     vec2 x = (vec2(h, -h) - q) * .5;
-    vec2 r = vec2(x.x < 0. ? -1. : 1., x.y < 0. ? -1. : 1.) * pow(abs(x), vec2(1. / 3.));
+    vec2 r = (step(0., x) * 2. - 1.) * pow(abs(x), vec2(1. / 3.));
     t = clamp(r.x + r.y - kx, 0., 1.);
   } else {
     float z = sqrt(-pp), v = acos(clamp(q / (pp * z * 2.), -1., 1.)) / 3., m = cos(v), n = sin(v) * 1.732050808;
     vec2 tt = clamp(vec2(m + m, -n - m) * z - kx, 0., 1.);
     vec2 qx = d + (c + b * tt.x) * tt.x, qy = d + (c + b * tt.y) * tt.y;
-    t = dot(qx, qx) < dot(qy, qy) ? tt.x : tt.y;
+    t = mix(tt.y, tt.x, step(dot(qx, qx), dot(qy, qy)));
   }
   vec2 e = d + (c + b * t) * t;
   return vec2(length(e), t);
@@ -165,18 +165,19 @@ vec4 plwRuns(vec2 q, vec4 R, float base) {                     // the two runs o
 }
 vec3 fx_pl_lipstick(Px p, int k) {
   float two = step(0., cp[k].x), W = cp[k].w, T = cA[k].y;
-  vec4 BX = two > .5 ? PLW_BOX2 : PLW_BOX1;
+  vec4 BX = mix(PLW_BOX1, PLW_BOX2, two);
+  float wr = step(1e-6, W), wi = step(W, -1e-6);              // write, wipe
   float pxu = max(abs(cp[k].x), .02) * 2. * p.box.z / BX.z;    // projector px per unit
   vec2 u = (p.P - p.box.xy + p.box.zw - cp[k].yz * 2. * p.box.zw) / pxu * vec2(1., -1.) + BX.xy;   // the hand's units, y up
   vec2 mr = (u - BX.xy) / (BX.zw * .5 + 6.);                   // the mirror pane, -1..1
   if (max(abs(mr.x), abs(mr.y)) > 1.15) return vec3(0.);
-  float tn = W > 0. ? T / W : 2.;                              // the writing clock: strokes 0-.93, kiss .965
-  float hold = W > 0. ? smoothstep(.97, 1.1, tn) : 1.;          // written: the glow pulses, the gleam runs
+  float tn = mix(2., T / max(W, 1e-4), wr);                              // the writing clock: strokes 0-.93, kiss .965
+  float hold = mix(1., smoothstep(.97, 1.1, tn), wr);          // written: the glow pulses, the gleam runs
   // WIPE: a hand swipes left to right; behind it the wax is dragged forward, stretched, thinned and streaked
-  float wp = W < 0. ? T / max(-W, .05) : 0., across = dot(u, vec2(.24, .97));
-  float behind = W < 0. ? mix(-1.15, 1.2, smoothstep(0., 1., wp)) * (BX.z * .5 + 6.) - dot(u - BX.xy, vec2(.97, -.24)) : -1.;
+  float wp = wi * T / max(-W, .05), across = dot(u, vec2(.24, .97));
+  float behind = mix(-1., mix(-1.15, 1.2, smoothstep(0., 1., wp)) * (BX.z * .5 + 6.) - dot(u - BX.xy, vec2(.97, -.24)), wi);
   float sm = smoothstep(0., 4., behind), streak = plwN1(across * 3.1);   // streak: the tissue's lines
-  vec2 q = u - vec2(.97, -.24) * max(behind, 0.) * .35 * sm * (.85 + .3 * sin(across * .5)), o2 = two > .5 ? PLW_O2 : PLW_O1;
+  vec2 q = u - vec2(.97, -.24) * max(behind, 0.) * .35 * sm * (.85 + .3 * sin(across * .5)), o2 = mix(PLW_O1, PLW_O2, two);
   // one word per pixel: the runs of segments near q's column; a run of n segments takes n + 2 steps (the window fills)
   vec4 rr = plwRuns(q, PLW_R0, 0.);
   vec2 pos = q;
@@ -185,8 +186,8 @@ vec3 fx_pl_lipstick(Px p, int k) {
   vec2 Pa = vec2(0.), Pb = vec2(0.), bA = vec2(0.), bB = vec2(0.), bC = vec2(0.);
   float ha = 1., hb = 1., best = 9., bw = 0., bt = 0., bi = -1., bte = 1., bdab = 0.;
   for (int i = 0; i < int(n); i++) {                            // a real loop: its bound is data
-    float fi = float(i), r = fi < s1 ? fi : fi - s1, idx = (fi < s1 ? rr.x : rr.z) + r - 1.;
-    float f = PLW_XY[int(idx)], fa = abs(f), xq = floor(fa / 4096.), hc = f < 0. ? 1. : 0.;
+    float fi = float(i), w2 = step(s1, fi), r = fi - s1 * w2, idx = mix(rr.x, rr.z, w2) + r - 1.;
+    float f = PLW_XY[int(idx)], fa = abs(f), xq = floor(fa / 4096.), hc = 1. - step(0., f);
     vec2 Pc = vec2(xq, fa - xq * 4096.) / 32. + PLW_XYO, A = (Pa + Pb) * .5, B = Pb, C = (Pb + Pc) * .5;
     float gg = clamp(tn * PLW_NP - idx + 1., 0., 1.);           // how much of this segment is written
     bool live = r > 1.5 && hb < .5 && gg > 0. && all(greaterThan(pos, min(min(A, B), C) - ${num(REACH)})) && all(lessThan(pos, max(max(A, B), C) + ${num(REACH)}));
@@ -217,7 +218,7 @@ vec3 fx_pl_lipstick(Px p, int k) {
     float lit = tg.x * .64 + tg.y * .46, vh = v - .25 * lit;
     float spec = exp(-vh * vh * 9.) * (.35 + .65 * smoothstep(.3, .6, st));
     float tl = (bi + bt) / PLW_NP;                                      // when this bit was written (0..1)
-    float fresh = W > 0. ? exp(-max(tn - tl, 0.) * W * 2.2) : 0.;       // fresh wax shines wet
+    float fresh = wr * exp(-max(tn - tl, 0.) * W * 2.2);       // fresh wax shines wet
     float gleam = hold * exp(-pow((tl - fract(mBeatN * .25) * 1.3 + .12) * 13., 2.));   // a gleam runs along the words once a bar
     spec *= (1. + 1.4 * fresh + 2. * gleam) * (1. - .85 * sm);
     alpha = cov * (.6 + .4 * dens) * (1. - .5 * sm) * exp(-max(behind, 0.) / 16.);
@@ -230,7 +231,7 @@ vec3 fx_pl_lipstick(Px p, int k) {
       * (.08 + hold * (.1 + .22 * mBeat + .08 * mVocal) + fresh * (.5 + .5 * mKick)) * (1. - .5 * sm);
   }
   // the kiss print, pressed on as the signature (in word 2's units)
-  float kt = W > 0. ? (tn - .965) * W : 9., kp = smoothstep(0., .16, kt);   // seconds since it landed
+  float kt = mix(9., (tn - .965) * W, wr), kp = smoothstep(0., .16, kt);   // seconds since it landed
   vec2 kz = PLW_KROT * (q - o2 - PLW_KISS.xy) / (PLW_KISS.z * (1.35 - .35 * kp));
   if (kt > 0. && max(abs(kz.x), abs(kz.y)) < 1.6) {
     float x2 = kz.x * kz.x, ym = .02 - .07 * x2, sq = sqrt(max(1. - x2, 0.)), kn = plwN1(kz.x * 3.4 + kz.y * 2.1 + 5.);

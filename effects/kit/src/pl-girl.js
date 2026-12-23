@@ -6,7 +6,7 @@
 // signed distance shapes, posed per pixel from hand-made key poses blended on the song's beat grid (mBeatN), with
 // layers on top: a dip on the beat, a head sway, shoulder pops on the snare, a breath. Her long hair, blown by a wind
 // machine, trails her head (each lock bends from where her head is now toward where it was half a beat ago, so it
-// whips when she tosses her head) and flies out on the snare; hoop earrings swing. She lip-syncs to the vocal.
+// whips when she tosses her head) and flies out on the snare. She lip-syncs to the vocal.
 // Framing: head to knees on the slab, her knees at its bottom edge.
 // Colours: C0 the neon (lines, lips), C1 the fill (dress, hair, halo), C2 the highlight (gloss, sparkle, rim).
 
@@ -147,9 +147,9 @@ vec3 fx_pl_girl(Px p, int k) {
   // the light behind her: a backlit halo and a thin ring pulsing on the kick (screen 1, 2), or in modes 2, 3 a
   // spotlight disc that snaps on with a flicker
   float spot = step(1.5, float(md)), hal = step(.5, scr) * (1. - spot);
-  float on = step(.04, T) * mix(step(.45, hash(vec2(floor(T * 22.), 7.))), 1., clamp(T * 5. - 1.25, 0., 1.));
+  float on = step(.04, T) * mix(step(.5, fract(sin(floor(T * 22.) * 7.13) * 91.7)), 1., clamp(T * 5. - 1.25, 0., 1.));
   float r = length(q - vec2(0., .72)), ra = abs(r - .255) / px;
-  vec3 back = (c1 * exp(-r * r * 28.) * (.4 + .3 * mKick) + mix(c0, c2, .25) * exp(-ra * .4) * (.4 + .6 * mKick + .4 * mBig) + c1 * exp(-ra * .07) * .2) * hal
+  vec3 back = (c1 * exp(-r * r * 28.) * (.4 + .3 * mKick) + mix(c0, c2, .25) * exp(-ra * .3) * (.5 + .6 * mKick + .4 * mBig)) * hal
             + mix(c1, c2, .3 + .45 * clamp(1. - r * 2.8, 0., 1.)) * clamp((.37 - r) * 25., 0., 1.) * on * spot * (.55 + .8 * float(md == 3)) * (.92 + .12 * mKick);
 
   vec3 col = vec3(0.);
@@ -171,14 +171,14 @@ vec3 fx_pl_girl(Px p, int k) {
     float dT = plgU(plgU(plgEll(tq - vec2(0., .222), vec2(.072, .06)), length(vec2(abs(tq.x) - .034, tq.y - .2)) - .037, .015),
                     plgSeg(tq, vec2(0., .07), vec2(0., .2), .052, .062), .03);
     float dSkirt = max(abs(hpq.x) - .086 - .06 * max(-hpq.y, 0.), abs(hpq.y + .0625) - .0625);
-    float dDr = plgU(plgU(dT, plgEll(hpq, vec2(.088, .064)), .04), dSkirt, .02);
+    float dDr = min(plgU(dT, plgEll(hpq, vec2(.088, .064)), .04), dSkirt);
     float dDress = max(dDr, tq.y - .232 + .016 * exp(-tq.x * tq.x * 1500.));   // a sweetheart neckline
     float wgt = clamp(S.x * 25., -1., 1.), kny = .262 - X.z * .5;
     vec2 hj = pel - hu * .035;
     float dLeg = min(plgSeg(q, hj - hr * .05, vec2(-.058 + S.x * .3 + .03 * max(wgt, 0.), kny), .056, .036),
                      plgSeg(q, hj + hr * .05, vec2(.058 + S.x * .3 - .03 * max(-wgt, 0.), kny), .056, .036));
     float dSk = plgU(plgSeg(q, shL, shR, .026, .026), plgSeg(q, nb - up * .02, hc - hup * .045, .02, .018), .035);
-    float dBody = plgU(plgU(dDr, dSk, .025), dLeg, .012);
+    float dBody = min(plgU(dDr, dSk, .025), dLeg);
 
     // head: an egg with a narrow jaw, a big crown of hair, a fringe swept over one side of her forehead
     float dFace = plgEll(vec2(hq.x * (1. + .4 * clamp(-hq.y * 16.7, 0., 1.)), hq.y), vec2(.046, .064));
@@ -211,10 +211,6 @@ vec3 fx_pl_girl(Px p, int k) {
     }
     float dHair = plgU(plgU(dCrown, plgEll(d1 + hup * .1, vec2(.072, .09)), .03), dLk, .02);   // crown, the mass behind her neck, the locks
 
-    // hoop earrings, swinging as her head moves
-    float sw = clamp((tl - tlp) * 2.5 + .2 * mHat * sin(p.t * 23.), -.9, .9);
-    vec2 he = d1 + hup * .022 + vec2(sin(sw), cos(sw)) * .013;
-    float dHoop = min(abs(length(he + hrt * .046) - .011), abs(length(he - hrt * .046) - .011)) - .0014;
 
     // ---- shading, front to back ----
     float glow = .9 + .22 * mBeat + .18 * mKick;
@@ -239,32 +235,27 @@ vec3 fx_pl_girl(Px p, int k) {
     float st = .5 + .5 * cos((hq.y - yh) * 300. + hq.x * 40.);
     st *= st * st; st *= st;
     plgLay(col, cov, dFr, c1 * (.2 + .35 * st) + c0 * st * .3, ink, px, 1.);
-    // her face: winged liner on closed sultry lids, brows, blush, and the glossy pink lips (lip-synced to the vocal;
+    // her face: winged liner on closed sultry lids and the glossy pink lips (lip-synced to the vocal;
     // a pucker for the kiss, a smile after it)
     vec2 ae = vec2(abs(hq.x), hq.y);
     float dEye = min(abs(length(ae - vec2(.02, .016)) - .0175) + step(.006, ae.y), plgSeg(ae, vec2(.034, .003), vec2(.042, .009), 0., 0.));
-    float dBrow = abs(length(ae - vec2(.021, -.004)) - .029) + step(ae.y, .017) + step(.035, abs(ae.x - .021));
     float lwf = max(.0017, 1.1 * px);
     float puck = isK * smoothstep(-.6, -.35, rk) * (1. - smoothstep(.12, .4, rk));
     float open = smoothstep(.15, .75, mVocal) * (1. - puck) + isK * .35 * smoothstep(.3, .5, rk) * (1. - smoothstep(1.1, 1.6, rk));
     vec2 lq = (hq - vec2(0., -.036)) / vec2(.0165 - .0063 * puck, .0165 + .0025 * puck);
     float dLip = plgLips(lq, open) * .0165, lipIn = clamp(.5 - .5 * dLip / px, 0., 1.), lw = 1. - lq.x * lq.x;
     vec3 lipC = mix(c0, vec3(1., .04, .32), .3) * (1.5 + .5 * smoothstep(.2, .8, mVocal));
-    vec2 g1 = lq - vec2(-.3, -.22), bl = vec2(ae.x - .028, ae.y + .017);
-    float seam = clamp(1. - abs(lq.y - .03 * lw) * 14., 0., 1.) * (1. - clamp(open * 7., 0., 1.));
-    vec3 face = skin * 1.3 + rim * .45 * exp(min(dFace, 0.) / (6. * px)) + c0 * .35 * exp(-dot(bl, bl) * 8300.)   // rim, blush
-      + ink * (clamp((lwf - dEye) / px, 0., 1.) * 1.1 + clamp((lwf * .7 - dBrow) / px, 0., 1.) * .8);
-    face = mix(face, lipC * (1. - .75 * seam) + vec3(1.) * exp(-dot(g1, g1) * 18.) * .9, lipIn) + lipC * exp(-max(dLip, 0.) / (3. * px)) * .5;
+    vec2 g1 = lq - vec2(-.3, -.22);
+    vec3 face = skin * 1.3 + rim * .45 * exp(min(dFace, 0.) / (6. * px))    // rim
+      + ink * clamp((lwf - dEye) / px, 0., 1.) * 1.1;
+    face = mix(face, lipC + vec3(1.) * exp(-dot(g1, g1) * 18.) * .9, lipIn) + lipC * exp(-max(dLip, 0.) / (3. * px)) * .5;
     face *= 1. - .9 * step(abs(lq.x), 1.) * step(abs(lq.y - .03 * lw + .04 * open * lw), .26 * open * lw);   // her open mouth is dark
     plgLay(col, cov, dFace, face, ink, px, 1.);
-    // the hoops (behind her face, in front of her hair)
-    plgLay(col, cov, dHoop, vec3(0.), mix(c0, c2, .6) * (.8 + .8 * mHat), px, 1.);
-    // the body: a sequinned dress that catches the hats, a gloss sweeping across it every bar; skin with a rim glow
+    // the body: a sequinned dress that catches the hats; skin with a rim glow
     vec2 sq = tq / .0105, gf = fract(sq) - .5;
     float hs = hash(floor(sq)), tw = .5 + .5 * sin(p.t * (2. + 5. * hs) + hs * 40.);
     tw *= tw; tw *= tw * tw;
-    float sparkle = step(.62, hs) * clamp(1.4 - length(gf) * 3.3, 0., 1.) * tw * (.5 + 1.8 * mHat) * .9
-                  + exp(-pow(tq.x * 1.1 + tq.y - fract(B * .25) * 1.1 + .25, 2.) * 830.) * .45;
+    float sparkle = step(.62, hs) * clamp(1.4 - length(gf) * 3.3, 0., 1.) * tw * (.5 + 1.8 * mHat) * .9;
     vec3 dress = mix(c1, c0, .35) * (.3 + .4 * exp(min(dDr, 0.) / (9. * px))) + mix(c2, vec3(1.), .5) * sparkle;
     vec3 body = mix(skin + rim * .5 * exp(min(dBody, 0.) / (5. * px)), dress, clamp(.5 - .5 * dDress / px, 0., 1.))
               + ink * clamp(1.6 - .7 * abs(dDress) / px, 0., 1.) * step(dBody, -1.5 * px) * .8;   // the neckline and the hem
@@ -274,7 +265,7 @@ vec3 fx_pl_girl(Px p, int k) {
     ls *= ls * ls * ls;
     plgLay(col, cov, dHair, c1 * (.25 + .4 * hq.y) + mix(c0, c2, .3) * ls * .7, mix(c0, vec3(1.), .2) * glow * .7, px, 1.);
     if (md == 3) {                                   // silhouette: a black cut-out with a hot rim in the spotlight
-      float dAll = min(min(min(dBody, dHair), dArms), min(dFace, dHoop)), x = abs(dAll) / px;
+      float dAll = min(min(min(dBody, dHair), dArms), dFace), x = abs(dAll) / px;
       col = mix(c2, vec3(1.), .4) * (clamp(1.6 - .6 * x, 0., 1.) * 1.3 + exp(-x * .4) * .5) * glow;
       cov = clamp(.5 - .5 * dAll / px, 0., 1.);
     }
@@ -283,7 +274,7 @@ vec3 fx_pl_girl(Px p, int k) {
       vec2 d = (d1 + hup * .036) / px;
       float fl = smoothstep(-.04, .02, rk) * exp(-max(rk, 0.) * 4.5), ad = length(d);
       float star = exp(-min(abs(d.x) * .3 + abs(d.y) * .025, abs(d.y) * .3 + abs(d.x) * .025));
-      col += mix(c2, vec3(1.), .5) * (star * 1.3 + 1.5 / (1. + ad * ad * .03) + exp(-abs(ad - max(rk, 0.) * 380.) * .33) * .8) * fl;
+      col += mix(c2, vec3(1.), .5) * (star * 1.3 + 1.5 / (1. + ad * ad * .03)) * fl;
     }
   }
   col += back * (1. - cov);
