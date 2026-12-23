@@ -82,10 +82,11 @@
     "#5cc8ff",
     "#bfe6ff"
    ],
+   "intensity": 1.8,
    "params": {
     "size": 0.72,
     "anchor": "wall1",
-    "spin": 0.35,
+    "spin": 0.48276,
     "build": 10000
    }
   },
@@ -93,9 +94,9 @@
    "fx": "scan",
    "on": "all",
    "from": 3.88,
-   "to": 8.24,
+   "to": 12.17,
    "fadeIn": 0.05,
-   "fadeOut": 1,
+   "fadeOut": 2.5,
    "params": {
     "seconds": 4.3,
     "grid": 6
@@ -122,7 +123,7 @@
    "params": {
     "size": 0.72,
     "anchor": "wall1",
-    "spin": 0.35
+    "spin": 0.48276
    }
   },
   {
@@ -133,7 +134,7 @@
    "from": 16.06,
    "to": 40.46,
    "fadeIn": 0.05,
-   "fadeOut": 1,
+   "fadeOut": 0.4,
    "params": {
     "y": 0.148,
     "width": 0.95,
@@ -189,66 +190,7 @@
    "params": {
     "size": 0.72,
     "anchor": "wall1",
-    "spin": 0.35
-   }
-  },
-  {
-   "fx": "shock",
-   "on": "all",
-   "from": 24.84,
-   "to": 27.34,
-   "fadeIn": 0.05,
-   "fadeOut": 0.4,
-   "src": "wall1",
-   "params": {
-    "speed": 1.2
-   },
-   "colors": [
-    "#eaf6ff",
-    "#5cc8ff",
-    "#5cc8ff"
-   ]
-  },
-  {
-   "fx": "mtyk_blinder",
-   "on": [
-    "wall4"
-   ],
-   "from": 24.84,
-   "to": 28.75,
-   "fadeIn": 0.05,
-   "fadeOut": 0.05,
-   "colors": [
-    "#fff4e0",
-    "#ffab3d",
-    "#ff5a1a"
-   ],
-   "params": {
-    "cols": 1,
-    "rows": 6,
-    "size": 0.8,
-    "mode": 0
-   }
-  },
-  {
-   "fx": "mtyk_blinder",
-   "on": [
-    "wall2"
-   ],
-   "from": 24.84,
-   "to": 28.75,
-   "fadeIn": 0.05,
-   "fadeOut": 0.05,
-   "colors": [
-    "#fff4e0",
-    "#ffab3d",
-    "#ff5a1a"
-   ],
-   "params": {
-    "cols": 2,
-    "rows": 6,
-    "size": 0.8,
-    "mode": 0
+    "spin": 0.48276
    }
   },
   {
@@ -266,14 +208,66 @@
    "params": {
     "size": 0.72,
     "anchor": "wall1",
-    "spin": 0.9
+    "spin": 0.97333
+   }
+  },
+  {
+   "fx": "shock",
+   "on": "all",
+   "from": 24.84,
+   "to": 27.34,
+   "fadeIn": 0.05,
+   "fadeOut": 0.4,
+   "src": "wall1",
+   "params": {
+    "speed": 1.5
+   },
+   "colors": [
+    "#5cc8ff",
+    "#5cc8ff",
+    "#5cc8ff"
+   ],
+   "intensity": 0.8
+  },
+  {
+   "fx": "mtyk_blinder",
+   "on": [
+    "wall4",
+    "wall2"
+   ],
+   "from": 24.84,
+   "to": 28.75,
+   "fadeIn": 0.05,
+   "fadeOut": 0.05,
+   "colors": [
+    "#fff4e0",
+    "#ffab3d",
+    "#ff5a1a"
+   ],
+   "params": {
+    "cols": 0,
+    "rows": 6,
+    "size": 0.8,
+    "mode": 0
    }
   },
   {
    "fx": "beams",
-   "on": "all",
+   "on": [
+    "wall1",
+    "wall3",
+    "wall2",
+    "wall4",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "block3",
+    "block2",
+    "top3",
+    "block1"
+   ],
    "from": 24.84,
-   "to": 40.46,
+   "to": 32.66,
    "fadeIn": 0.3,
    "fadeOut": 0.05,
    "params": {
@@ -281,11 +275,11 @@
     "speed": 0.8
    },
    "colors": [
-    "#9fdcff",
-    "#eaf6ff",
-    "#5cc8ff"
+    "#5cc8ff",
+    "#2f86ff",
+    "#9fdcff"
    ],
-   "intensity": 0.75
+   "intensity": 0.7
   },
   {
    "fx": "outline",
@@ -316,12 +310,112 @@
    "gate": "beat"
   },
   {
+   "fx": "mtyk_blinder",
+   "on": [
+    "wall4",
+    "wall2"
+   ],
+   "from": 32.66,
+   "to": 35.09,
+   "fadeIn": 0.05,
+   "fadeOut": 0.3,
+   "colors": [
+    "#fff4e0",
+    "#ffab3d",
+    "#ff5a1a"
+   ],
+   "params": {
+    "cols": 0,
+    "rows": 6,
+    "size": 0.8,
+    "mode": 0
+   }
+  },
+  {
+   "fx": "beams",
+   "on": [
+    "wall1",
+    "wall3",
+    "wall2",
+    "wall4",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "block3",
+    "block2",
+    "top3",
+    "block1"
+   ],
+   "from": 32.66,
+   "to": 38.5,
+   "fadeIn": 0.05,
+   "fadeOut": 0.05,
+   "params": {
+    "fixtures": 6,
+    "speed": 1.1
+   },
+   "colors": [
+    "#5cc8ff",
+    "#2f86ff",
+    "#9fdcff"
+   ],
+   "intensity": 0.6
+  },
+  {
+   "fx": "beams",
+   "on": [
+    "wall1",
+    "wall3",
+    "wall2",
+    "wall4",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "block3",
+    "block2",
+    "top3",
+    "block1"
+   ],
+   "from": 38.5,
+   "to": 40.46,
+   "fadeIn": 0.05,
+   "fadeOut": 0.02,
+   "params": {
+    "fixtures": 6,
+    "speed": 2.6
+   },
+   "colors": [
+    "#5cc8ff",
+    "#2f86ff",
+    "#9fdcff"
+   ],
+   "intensity": 0.8
+  },
+  {
+   "fx": "shock",
+   "on": "all",
+   "from": 40.46,
+   "to": 42.96,
+   "fadeIn": 0.05,
+   "fadeOut": 0.4,
+   "src": "hero",
+   "params": {
+    "speed": 1.6
+   },
+   "colors": [
+    "#2f86ff",
+    "#5cc8ff",
+    "#5cc8ff"
+   ],
+   "intensity": 0.5
+  },
+  {
    "fx": "lasers",
    "on": "all",
    "from": 40.46,
-   "to": 53.14,
-   "fadeIn": 0.3,
-   "fadeOut": 0.5,
+   "to": 48.26,
+   "fadeIn": 0.05,
+   "fadeOut": 0.02,
    "src": "hero",
    "params": {
     "beams": 6,
@@ -342,7 +436,7 @@
    ],
    "from": 40.46,
    "to": 53.14,
-   "fadeIn": 1,
+   "fadeIn": 0.6,
    "fadeOut": 0.5,
    "params": {
     "speed": 0.5,
@@ -355,6 +449,51 @@
     "#5cc8ff",
     "#bfe6ff"
    ]
+  },
+  {
+   "fx": "lasers",
+   "on": "all",
+   "from": 48.26,
+   "to": 53.14,
+   "fadeIn": 0.02,
+   "fadeOut": 0.5,
+   "src": "hero",
+   "params": {
+    "beams": 8,
+    "speed": 1.25
+   },
+   "colors": [
+    "#cfeeff",
+    "#6fd0ff",
+    "#eaf6ff"
+   ],
+   "intensity": 0.9
+  },
+  {
+   "fx": "outline",
+   "on": [
+    "wall4",
+    "wall2",
+    "ledge1",
+    "ledge2",
+    "block3",
+    "block2"
+   ],
+   "from": 48.26,
+   "to": 53.14,
+   "fadeIn": 0.05,
+   "fadeOut": 0.5,
+   "params": {
+    "width": 2,
+    "kick": 1.4
+   },
+   "colors": [
+    "#3d9dff",
+    "#7fd4ff",
+    "#3d9dff"
+   ],
+   "intensity": 0.45,
+   "gate": "kick"
   },
   {
    "fx": "mtyk_prism",
@@ -371,20 +510,18 @@
    "params": {
     "size": 0.72,
     "anchor": "wall1",
-    "spin": 0.5,
+    "spin": -0.1742,
     "build": 7.109999999999995
    }
   },
   {
    "fx": "riser",
    "on": [
-    "wall3",
     "wall4",
     "wall2",
     "wall5",
     "ledge1",
     "ledge2",
-    "block3",
     "block2"
    ],
    "from": 63.88,
@@ -395,11 +532,11 @@
     "seconds": 7.309999999999995
    },
    "colors": [
-    "#2f86ff",
-    "#ffb347",
-    "#ffb347"
+    "#1f5fff",
+    "#5cc8ff",
+    "#5cc8ff"
    ],
-   "intensity": 0.65
+   "intensity": 0.7
   },
   {
    "fx": "mtyk_prism",
@@ -442,27 +579,7 @@
   {
    "fx": "mtyk_blinder",
    "on": [
-    "wall4"
-   ],
-   "from": 71.68,
-   "to": 75.58,
-   "fadeIn": 0.05,
-   "fadeOut": 0.05,
-   "colors": [
-    "#fff4e0",
-    "#ffab3d",
-    "#ff5a1a"
-   ],
-   "params": {
-    "cols": 1,
-    "rows": 6,
-    "size": 0.8,
-    "mode": 0
-   }
-  },
-  {
-   "fx": "mtyk_blinder",
-   "on": [
+    "wall4",
     "wall2"
    ],
    "from": 71.68,
@@ -475,7 +592,7 @@
     "#ff5a1a"
    ],
    "params": {
-    "cols": 2,
+    "cols": 0,
     "rows": 6,
     "size": 0.8,
     "mode": 0
@@ -531,24 +648,6 @@
    "gate": "kick"
   },
   {
-   "fx": "beams",
-   "on": "all",
-   "from": 87.29,
-   "to": 102.9,
-   "fadeIn": 0.5,
-   "fadeOut": 0.05,
-   "params": {
-    "fixtures": 6,
-    "speed": 1
-   },
-   "colors": [
-    "#9fdcff",
-    "#eaf6ff",
-    "#5cc8ff"
-   ],
-   "intensity": 0.75
-  },
-  {
    "fx": "lasers",
    "on": "all",
    "from": 87.29,
@@ -589,8 +688,82 @@
    ]
   },
   {
+   "fx": "beams",
+   "on": [
+    "wall1",
+    "wall3",
+    "wall2",
+    "wall4",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "block3",
+    "block2",
+    "top3",
+    "block1"
+   ],
+   "from": 91.19,
+   "to": 99,
+   "fadeIn": 1,
+   "fadeOut": 0.6,
+   "params": {
+    "fixtures": 6,
+    "speed": 1
+   },
+   "colors": [
+    "#5cc8ff",
+    "#bfe6ff",
+    "#2f86ff"
+   ],
+   "intensity": 0.5
+  },
+  {
+   "fx": "riser",
+   "on": [
+    "wall4",
+    "wall2",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "block3",
+    "block2"
+   ],
+   "from": 99,
+   "to": 102.9,
+   "fadeIn": 0.3,
+   "fadeOut": 0.05,
+   "params": {
+    "seconds": 3.9000000000000057
+   },
+   "colors": [
+    "#2f86ff",
+    "#7fd4ff",
+    "#7fd4ff"
+   ],
+   "intensity": 0.7
+  },
+  {
+   "fx": "shock",
+   "on": "all",
+   "from": 102.9,
+   "to": 105.4,
+   "fadeIn": 0.05,
+   "fadeOut": 0.4,
+   "src": "slab",
+   "params": {
+    "speed": 1.1
+   },
+   "colors": [
+    "#ffb347",
+    "#ffb347",
+    "#ffb347"
+   ],
+   "intensity": 0.85
+  },
+  {
    "fx": "mtyk_hall",
    "on": [
+    "wall1",
     "wall3",
     "wall5"
    ],
@@ -600,30 +773,11 @@
    "fadeOut": 0.02,
    "params": {
     "speed": 1,
-    "size": 2.6,
-    "warm": 1,
-    "anchor": "slab"
-   },
-   "colors": [
-    "#eaf6ff",
-    "#5cc8ff",
-    "#ffb347"
-   ]
-  },
-  {
-   "fx": "mtyk_hall",
-   "on": [
-    "wall1"
-   ],
-   "from": 102.9,
-   "to": 118.03,
-   "fadeIn": 0.3,
-   "fadeOut": 0.02,
-   "params": {
-    "speed": 1,
     "size": 0.7,
     "warm": 1,
-    "anchor": "wall1"
+    "anchor": "wall1",
+    "anchor2": "slab",
+    "size2": 2.6
    },
    "colors": [
     "#eaf6ff",
@@ -634,28 +788,7 @@
   {
    "fx": "mtyk_blinder",
    "on": [
-    "wall4"
-   ],
-   "from": 102.9,
-   "to": 118.03,
-   "fadeIn": 0.05,
-   "fadeOut": 0.02,
-   "colors": [
-    "#fff4e0",
-    "#ffab3d",
-    "#ff5a1a"
-   ],
-   "intensity": 0.9,
-   "params": {
-    "cols": 1,
-    "rows": 6,
-    "size": 0.8,
-    "mode": 2
-   }
-  },
-  {
-   "fx": "mtyk_blinder",
-   "on": [
+    "wall4",
     "wall2"
    ],
    "from": 102.9,
@@ -669,36 +802,40 @@
    ],
    "intensity": 0.9,
    "params": {
-    "cols": 2,
+    "cols": 0,
     "rows": 6,
     "size": 0.8,
     "mode": 2
    }
   },
   {
-   "fx": "mtyk_blinder",
+   "fx": "outline",
    "on": [
-    "wall4"
+    "block3",
+    "ledge1",
+    "ledge2",
+    "block2"
    ],
-   "from": 118.03,
-   "to": 120.4,
+   "from": 102.9,
+   "to": 118.03,
    "fadeIn": 0.05,
-   "fadeOut": 1,
-   "colors": [
-    "#fff4e0",
-    "#ffab3d",
-    "#ff5a1a"
-   ],
+   "fadeOut": 0.02,
    "params": {
-    "cols": 1,
-    "rows": 6,
-    "size": 0.8,
-    "mode": 0
-   }
+    "width": 2,
+    "kick": 1.2
+   },
+   "colors": [
+    "#3d9dff",
+    "#7fd4ff",
+    "#3d9dff"
+   ],
+   "intensity": 0.5,
+   "gate": "kick"
   },
   {
    "fx": "mtyk_blinder",
    "on": [
+    "wall4",
     "wall2"
    ],
    "from": 118.03,
@@ -711,7 +848,7 @@
     "#ff5a1a"
    ],
    "params": {
-    "cols": 2,
+    "cols": 0,
     "rows": 6,
     "size": 0.8,
     "mode": 0
@@ -730,7 +867,7 @@
     "y": 0.36,
     "width": 0.8,
     "lines": 2,
-    "draw": 4
+    "draw": 3.2
    },
    "colors": [
     "#eaf6ff",
@@ -741,16 +878,20 @@
   {
    "fx": "keylight",
    "on": [
-    "furniture",
-    "walls",
-    "seats"
+    "wall3",
+    "wall5",
+    "block3",
+    "ledge1",
+    "ledge2",
+    "block2",
+    "top3"
    ],
    "from": 118.5,
    "to": 123.93,
    "fadeIn": 1.5,
    "fadeOut": 0.3,
    "params": {
-    "relief": 1.2,
+    "relief": 1.3,
     "speed": 0.6,
     "height": 420
    },
@@ -759,32 +900,12 @@
     "#fff1dc",
     "#ffb347"
    ],
-   "intensity": 0.7
+   "intensity": 0.6
   },
   {
    "fx": "mtyk_blinder",
    "on": [
-    "wall4"
-   ],
-   "from": 120.4,
-   "to": 123.93,
-   "fadeIn": 1,
-   "fadeOut": 0.3,
-   "colors": [
-    "#fff4e0",
-    "#ffab3d",
-    "#ff5a1a"
-   ],
-   "params": {
-    "cols": 1,
-    "rows": 6,
-    "size": 0.8,
-    "mode": 1
-   }
-  },
-  {
-   "fx": "mtyk_blinder",
-   "on": [
+    "wall4",
     "wall2"
    ],
    "from": 120.4,
@@ -797,7 +918,7 @@
     "#ff5a1a"
    ],
    "params": {
-    "cols": 2,
+    "cols": 0,
     "rows": 6,
     "size": 0.8,
     "mode": 1
@@ -809,12 +930,12 @@
     "hero"
    ],
    "from": 133.62,
-   "to": 137.62,
+   "to": 138.12,
    "fadeIn": 0.05,
    "fadeOut": 1,
    "solo": true,
    "params": {
-    "seconds": 2.5,
+    "seconds": 2,
     "grid": 5
    },
    "colors": [
@@ -828,10 +949,10 @@
    "on": [
     "hero"
    ],
-   "from": 134.12,
-   "to": 153.62,
-   "fadeIn": 1.5,
-   "fadeOut": 0.2,
+   "from": 133.62,
+   "to": 145.84,
+   "fadeIn": 0.8,
+   "fadeOut": 0.02,
    "solo": true,
    "params": {
     "width": 2.5,
@@ -850,15 +971,15 @@
     "hero"
    ],
    "from": 135.59,
-   "to": 153.62,
+   "to": 141.93,
    "fadeIn": 0.05,
-   "fadeOut": 0.2,
+   "fadeOut": 0.02,
    "solo": true,
    "params": {
     "size": 1.05,
     "spin": 0.9,
-    "build": 4,
-    "anchor": -1
+    "anchor": -1,
+    "build": 4
    },
    "colors": [
     "#eaf6ff",
@@ -872,9 +993,9 @@
     "hero"
    ],
    "from": 135.59,
-   "to": 147.78,
+   "to": 141.93,
    "fadeIn": 2,
-   "fadeOut": 1,
+   "fadeOut": 0.4,
    "solo": true,
    "params": {
     "relief": 1.5,
@@ -886,7 +1007,94 @@
     "#ffffff",
     "#5cc8ff"
    ],
-   "intensity": 0.9
+   "intensity": 0.6
+  },
+  {
+   "fx": "mtyk_prism",
+   "on": [
+    "hero"
+   ],
+   "from": 141.93,
+   "to": 145.84,
+   "fadeIn": 0.02,
+   "fadeOut": 0.02,
+   "solo": true,
+   "params": {
+    "size": 1.05,
+    "spin": 0.9,
+    "anchor": -1,
+    "build": 0
+   },
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#ffb347"
+   ]
+  },
+  {
+   "fx": "keylight",
+   "on": [
+    "hero"
+   ],
+   "from": 141.93,
+   "to": 145.84,
+   "fadeIn": 0.4,
+   "fadeOut": 0.8,
+   "solo": true,
+   "params": {
+    "relief": 1.5,
+    "speed": 1.8,
+    "height": 300
+   },
+   "colors": [
+    "#ffd2a0",
+    "#fff1dc",
+    "#ffb347"
+   ],
+   "intensity": 0.5
+  },
+  {
+   "fx": "outline",
+   "on": [
+    "hero"
+   ],
+   "from": 145.84,
+   "to": 153.62,
+   "fadeIn": 0.02,
+   "fadeOut": 0.2,
+   "solo": true,
+   "params": {
+    "width": 2.5,
+    "kick": 1.3
+   },
+   "colors": [
+    "#fff1dc",
+    "#ffab3d",
+    "#fff1dc"
+   ],
+   "intensity": 0.85
+  },
+  {
+   "fx": "mtyk_prism",
+   "on": [
+    "hero"
+   ],
+   "from": 145.84,
+   "to": 153.62,
+   "fadeIn": 0.02,
+   "fadeOut": 0.2,
+   "solo": true,
+   "params": {
+    "size": 1.05,
+    "spin": 0.9,
+    "anchor": -1,
+    "build": 0
+   },
+   "colors": [
+    "#fff1dc",
+    "#ffab3d",
+    "#ff7a2a"
+   ]
   },
   {
    "fx": "riser",
@@ -906,7 +1114,7 @@
     "#ffb347",
     "#ffb347"
    ],
-   "intensity": 0.9
+   "intensity": 0.72
   },
   {
    "fx": "mtyk_prism",
@@ -924,19 +1132,17 @@
     "size": 0.72,
     "anchor": "wall1",
     "spin": 0.9,
-    "build": 10.769999999999982
+    "build": 5.77
    }
   },
   {
    "fx": "riser",
    "on": [
-    "wall3",
     "wall4",
     "wall2",
     "wall5",
     "ledge1",
     "ledge2",
-    "block3",
     "block2"
    ],
    "from": 153.62,
@@ -944,29 +1150,29 @@
    "fadeIn": 0.5,
    "fadeOut": 0.05,
    "params": {
-    "seconds": 11.240000000000009
+    "seconds": 11.24
    },
    "colors": [
+    "#123cff",
     "#2f86ff",
-    "#ffb347",
-    "#ffb347"
+    "#2f86ff"
    ],
-   "intensity": 0.65
+   "intensity": 0.6
   },
   {
    "fx": "mtyk_type",
    "on": [
     "wall3"
    ],
-   "from": 153.62,
+   "from": 159.49,
    "to": 164.86,
-   "fadeIn": 0.2,
+   "fadeIn": 0.05,
    "fadeOut": 0.05,
    "params": {
     "y": 0.148,
     "width": 0.95,
     "lines": 1,
-    "draw": 7
+    "draw": 1.95
    },
    "colors": [
     "#eaf6ff",
@@ -976,21 +1182,63 @@
   },
   {
    "fx": "beams",
-   "on": "all",
-   "from": 157.54,
-   "to": 164.86,
-   "fadeIn": 2,
+   "on": [
+    "wall1",
+    "wall3",
+    "wall2",
+    "wall4",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "block3",
+    "block2",
+    "top3",
+    "block1"
+   ],
+   "from": 159.49,
+   "to": 163.42,
+   "fadeIn": 1.2,
    "fadeOut": 0.05,
    "params": {
     "fixtures": 4,
-    "speed": 2.2
+    "speed": 1.3
    },
    "colors": [
     "#9fdcff",
     "#eaf6ff",
     "#5cc8ff"
    ],
-   "intensity": 0.6
+   "intensity": 0.45
+  },
+  {
+   "fx": "beams",
+   "on": [
+    "wall1",
+    "wall3",
+    "wall2",
+    "wall4",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "block3",
+    "block2",
+    "top3",
+    "block1"
+   ],
+   "from": 163.42,
+   "to": 164.86,
+   "fadeIn": 0.05,
+   "fadeOut": 0.05,
+   "params": {
+    "fixtures": 6,
+    "speed": 3.2
+   },
+   "colors": [
+    "#9fdcff",
+    "#eaf6ff",
+    "#5cc8ff"
+   ],
+   "intensity": 0.7
   },
   {
    "fx": "mtyk_prism",
@@ -1050,27 +1298,7 @@
   {
    "fx": "mtyk_blinder",
    "on": [
-    "wall4"
-   ],
-   "from": 165.34,
-   "to": 169.24,
-   "fadeIn": 0.05,
-   "fadeOut": 0.05,
-   "colors": [
-    "#fff4e0",
-    "#ffab3d",
-    "#ff5a1a"
-   ],
-   "params": {
-    "cols": 1,
-    "rows": 6,
-    "size": 0.8,
-    "mode": 0
-   }
-  },
-  {
-   "fx": "mtyk_blinder",
-   "on": [
+    "wall4",
     "wall2"
    ],
    "from": 165.34,
@@ -1083,7 +1311,7 @@
     "#ff5a1a"
    ],
    "params": {
-    "cols": 2,
+    "cols": 0,
     "rows": 6,
     "size": 0.8,
     "mode": 0
@@ -1092,114 +1320,149 @@
   {
    "fx": "mtyk_hall",
    "on": [
-    "wall1"
-   ],
-   "from": 165.94,
-   "to": 196.56,
-   "fadeIn": 0.8,
-   "fadeOut": 2,
-   "params": {
-    "speed": 1,
-    "size": 0.7,
-    "warm": 1,
-    "anchor": "wall1"
-   },
-   "colors": [
-    "#eaf6ff",
-    "#5cc8ff",
-    "#ffb347"
-   ]
-  },
-  {
-   "fx": "mtyk_hall",
-   "on": [
+    "wall1",
     "wall3",
     "wall5"
    ],
-   "from": 167.29,
-   "to": 196.56,
-   "fadeIn": 1,
-   "fadeOut": 2,
-   "params": {
-    "speed": 1,
-    "size": 2.6,
-    "warm": 1,
-    "anchor": "slab"
-   },
+   "from": 165.94,
+   "to": 180.95,
+   "fadeIn": 0.8,
+   "fadeOut": 0.02,
    "colors": [
     "#eaf6ff",
     "#5cc8ff",
-    "#ffb347"
-   ]
+    "#bfe6ff"
+   ],
+   "params": {
+    "speed": 1,
+    "size": 0.7,
+    "anchor": "wall1",
+    "anchor2": "slab",
+    "size2": 2.6,
+    "warm": 0
+   }
   },
   {
    "fx": "lasers",
    "on": "all",
    "from": 167.29,
-   "to": 196.56,
+   "to": 180.95,
    "fadeIn": 0.5,
-   "fadeOut": 1.5,
+   "fadeOut": 0.02,
    "src": "hero",
    "params": {
-    "beams": 8,
-    "speed": 1.2
+    "beams": 6,
+    "speed": 1
    },
    "colors": [
     "#cfeeff",
     "#6fd0ff",
     "#eaf6ff"
    ],
-   "intensity": 0.85
+   "intensity": 0.8
   },
   {
    "fx": "beams",
-   "on": "all",
-   "from": 169.24,
-   "to": 196.56,
+   "on": [
+    "wall1",
+    "wall3",
+    "wall2",
+    "wall4",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "block3",
+    "block2",
+    "top3",
+    "block1"
+   ],
+   "from": 173.14,
+   "to": 180.95,
    "fadeIn": 1,
-   "fadeOut": 1.5,
+   "fadeOut": 0.3,
    "params": {
-    "fixtures": 6,
-    "speed": 1.2
+    "fixtures": 4,
+    "speed": 1
    },
    "colors": [
     "#9fdcff",
     "#eaf6ff",
     "#5cc8ff"
    ],
-   "intensity": 0.7
+   "intensity": 0.55
   },
   {
-   "fx": "mtyk_blinder",
+   "fx": "shock",
+   "on": "all",
+   "from": 180.95,
+   "to": 183.15,
+   "fadeIn": 0.05,
+   "fadeOut": 0.4,
+   "src": "wall1",
+   "params": {
+    "speed": 1.2
+   },
+   "colors": [
+    "#ffb347",
+    "#ffd2a0",
+    "#ffd2a0"
+   ],
+   "intensity": 0.8
+  },
+  {
+   "fx": "mtyk_hall",
    "on": [
-    "wall4"
+    "wall1",
+    "wall3",
+    "wall5"
    ],
    "from": 180.95,
    "to": 196.56,
-   "fadeIn": 0.3,
-   "fadeOut": 1,
+   "fadeIn": 0.02,
+   "fadeOut": 2,
    "colors": [
-    "#fff4e0",
-    "#ffab3d",
-    "#ff5a1a"
+    "#eaf6ff",
+    "#5cc8ff",
+    "#ffb347"
    ],
-   "intensity": 0.9,
    "params": {
-    "cols": 1,
-    "rows": 6,
-    "size": 0.8,
-    "mode": 2
+    "speed": 1,
+    "size": 0.7,
+    "anchor": "wall1",
+    "anchor2": "slab",
+    "size2": 2.6,
+    "warm": 1
    }
   },
   {
+   "fx": "lasers",
+   "on": "all",
+   "from": 180.95,
+   "to": 196.56,
+   "fadeIn": 0.02,
+   "fadeOut": 1.5,
+   "src": "hero",
+   "params": {
+    "beams": 8,
+    "speed": 1.4
+   },
+   "colors": [
+    "#eaf6ff",
+    "#ffb347",
+    "#6fd0ff"
+   ],
+   "intensity": 0.85
+  },
+  {
    "fx": "mtyk_blinder",
    "on": [
+    "wall4",
     "wall2"
    ],
    "from": 180.95,
-   "to": 196.56,
+   "to": 192.66,
    "fadeIn": 0.3,
-   "fadeOut": 1,
+   "fadeOut": 0.05,
    "colors": [
     "#fff4e0",
     "#ffab3d",
@@ -1207,7 +1470,7 @@
    ],
    "intensity": 0.9,
    "params": {
-    "cols": 2,
+    "cols": 0,
     "rows": 6,
     "size": 0.8,
     "mode": 2
@@ -1242,12 +1505,64 @@
    "gate": "kick"
   },
   {
+   "fx": "beams",
+   "on": [
+    "wall1",
+    "wall3",
+    "wall2",
+    "wall4",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "block3",
+    "block2",
+    "top3",
+    "block1"
+   ],
+   "from": 188.75,
+   "to": 196.56,
+   "fadeIn": 0.5,
+   "fadeOut": 1.5,
+   "params": {
+    "fixtures": 6,
+    "speed": 1.4
+   },
+   "colors": [
+    "#9fdcff",
+    "#eaf6ff",
+    "#5cc8ff"
+   ],
+   "intensity": 0.65
+  },
+  {
+   "fx": "mtyk_blinder",
+   "on": [
+    "wall4",
+    "wall2"
+   ],
+   "from": 192.66,
+   "to": 196.56,
+   "fadeIn": 0.05,
+   "fadeOut": 1.2,
+   "colors": [
+    "#fff4e0",
+    "#ffab3d",
+    "#ff5a1a"
+   ],
+   "params": {
+    "cols": 0,
+    "rows": 6,
+    "size": 0.8,
+    "mode": 0
+   }
+  },
+  {
    "fx": "mtyk_prism",
    "on": "all",
    "from": 196.56,
-   "to": 202.2,
+   "to": 214,
    "fadeIn": 1.5,
-   "fadeOut": 2,
+   "fadeOut": 6,
    "colors": [
     "#eaf6ff",
     "#5cc8ff",
@@ -1265,9 +1580,9 @@
     "wall3"
    ],
    "from": 196.56,
-   "to": 203.6,
+   "to": 211,
    "fadeIn": 0.2,
-   "fadeOut": 2.5,
+   "fadeOut": 5,
    "params": {
     "y": 0.148,
     "width": 0.95,
@@ -1277,8 +1592,89 @@
    "colors": [
     "#eaf6ff",
     "#5cc8ff",
-    "#ffffff"
+    "#bfe6ff"
    ]
+  },
+  {
+   "fx": "scan",
+   "on": "all",
+   "from": 202.5,
+   "to": 222,
+   "fadeIn": 0.5,
+   "fadeOut": 4,
+   "params": {
+    "seconds": 9,
+    "grid": 6
+   },
+   "colors": [
+    "#eaf6ff",
+    "#2f86ff",
+    "#2f86ff"
+   ],
+   "intensity": 0.55
+  },
+  {
+   "fx": "stars",
+   "on": [
+    "wall1"
+   ],
+   "from": 210,
+   "to": 238,
+   "fadeIn": 5,
+   "fadeOut": 6,
+   "params": {
+    "cell": 22,
+    "density": 0.5
+   },
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#5cc8ff"
+   ],
+   "intensity": 0.8
+  },
+  {
+   "fx": "mtyk_type",
+   "on": [
+    "wall1"
+   ],
+   "from": 214.5,
+   "to": 235,
+   "fadeIn": 0.2,
+   "fadeOut": 5,
+   "params": {
+    "y": 0.36,
+    "width": 0.8,
+    "lines": 2,
+    "draw": 8
+   },
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#bfe6ff"
+   ],
+   "intensity": 0.85
+  },
+  {
+   "fx": "mtyk_prism",
+   "on": [
+    "hero"
+   ],
+   "from": 224,
+   "to": 243.36,
+   "fadeIn": 0.3,
+   "fadeOut": 7,
+   "colors": [
+    "#eaf6ff",
+    "#5cc8ff",
+    "#bfe6ff"
+   ],
+   "params": {
+    "size": 1.05,
+    "anchor": -1,
+    "spin": 0.25,
+    "build": 6
+   }
   }
  ]
 }

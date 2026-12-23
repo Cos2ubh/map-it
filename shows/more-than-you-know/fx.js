@@ -91,7 +91,8 @@ vec3 fx_mtyk_prism(Px p, int k) {
   vec3 acc = vec3(0.);
   vec2 tip = vec2(-1e4);
   float nodes = 0., fill = 0.;
-  for (int i = 0; i < 3; i++) {
+  int ni = 3 - int(step(1e6, p.t));        // a run-time bound: a real loop instead of 3 unrolled heavy copies
+  for (int i = 0; i < ni; i++) {
     int j = i == 2 ? 0 : i + 1, h = i == 0 ? 2 : i - 1;
     float fi = float(i);
     acc += mtykEdge(p.P, s[i], s[j], max(fF, fS[i]), clamp(prog - fi, 0., 1.), zc, ws, tip);              // front Λ
@@ -141,7 +142,8 @@ vec3 fx_mtyk_burst(Px p, int k) {
   vec2 q = p.P - C;
   vec2 acc = vec2(0.), hot = vec2(0.);
   float fill = 0.;
-  for (int j = 0; j < 8; j++) {
+  int nj = 8 - int(step(1e6, p.t));        // a run-time bound: D3D keeps a real loop instead of unrolling 8 heavy copies
+  for (int j = 0; j < nj; j++) {
     ivec3 tr = j == 0 ? ivec3(0, 1, 2) : j == 1 ? ivec3(3, 5, 4) : j == 2 ? ivec3(0, 1, 4) : j == 3 ? ivec3(0, 4, 3)
              : j == 4 ? ivec3(1, 2, 5) : j == 5 ? ivec3(1, 5, 4) : j == 6 ? ivec3(2, 0, 3) : ivec3(2, 3, 5);
     vec3 a = mtykVert(tr.x), b = mtykVert(tr.y), d3 = mtykVert(tr.z), g = (a + b + d3) / 3.;
@@ -189,9 +191,17 @@ vec3 fx_mtyk_burst(Px p, int k) {
     params: {speed: 1, size: .7, warm: 0, anchor: -1},
     glsl: LIB + `
 vec3 fx_mtyk_hall(Px p, int k) {
-  vec4 B = mtykBox(p, cp[k].w);
+  // two halls in one cue (one compiled copy): anchor = a1 + 1000 (a2 + 1), size = s1 + 100 round(10 s2) (index.js
+  // packs them from params anchor2 / size2); pixels on a1's surface use the first hall, the rest the second
+  float an = cp[k].w, sz = cp[k].y;
+  if (an > 999.) {
+    float a2 = floor(an / 1000.) - 1., a1 = an - (a2 + 1.) * 1000.;
+    bool first = abs(float(p.id) - a1) < .5;
+    an = first ? a1 : a2; sz = first ? mod(sz, 100.) : floor(sz / 100.) * .1;
+  }
+  vec4 B = mtykBox(p, an);
   vec2 q = p.P - (B.xy + vec2(0., -B.w * .1));
-  float f = min(B.z, B.w) * cp[k].y, sp = .5, n = mBeatN * cp[k].x;
+  float f = min(B.z, B.w) * sz, sp = .5, n = mBeatN * cp[k].x;
   float travel = sp * (floor(n) + mix(fract(n), 1. - pow(1. - fract(n), 3.), .75));
   const float Ha = 1., Hf = .75, Wf = 1.1;
   float K = (Hf + Ha) / Wf, rq = length(q);
@@ -232,38 +242,45 @@ vec3 fx_mtyk_hall(Px p, int k) {
 uniform vec4 mtykGly[64];   // glyph strokes (x0, y0, x1, y1); a glyph is 4 wide and 6 tall, y down (index.js fills these)
 uniform vec4 mtykChr[24];   // per character: first stroke, stroke count, strokes drawn before it, 0
 uniform vec4 mtykTxt;       // line 1 length, line 2 start, line 2 length, total strokes
-vec3 fx_mtyk_type(Px p, int k) {
-  float two = step(1.5, cp[k].z), cw = 5.4, lh = 9.5;
-  float all_ = mtykTxt.y + mtykTxt.z, maxLen = two > .5 ? max(mtykTxt.x, mtykTxt.z) : all_;
-  float wpx = cp[k].y * 2. * p.box.z, sc = wpx / (maxLen * cw - 1.6);
-  float lines = 1. + two, hU = lines * lh - 3.5;
-  vec2 org = vec2(p.box.x - wpx * .5, p.box.y - p.box.w + cp[k].x * 2. * p.box.w - hU * sc * .5);
-  vec2 u = (p.P - org) / sc;
-  float row = floor(u.y / lh);
-  if (row < 0. || row >= lines) return vec3(0.);
-  float len = two > .5 ? (row > .5 ? mtykTxt.z : mtykTxt.x) : all_, off = (maxLen - len) * cw * .5;
-  float col = floor((u.x - off) / cw);
-  if (col < 0. || col >= len) return vec3(0.);
-  vec4 ch = mtykChr[int(row > .5 ? mtykTxt.y + col : col)];
-  vec2 lc = vec2(u.x - off - col * cw, u.y - row * lh);
-  float T = cA[k].y, N = max(mtykTxt.w, 1.), per = max(cp[k].w, .1) / N, scan = fract(mBeatN * .25) * N;
-  float w = clamp(sc * .16, 1.1, 2.6);
-  vec2 acc = vec2(0.);
-  float head = 0.;
-  for (int i = 0; i < 8; i++) {
-    if (float(i) >= ch.y) break;
+// one character's strokes at lc (glyph units): x white core, y bloom, z beam head + retrace spark
+vec3 mtykGlyph(vec2 lc, vec4 ch, float sc, float w, float T, float per, float scan) {
+  vec3 r = vec3(0.);
+  int ns = int(ch.y);                       // a run-time bound: a real loop, not 8 unrolled copies
+  for (int i = 0; i < ns; i++) {
     vec4 sg = mtykGly[int(ch.x) + i];
     float o = ch.z + float(i), g = clamp((T - o * per) / per, 0., 1.);
     if (g <= 0.) break;
     vec2 b = mix(sg.xy, sg.zw, g);
     float h, d = mtykSeg(lc, sg.xy, b, h) * sc;
-    acc += mtykGlow(d, w);
+    r.xy += vec2(exp(-d * d / (w * w)), exp(-d / (w * 3.5)));
     vec2 db = (lc - b) * sc;
-    if (g < 1.) head += exp(-dot(db, db) / 14.) * 2.5;                  // the beam head drawing
-    float r = o + h * g - scan;
-    head += exp(-r * r * 30.) * exp(-d * d / (w * w * 2.)) * .9;        // the retrace spark
+    if (g < 1.) r.z += exp(-dot(db, db) / 14.) * 2.5;                   // the beam head drawing
+    float q = o + h * g - scan;
+    r.z += exp(-q * q * 30.) * exp(-d * d / (w * w * 2.)) * .9;         // the retrace spark
   }
-  return (C0(k) * acc.x * 1.3 + C1(k) * acc.y * .9 + C2(k) * head) * (.85 + .3 * mKick);
+  return r;
+}
+vec3 fx_mtyk_type(Px p, int k) {
+  float two = step(1.5, cp[k].z), cw = 5.4, lh = 9.5;
+  float all_ = mtykTxt.y + mtykTxt.z, maxLen = two > .5 ? max(mtykTxt.x, mtykTxt.z) : all_;
+  float wpx = cp[k].y * 2. * p.box.z, sc = wpx / (maxLen * cw - 1.4);
+  float lines = 1. + two, hU = lines * lh - 3.5;
+  vec2 org = vec2(p.box.x - wpx * .5, p.box.y - p.box.w + cp[k].x * 2. * p.box.w - hU * sc * .5);
+  vec2 u = (p.P - org) / sc;
+  float pad = 36. / sc;                                                  // how far the glow reaches, in glyph units
+  if (u.y < -pad || u.y > hU + pad || u.x < -pad || u.x > maxLen * cw + pad) return vec3(0.);
+  // the nearest character (cells centred on the glyphs, clamped to the text), plus its nearer neighbour, so the
+  // glow is continuous across cell edges instead of sitting in boxes
+  float row = clamp(floor((u.y + 1.75) / lh), 0., lines - 1.);
+  float len = two > .5 ? (row > .5 ? mtykTxt.z : mtykTxt.x) : all_, off = (maxLen - len) * cw * .5, first = row > .5 ? mtykTxt.y : 0.;
+  float x = u.x - off, col = clamp(floor((x + .7) / cw), 0., len - 1.), lx = x - col * cw, nb = lx < 2. ? col - 1. : col + 1.;
+  vec2 lc = vec2(lx, u.y - row * lh);
+  float T = cA[k].y, N = max(mtykTxt.w, 1.), per = max(cp[k].w, .1) / N, scan = fract(mBeatN * .25) * N;
+  float w = clamp(sc * .16, 1.1, 2.6);
+  vec3 r = mtykGlyph(lc, mtykChr[int(first + col)], sc, w, T, per, scan);
+  if (nb >= 0. && nb < len) r += mtykGlyph(lc + vec2((col - nb) * cw, 0.), mtykChr[int(first + nb)], sc, w, T, per, scan);
+  if (two > .5) r.y *= row < .5 ? smoothstep(7.75, 6.1, lc.y) : smoothstep(-1.75, -.1, lc.y);   // two lines: the glow tapers to 0 between them, no seam
+  return (C0(k) * r.x * 1.3 + C1(k) * r.y * .9 + C2(k) * r.z) * (.85 + .3 * mKick);
 }`},
 
   mtyk_blinder: {
@@ -272,7 +289,8 @@ vec3 fx_mtyk_type(Px p, int k) {
     params: {cols: 1, rows: 6, size: .8, mode: 0},
     glsl: LIB + `
 vec3 fx_mtyk_blinder(Px p, int k) {
-  float nx = max(1., floor(cp[k].x + .5)), ny = max(1., floor(cp[k].y + .5));
+  float ny = max(1., floor(cp[k].y + .5));
+  float nx = cp[k].x > .5 ? floor(cp[k].x + .5) : max(1., floor(p.box.z * ny / p.box.w + .5));   // cols 0: square cells, so one cue fits wall4 and wall
   vec2 g = clamp(p.bp, 0., .999) * vec2(nx, ny), i = floor(g), cell = 2. * p.box.zw / vec2(nx, ny);
   vec2 d = (fract(g) - .5) * cell;
   float r = min(cell.x, cell.y) * .5 * cp[k].z, dist = length(d), T = cA[k].y, mode = cp[k].w, lamp = i.y * nx + i.x;

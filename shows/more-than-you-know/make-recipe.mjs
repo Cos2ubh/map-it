@@ -6,7 +6,9 @@
 // the last build draws the big one again and on the final drop it flies straight at you and you're inside the hall.
 // Timed on the analysis (.run/inbox/3EoSIbu7-nk: 243.4 s video, music to 200.4 s, 122.45 BPM). Cues sit on beat
 // indices from song.json (bars start on beats 1, 5, 9...; drops on beats 49, 145, 337).
-// Writes shows/more-than-you-know/recipe.json. Run from the repo root: node shows/more-than-you-know/make-recipe.mjs
+// Writes the frozen draft shows/more-than-you-know/recipe.base.json; parts/s1-3.mjs rework its three windows and
+// merge-parts.mjs builds recipe.json. From the repo root:
+//   node shows/more-than-you-know/make-recipe.mjs && node shows/more-than-you-know/merge-parts.mjs
 import {readFileSync, writeFileSync} from 'node:fs'
 const song = JSON.parse(readFileSync('shows/more-than-you-know/song.json', 'utf8'))
 const B = i => +song.beats[i].toFixed(3)
@@ -23,13 +25,13 @@ const WARMKEY = ['#ffd2a0', '#fff1dc', '#ffb347'], COLDKEY = ['#9fdcff', '#fffff
 const PRISM = {size: .72, anchor: 'wall1'}            // the wall1 prism (index.js resolves the anchor)
 const BAND = {y: .148, width: .95, lines: 1}            // the type along the wall3 above the slab
 const BIG = {y: .36, width: .8, lines: 2}               // the type big on the wall1, two lines
-const TOWERS = [['wall4', {cols: 1, rows: 6, size: .8}], ['wall2', {cols: 2, rows: 6, size: .8}]]
+const BOTH = {speed: 1, size: .7, anchor: 'wall1', anchor2: 'slab', size2: 2.6}   // the wall1 hall and the slab-wall hall in one cue (one compiled copy)
 const WALLS = ['wall3', 'wall4', 'wall2', 'wall5', 'ledge1', 'ledge2', 'block3', 'block2']
 
 const cues = []
 const cue = (fx, on, from, to, extra = {}) => cues.push({fx, on, from, to, fadeIn: .05, fadeOut: .05, ...extra})
 const prism = (from, to, params, extra = {}) => cue('mtyk_prism', 'all', from, to, {colors: ICE, ...extra, params: {...PRISM, ...params}})
-const blinders = (from, to, mode, extra = {}) => TOWERS.forEach(([s, g]) => cue('mtyk_blinder', [s], from, to, {colors: LAMP, ...extra, params: {...g, mode}}))
+const blinders = (from, to, mode, extra = {}) => cue('mtyk_blinder', ['wall4', 'wall2'], from, to, {colors: LAMP, ...extra, params: {cols: 0, rows: 6, size: .8, mode}})
 const gap = (from, to, params) => prism(from, to, params, {solo: true, fadeIn: .02, fadeOut: .02})   // a stop: the prism alone
 
 // ---- INTRO 0-8.24: six points of light in the dark (the prism's corners), then a laser scans the room ----
@@ -71,8 +73,7 @@ cue('outline', WALLS, B(149), B(177), {params: {width: 2, kick: 1}, colors: WIRE
 cue('beams', 'all', B(177), B(209), {params: {fixtures: 6, speed: 1}, colors: BEAM, intensity: .75, fadeIn: .5})
 cue('lasers', 'all', B(177), B(240), {src: 'hero', params: {beams: 7, speed: 1.1}, colors: LASER, intensity: .85, fadeIn: .5, fadeOut: .02})
 cue('mtyk_type', ['wall3'], B(177), B(209), {params: {...BAND, draw: 2.5}, colors: ['#eaf6ff', '#5cc8ff', '#ffffff'], fadeOut: .5})
-cue('mtyk_hall', ['wall3', 'wall5'], B(209), B(240), {params: {speed: 1, size: 2.6, warm: 1, anchor: 'slab'}, colors: PEAK, fadeIn: .3, fadeOut: .02})
-cue('mtyk_hall', ['wall1'], B(209), B(240), {params: {speed: 1, size: .7, warm: 1, anchor: 'wall1'}, colors: PEAK, fadeIn: .3, fadeOut: .02})
+cue('mtyk_hall', ['wall1', 'wall3', 'wall5'], B(209), B(240), {params: {...BOTH, warm: 1}, colors: PEAK, fadeIn: .3, fadeOut: .02})
 blinders(B(209), B(240), 2, {intensity: .9, fadeOut: .02})
 
 // ---- the stop 118.03: everything cuts but the blinders, which slam and cool into the breakdown ----
@@ -110,8 +111,7 @@ gap(B(336), B(337), {spin: .9})
 prism(B(337), B(337) + 1.6, {spin: .9, build: -1.6}, {colors: PEAK, fadeOut: .02})
 cue('shock', 'all', B(337), B(337) + 2.5, {src: 'hero', params: {speed: 1.4}, colors: ['#ffb347', '#eaf6ff', '#eaf6ff'], fadeOut: .4})
 blinders(B(337), B(345), 0)
-cue('mtyk_hall', ['wall1'], B(337) + .6, B(401), {params: {speed: 1, size: .7, warm: 1, anchor: 'wall1'}, colors: PEAK, fadeIn: .8, fadeOut: 2})
-cue('mtyk_hall', ['wall3', 'wall5'], B(341), B(401), {params: {speed: 1, size: 2.6, warm: 1, anchor: 'slab'}, colors: PEAK, fadeIn: 1, fadeOut: 2})
+cue('mtyk_hall', ['wall1', 'wall3', 'wall5'], B(337) + .6, B(401), {params: {...BOTH, warm: 1}, colors: PEAK, fadeIn: .8, fadeOut: 2})
 cue('lasers', 'all', B(341), B(401), {src: 'hero', params: {beams: 8, speed: 1.2}, colors: LASER, intensity: .85, fadeIn: .5, fadeOut: 1.5})
 cue('beams', 'all', B(345), B(401), {params: {fixtures: 6, speed: 1.2}, colors: BEAM, intensity: .7, fadeIn: 1, fadeOut: 1.5})
 blinders(B(369), B(401), 2, {intensity: .9, fadeIn: .3, fadeOut: 1})
@@ -125,7 +125,7 @@ cue('mtyk_type', ['wall3'], B(401), 203.6, {params: {...BAND, draw: 3}, colors: 
 const sections = [['intro', 0, B(15)], ['verse', B(15), B(49)], ['drop', B(49), B(108)], ['verse', B(108), B(129)], ['build', B(129), B(145)],
   ['the shatter', B(145), B(240)], ['breakdown', B(240), S0], ['hero solo', S0, S1], ['build', S1, B(337)], ['final drop', B(337), B(401)],
   ['outro', B(401), D]].map(([name, from, to]) => ({name, from, to}))
-writeFileSync('shows/more-than-you-know/recipe.json', JSON.stringify({title: 'More Than You Know', text: 'MORE THAN YOU KNOW', seed: 122,
+writeFileSync('shows/more-than-you-know/recipe.base.json', JSON.stringify({title: 'More Than You Know', text: 'MORE THAN YOU KNOW', seed: 122,
   duration: D, colors: PEAK, sections, solo: [S0, S1], cues}, null, 1))
 const fx = [...new Set(cues.map(c => c.fx))]
 console.log(cues.length + ' cues, ' + fx.length + ' effects: ' + fx.join(' ') + ' | hero solo ' + S0 + '-' + S1)
