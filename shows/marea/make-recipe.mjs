@@ -1,8 +1,9 @@
 // "Marea (we've lost dancing)" (Fred again.. & The Blessed Madonna): one dancer of light alone under a sodium
 // streetlamp, the words typed on the voice, a tide that rises with each build, the dancers hidden in the hero
 // through the second breakdown and then spilling out of it across every wall, until the whole room moves.
-// Timed from the analysis (.run/inbox/l4UkYBr1NnA: 285.4 s, 122.5 BPM). Writes shows/marea/recipe.json.
-// Run from the repo root: node shows/marea/make-recipe.mjs
+// Timed from the analysis (.run/inbox/l4UkYBr1NnA: 285.4 s, 122.5 BPM). Writes the base choreography,
+// shows/marea/recipe.base.json; merge-parts.mjs then lays the three section parts (parts/) over it into recipe.json.
+// Run from the repo root: node shows/marea/make-recipe.mjs && node shows/marea/merge-parts.mjs
 import {readFileSync, writeFileSync} from 'node:fs'
 const song = JSON.parse(readFileSync('shows/marea/song.json', 'utf8'))
 const D = 285.4
@@ -61,7 +62,8 @@ const typeAt = (t0, t1, place, {keys, washAt, washFor = 1.4, cursorTo}) => {
 }
 const TOP = {width: .78, x: .5, y: .16}
 // breakdown 1: hesitant, a word at a time, on the spoken voice
-typeAt(STOP1 - .3, DROP1 + 1.8, TOP, {keys: typeOnVoice(STOP1, 39.6, 0, N, {thr: .2}), washAt: DROP1, washFor: 1.6})
+// (the drop blacks the room out 47.36-48.32, parts/s1.mjs: the words come back with the room and wash away in the tide)
+typeAt(STOP1 - .3, DROP1 + 1.8, TOP, {keys: typeOnVoice(STOP1, 39.6, 0, N, {thr: .2}), washAt: 48.32, washFor: 1.15})
 // the hook: typed fast on the chopped vocal, the words flash with every chop (gate below)
 typeAt(HOOK, STOP2 + 1.6, TOP, {keys: typeFast(HOOK + .05, 0, N, .085), washAt: STOP2 + .1, washFor: 1.3})
 cues[cues.length - 1].gate = 'vocal'
@@ -136,7 +138,8 @@ cue('caustics', ['wall3', 'block3', 'wall5', 'ledge1', 'ledge2', 'seat1'], STOP1
 
 // DROP 1 47.8: a warm light leak burns across the room; the dancers on the water; dust in the light; rings on the seats
 cue('marea_leak', 'all', DROP1 - .2, DROP1 + 5, {params: {mode: 1, x: 0.54, size: 5}, colors: LAMP, fadeIn: .2, fadeOut: 1})
-cue('marea_leak', ['wall2', 'wall4', 'wall3'], DROP1, HOOK2, {params: {mode: 2, x: .75, size: 39}, colors: DUST, fadeIn: 2})
+// (dust ends at the pre-hook dip, where s1's streetlamp strikes up: one film-light cue at a time keeps the shader small)
+cue('marea_leak', ['wall2', 'wall4', 'wall3'], DROP1, 104.4, {params: {mode: 2, x: .75, size: 39}, colors: DUST, fadeIn: 2, fadeOut: .4})
 // THE HOOK 111.7-141.4: the words come back on the chopped vocal; rose aurora round the slab; she gets company on the walls
 cue('aurora', ['wall1'], HOOK, STOP2, {params: {speed: 1.1}, colors: ROSE, intensity: .7, fadeIn: 4, fadeOut: .8})
 cue('marea_leak', ['ledge1', 'ledge2', 'block3'], HOOK2, STOP2, {params: {mode: 2, x: .7, size: 36}, colors: DUST, fadeIn: 2, fadeOut: .8})
@@ -154,7 +157,7 @@ cue('melt', ['wall3', 'wall2', 'wall4', 'ledge1', 'ledge2', 'wall1'], FREEZE, G3
 cue('marea_leak', 'all', FREEZE, G3 + .5, {params: {mode: 1, x: 0.60, size: 4.5}, colors: LAMP, fadeIn: .2, fadeOut: .6})
 // G3 221.5: silhouettes again, ripples on the seats
 // OBJECT SOLOS 235.2-248.3 (stage layer, index.js), then one beat of the hero alone, full of light
-cue('marea_tide', ['hero'], SOLOS_END, FINALE, {params: {depth: -1}, colors: ['#ffa53a', '#ffd9a0', '#ffe3b3'], solo: true, fadeIn: .05, fadeOut: .05, intensity: 1.3})
+cue('marea_tide', ['hero'], SOLOS_END, FINALE, {params: {depth: -1}, colors: ['#ffa53a', '#ffd9a0', '#ffe3b3'], solo: true, fadeIn: .05, fadeOut: .05, intensity: 2.2})
 // FINALE 248.8-266.9: the whole room moves: rose aurora, dust, a last light leak
 cue('marea_leak', 'all', FINALE - .2, FINALE + 6, {params: {mode: 1, x: 0.60, size: 6}, colors: ROSE, fadeIn: .2, fadeOut: 1})
 cue('aurora', ['wall1', 'wall2'], FINALE, OUTRO2, {params: {speed: 1.3}, colors: ROSE, intensity: .75, fadeIn: 1.5, fadeOut: 2})
@@ -166,6 +169,6 @@ const sections = [['streetlamp', 0, ALONE], ['alone', ALONE, STOP1], ["we've los
   ['the tide comes in', DROP1, HOOK], ['the hook', HOOK, STOP2], ['the hero', STOP2, BUILD2], ['overflow', BUILD2, SPILL],
   ['the spill', SPILL, SWELL], ['swell', SWELL, G2], ['line figures', G2, FREEZE], ['freeze', FREEZE, G3], ['the room', G3, SOLOS],
   ['solos', SOLOS, FINALE], ['everyone', FINALE, OUTRO], ['alone again', OUTRO, D]].map(([name, from, to]) => ({name, from, to}))
-writeFileSync('shows/marea/recipe.json', JSON.stringify({title: 'Marea', text: TEXT, seed: 122, duration: D, colors: AMBER,
+writeFileSync('shows/marea/recipe.base.json', JSON.stringify({title: 'Marea', text: TEXT, seed: 122, duration: D, colors: AMBER,
   sections, solo: [BSOLO, BUILD2], crowd, moves, looks, tide, vessel, spill: {at: SPILL, speed: 700}, freeze: [[FREEZE, G3]], typing, cues}, null, 1))
 console.log(cues.length + ' cues, ' + new Set(cues.map(c => c.fx)).size + ' effects; typed keys: ' + typing.keys.length)

@@ -216,46 +216,46 @@
    0.01
   ],
   [
-   270.2,
+   272.7,
    "block3",
    0,
-   2
-  ],
-  [
-   271.2,
-   "seats",
-   0,
-   2
-  ],
-  [
-   272.2,
-   "wall5",
-   0,
-   2
+   1.1
   ],
   [
    273.2,
-   "wall3",
+   "seats",
    0,
-   2
+   1.1
   ],
   [
-   274.2,
-   "wall4",
-   0,
-   1.6
-  ],
-  [
-   275,
-   "wall2",
-   0,
-   1.6
-  ],
-  [
-   275.6,
+   273.2,
    "wall1",
    1,
-   4.5
+   3.430000000000007
+  ],
+  [
+   273.69,
+   "wall5",
+   0,
+   1.1
+  ],
+  [
+   274.18,
+   "wall3",
+   0,
+   1.1
+  ],
+  [
+   274.67,
+   "wall4",
+   0,
+   1.1
+  ],
+  [
+   275.16,
+   "wall2",
+   0,
+   1.1
   ]
  ],
  "moves": [
@@ -332,8 +332,12 @@
    "hands"
   ],
   [
-   188.3,
+   182.47,
    "step"
+  ],
+  [
+   190.28,
+   "groove"
   ],
   [
    199.85,
@@ -356,19 +360,23 @@
    "hands"
   ],
   [
-   257.6,
+   256.61,
    "groove"
+  ],
+  [
+   262.47,
+   "hands"
   ],
   [
    266.86,
    "step"
   ],
   [
-   276.4,
+   276.13,
    "sway"
   ],
   [
-   281.49,
+   281.35,
    "lost"
   ]
  ],
@@ -391,11 +399,16 @@
   [
    248.81,
    0,
-   1.3
+   1.4
   ],
   [
    266.86,
-   0.2,
+   0.1,
+   1.1
+  ],
+  [
+   281.35,
+   0.25,
    1
   ]
  ],
@@ -436,6 +449,51 @@
    1.1
   ],
   [
+   78.9,
+   "floor",
+   1.1
+  ],
+  [
+   79.9,
+   "floor+.025",
+   1.5
+  ],
+  [
+   82.2,
+   "floor",
+   1.1
+  ],
+  [
+   95,
+   "floor",
+   1.1
+  ],
+  [
+   96,
+   "floor+.03",
+   1.6
+  ],
+  [
+   98.6,
+   "floor",
+   1.2
+  ],
+  [
+   104.4,
+   "floor",
+   1.1
+  ],
+  [
+   106.37,
+   "floor-.035",
+   0.6
+  ],
+  [
+   110.28,
+   "floor-.01",
+   1.2
+  ],
+  [
    111.73,
    "floor+.015",
    1.4
@@ -461,7 +519,7 @@
    0.9
   ],
   [
-   172.42000000000002,
+   172.42,
    "floor",
    1.2
   ],
@@ -472,6 +530,36 @@
   ],
   [
    177.62,
+   "floor",
+   1.2
+  ],
+  [
+   182.17,
+   "floor",
+   1.2
+  ],
+  [
+   182.77,
+   "floor+.03",
+   1.6
+  ],
+  [
+   185.47,
+   "floor",
+   1.2
+  ],
+  [
+   189.98,
+   "floor",
+   1.2
+  ],
+  [
+   190.58,
+   "floor+.045",
+   1.7
+  ],
+  [
+   193.78,
    "floor",
    1.2
   ],
@@ -501,9 +589,34 @@
    1.2
   ],
   [
+   227.9,
+   "floor",
+   1.2
+  ],
+  [
+   228.6,
+   "floor+.045",
+   1.7
+  ],
+  [
+   231,
+   "floor",
+   1.2
+  ],
+  [
    248.81,
-   "floor+.02",
-   1.6
+   "floor+.03",
+   1.8
+  ],
+  [
+   256.61,
+   "floor+.015",
+   1.5
+  ],
+  [
+   262.47,
+   "floor+.035",
+   1.9
   ],
   [
    266.86,
@@ -511,9 +624,14 @@
    1.2
   ],
   [
-   275,
-   0.06,
-   0.5
+   276.13,
+   0.07,
+   0.6
+  ],
+  [
+   281.35,
+   0.04,
+   0.35
   ],
   [
    285.4,
@@ -539,21 +657,51 @@
   ],
   [
    143.2,
-   0.05,
-   0.6
+   0.04,
+   0.5
+  ],
+  [
+   151,
+   0.24,
+   0.8
+  ],
+  [
+   158.81,
+   0.52,
+   0.9
   ],
   [
    163.21,
    0.9,
-   1
+   1.1
+  ],
+  [
+   171.6,
+   1,
+   1.2
   ],
   [
    172.32,
-   1.02,
-   1.3
+   1.03,
+   1.4
   ],
   [
    173.62,
+   0.45,
+   1
+  ],
+  [
+   189.78,
+   0.45,
+   1
+  ],
+  [
+   190.18,
+   0.72,
+   1.6
+  ],
+  [
+   191.88,
    0.45,
    1
   ],
@@ -903,8 +1051,8 @@
     0
    ],
    [
-    47.83,
-    49.43,
+    48.32,
+    49.47,
     0,
     19
    ],
@@ -962,7 +1110,7 @@
   "cursor": [
    [
     16.33,
-    47.83
+    48.32
    ],
    [
     111.73,
@@ -1001,9 +1149,9 @@
     "wall1"
    ],
    "from": 0.2,
-   "to": 47.83,
+   "to": 47.4,
    "fadeIn": 0.05,
-   "fadeOut": 1.2,
+   "fadeOut": 0.12,
    "params": {
     "mode": 0,
     "x": 0.5,
@@ -1064,9 +1212,9 @@
     "wall4"
    ],
    "from": 17.63,
-   "to": 47.83,
+   "to": 47.4,
    "fadeIn": 4,
-   "fadeOut": 0.4,
+   "fadeOut": 0.1,
    "params": {
     "speed": 0.55,
     "density": 0.55
@@ -1081,17 +1229,15 @@
   {
    "fx": "caustics",
    "on": [
-    "wall3",
     "block3",
+    "top3",
     "wall5",
-    "ledge1",
-    "ledge2",
     "seat1"
    ],
    "from": 18.63,
-   "to": 47.83,
+   "to": 40.02,
    "fadeIn": 5,
-   "fadeOut": 0.3,
+   "fadeOut": 0.05,
    "params": {
     "scale": 1.2,
     "speed": 0.45
@@ -1104,22 +1250,51 @@
    "intensity": 0.75
   },
   {
-   "fx": "marea_leak",
-   "on": "all",
-   "from": 47.629999999999995,
-   "to": 52.83,
-   "fadeIn": 0.2,
-   "fadeOut": 1,
+   "fx": "caustics",
+   "on": [
+    "wall3",
+    "ledge1",
+    "ledge2",
+    "block3",
+    "top3",
+    "wall5",
+    "seat1"
+   ],
+   "from": 40.02,
+   "to": 47.4,
+   "fadeIn": 0.05,
+   "fadeOut": 0.1,
    "params": {
-    "mode": 1,
-    "x": 0.54,
-    "size": 5
+    "scale": 1.2,
+    "speed": 0.6
    },
    "colors": [
-    "#ffa947",
-    "#c8243a",
-    "#ffe0b0"
-   ]
+    "#0b3cb0",
+    "#4f9dff",
+    "#8fd3ff"
+   ],
+   "gate": "beat",
+   "intensity": 1
+  },
+  {
+   "fx": "marea_s1_drop",
+   "on": "all",
+   "from": 47.36,
+   "to": 48.32,
+   "fadeIn": 0.04,
+   "fadeOut": 0.36,
+   "params": {
+    "x": 1573,
+    "y": 669,
+    "lead": 0.47,
+    "top": 119
+   },
+   "colors": [
+    "#ffa53a",
+    "#3d8bff",
+    "#ffe3b8"
+   ],
+   "solo": true
   },
   {
    "fx": "marea_leak",
@@ -1129,9 +1304,9 @@
     "wall3"
    ],
    "from": 47.83,
-   "to": 122.97,
+   "to": 104.4,
    "fadeIn": 2,
-   "fadeOut": 1,
+   "fadeOut": 0.4,
    "params": {
     "mode": 2,
     "x": 0.75,
@@ -1142,6 +1317,164 @@
     "#ffd9a0",
     "#ff7b39"
    ]
+  },
+  {
+   "fx": "caustics",
+   "on": [
+    "wall3",
+    "ledge1",
+    "ledge2"
+   ],
+   "from": 55.64,
+   "to": 79.06,
+   "fadeIn": 2.5,
+   "fadeOut": 0.05,
+   "params": {
+    "scale": 1.3,
+    "speed": 0.55
+   },
+   "colors": [
+    "#0b3cb0",
+    "#4f9dff",
+    "#8fd3ff"
+   ],
+   "gate": "beat",
+   "intensity": 1.25
+  },
+  {
+   "fx": "marea_s1_drop",
+   "on": "all",
+   "from": 63.45,
+   "to": 65.8,
+   "fadeIn": 0.02,
+   "fadeOut": 0.8,
+   "params": {
+    "x": 1573,
+    "y": 669,
+    "lead": 0,
+    "top": 119
+   },
+   "colors": [
+    "#ffa53a",
+    "#3d8bff",
+    "#ffe3b8"
+   ],
+   "intensity": 0.6
+  },
+  {
+   "fx": "marea_s1_drop",
+   "on": "all",
+   "from": 79.06,
+   "to": 81.4,
+   "fadeIn": 0.02,
+   "fadeOut": 0.8,
+   "params": {
+    "x": 1573,
+    "y": 669,
+    "lead": 0,
+    "top": 119
+   },
+   "colors": [
+    "#ffa53a",
+    "#3d8bff",
+    "#ffe3b8"
+   ],
+   "intensity": 0.75
+  },
+  {
+   "fx": "caustics",
+   "on": [
+    "wall3",
+    "ledge1",
+    "ledge2",
+    "wall2",
+    "wall4",
+    "wall5"
+   ],
+   "from": 79.06,
+   "to": 95.16,
+   "fadeIn": 0.05,
+   "fadeOut": 0.05,
+   "params": {
+    "scale": 1.1,
+    "speed": 0.7
+   },
+   "colors": [
+    "#0b3cb0",
+    "#4f9dff",
+    "#8fd3ff"
+   ],
+   "gate": "beat",
+   "intensity": 1.3
+  },
+  {
+   "fx": "marea_s1_drop",
+   "on": "all",
+   "from": 95.16,
+   "to": 97.5,
+   "fadeIn": 0.02,
+   "fadeOut": 0.8,
+   "params": {
+    "x": 1573,
+    "y": 669,
+    "lead": 0,
+    "top": 119
+   },
+   "colors": [
+    "#ffa53a",
+    "#3d8bff",
+    "#ffe3b8"
+   ],
+   "intensity": 0.85
+  },
+  {
+   "fx": "caustics",
+   "on": [
+    "wall3",
+    "ledge1",
+    "ledge2",
+    "wall2",
+    "wall4",
+    "wall5"
+   ],
+   "from": 95.16,
+   "to": 104.4,
+   "fadeIn": 0.05,
+   "fadeOut": 2,
+   "params": {
+    "scale": 1.1,
+    "speed": 0.8
+   },
+   "colors": [
+    "#7a2a06",
+    "#ff8a2a",
+    "#ffcf8a"
+   ],
+   "gate": "beat",
+   "intensity": 1
+  },
+  {
+   "fx": "marea_leak",
+   "on": [
+    "wall1"
+   ],
+   "from": 104.4,
+   "to": 112.2,
+   "fadeIn": 0.05,
+   "fadeOut": 0.6,
+   "params": {
+    "mode": 0,
+    "x": 0.5,
+    "y": 0.06,
+    "size": 0.5
+   },
+   "colors": [
+    "#ffa947",
+    "#c8243a",
+    "#ffe0b0"
+   ],
+   "gate": "energy",
+   "intensity": 0.85
   },
   {
    "fx": "marea_type",
@@ -1165,23 +1498,26 @@
    "gate": "vocal"
   },
   {
-   "fx": "aurora",
+   "fx": "marea_s2_shimmer",
    "on": [
-    "wall1"
+    "wall1",
+    "wall2",
+    "wall4"
    ],
    "from": 111.73,
-   "to": 141.35,
-   "fadeIn": 4,
-   "fadeOut": 0.8,
+   "to": 141.65,
+   "fadeIn": 0.25,
+   "fadeOut": 0.6,
    "params": {
-    "speed": 1.1
+    "reach": 150,
+    "speed": 1.3,
+    "amount": 1.1
    },
    "colors": [
-    "#ff6f61",
-    "#ffa53a",
-    "#ff3d7f"
-   ],
-   "intensity": 0.7
+    "#2f7bff",
+    "#5aa8ff",
+    "#ffd9a0"
+   ]
   },
   {
    "fx": "marea_leak",
@@ -1239,7 +1575,26 @@
    "colors": [
     "#0a2a7a",
     "#3d8bff",
-    "#ffbf6e"
+    "#cfe9ff"
+   ],
+   "solo": true
+  },
+  {
+   "fx": "marea_s2_glass",
+   "on": [
+    "hero"
+   ],
+   "from": 143.2,
+   "to": 163.21,
+   "fadeIn": 1.2,
+   "fadeOut": 0.05,
+   "params": {
+    "amount": 1
+   },
+   "colors": [
+    "#8fd3ff",
+    "#3d8bff",
+    "#ffe3b3"
    ],
    "solo": true
   },
@@ -1276,6 +1631,24 @@
    ]
   },
   {
+   "fx": "marea_s2_glass",
+   "on": [
+    "hero"
+   ],
+   "from": 163.21,
+   "to": 173.22,
+   "fadeIn": 0.05,
+   "fadeOut": 0.5,
+   "params": {
+    "amount": 1.15
+   },
+   "colors": [
+    "#8fd3ff",
+    "#3d8bff",
+    "#ffe3b3"
+   ]
+  },
+  {
    "fx": "caustics",
    "on": [
     "wall2",
@@ -1285,12 +1658,11 @@
     "wall5",
     "ledge1",
     "ledge2",
-    "wall1",
     "seat1"
    ],
    "from": 163.41,
    "to": 172.92000000000002,
-   "fadeIn": 4,
+   "fadeIn": 6.5,
    "fadeOut": 0.3,
    "params": {
     "scale": 1.1,
@@ -1302,6 +1674,26 @@
     "#8fd3ff"
    ],
    "intensity": 0.7
+  },
+  {
+   "fx": "marea_s2_shimmer",
+   "on": [
+    "wall1"
+   ],
+   "from": 163.41,
+   "to": 172.92000000000002,
+   "fadeIn": 5,
+   "fadeOut": 0.3,
+   "params": {
+    "reach": 260,
+    "speed": 1.6,
+    "amount": 1.25
+   },
+   "colors": [
+    "#2f7bff",
+    "#5aa8ff",
+    "#ffd9a0"
+   ]
   },
   {
    "fx": "marea_type",
@@ -1333,8 +1725,8 @@
    "src": "hero",
    "params": {
     "speed": 700,
-    "width": 24,
-    "fade": 2.2
+    "width": 28,
+    "fade": 2.4
    },
    "colors": [
     "#3d8bff",
@@ -1343,22 +1735,93 @@
    ]
   },
   {
-   "fx": "marea_leak",
-   "on": "all",
-   "from": 199.54999999999998,
-   "to": 206.42,
-   "fadeIn": 0.5,
-   "fadeOut": 1.2,
+   "fx": "marea_s2_shimmer",
+   "on": [
+    "wall1",
+    "wall2",
+    "wall4",
+    "wall3",
+    "ledge1",
+    "ledge2"
+   ],
+   "from": 174.66,
+   "to": 198.08,
+   "fadeIn": 2.5,
+   "fadeOut": 1.6,
    "params": {
-    "mode": 1,
-    "x": 0.48,
-    "size": 6
+    "reach": 230,
+    "speed": 0.9,
+    "amount": 1
    },
    "colors": [
-    "#ff6f61",
-    "#ffa53a",
-    "#ff3d7f"
+    "#2f7bff",
+    "#5aa8ff",
+    "#ffd9a0"
    ]
+  },
+  {
+   "fx": "marea_s2_glass",
+   "on": [
+    "hero"
+   ],
+   "from": 189.88,
+   "to": 192.78,
+   "fadeIn": 0.3,
+   "fadeOut": 1.2,
+   "params": {
+    "amount": 1.6
+   },
+   "colors": [
+    "#8fd3ff",
+    "#3d8bff",
+    "#ffe3b3"
+   ]
+  },
+  {
+   "fx": "marea_surge",
+   "on": "all",
+   "from": 190.28,
+   "to": 194.28,
+   "fadeIn": 0.02,
+   "fadeOut": 0.6,
+   "src": "hero",
+   "params": {
+    "speed": 820,
+    "width": 18,
+    "fade": 1.6
+   },
+   "colors": [
+    "#ff8a3d",
+    "#ffa53a",
+    "#ffe0b0"
+   ],
+   "intensity": 0.8
+  },
+  {
+   "fx": "caustics",
+   "on": [
+    "wall2",
+    "wall4",
+    "wall3",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "wall1"
+   ],
+   "from": 200.45,
+   "to": 217.6,
+   "fadeIn": 3.5,
+   "fadeOut": 0.15,
+   "params": {
+    "scale": 1.3,
+    "speed": 0.55
+   },
+   "colors": [
+    "#0b3cb0",
+    "#4f9dff",
+    "#8fd3ff"
+   ],
+   "intensity": 0.5
   },
   {
    "fx": "marea_leak",
@@ -1383,44 +1846,67 @@
    ]
   },
   {
-   "fx": "melt",
-   "on": [
-    "wall3",
-    "wall2",
-    "wall4",
-    "ledge1",
-    "ledge2",
-    "wall1"
-   ],
+   "fx": "marea_s3_burn",
+   "on": "all",
    "from": 217.6,
    "to": 221.49,
-   "fadeIn": 0.15,
-   "fadeOut": 0.3,
+   "fadeIn": 0.08,
+   "fadeOut": 0.04,
+   "src": "wall1",
    "params": {
-    "amount": 0.3
+    "seconds": 3.890000000000015,
+    "reach": 1000,
+    "image": 0.2
    },
    "colors": [
+    "#8a1a14",
     "#ff8a2a",
-    "#c8243a",
-    "#ffa947"
+    "#ffe9c8"
    ]
   },
   {
-   "fx": "marea_leak",
-   "on": "all",
-   "from": 217.6,
-   "to": 221.99,
-   "fadeIn": 0.2,
-   "fadeOut": 0.6,
+   "fx": "caustics",
+   "on": [
+    "wall3",
+    "block3",
+    "wall5",
+    "ledge1",
+    "ledge2"
+   ],
+   "from": 221.49,
+   "to": 235.16,
+   "fadeIn": 0.25,
+   "fadeOut": 0.4,
    "params": {
-    "mode": 1,
-    "x": 0.6,
-    "size": 4.5
+    "scale": 1.1,
+    "speed": 0.7
    },
    "colors": [
-    "#ffa947",
-    "#c8243a",
-    "#ffe0b0"
+    "#0b3cb0",
+    "#4f9dff",
+    "#8fd3ff"
+   ],
+   "intensity": 0.55
+  },
+  {
+   "fx": "marea_leak",
+   "on": [
+    "wall2",
+    "wall4"
+   ],
+   "from": 227.83,
+   "to": 235.16,
+   "fadeIn": 1.5,
+   "fadeOut": 0.4,
+   "params": {
+    "mode": 2,
+    "x": 0.6,
+    "size": 30
+   },
+   "colors": [
+    "#ffb347",
+    "#ffd9a0",
+    "#ff7b39"
    ]
   },
   {
@@ -1441,33 +1927,34 @@
     "#ffe3b3"
    ],
    "solo": true,
-   "intensity": 1.3
+   "intensity": 2.2
   },
   {
-   "fx": "marea_leak",
-   "on": "all",
-   "from": 248.61,
-   "to": 254.81,
-   "fadeIn": 0.2,
-   "fadeOut": 1,
+   "fx": "marea_s2_glass",
+   "on": [
+    "hero"
+   ],
+   "from": 248.32,
+   "to": 248.81,
+   "fadeIn": 0.05,
+   "fadeOut": 0.05,
    "params": {
-    "mode": 1,
-    "x": 0.6,
-    "size": 6
+    "amount": 2
    },
    "colors": [
-    "#ff6f61",
+    "#ffd9a0",
     "#ffa53a",
-    "#ff3d7f"
-   ]
+    "#fff1d6"
+   ],
+   "solo": true
   },
   {
    "fx": "marea_dancer",
    "on": "all",
    "from": 248.62,
-   "to": 285.4,
+   "to": 284,
    "fadeIn": 0.3,
-   "fadeOut": 2.5,
+   "fadeOut": 2.4,
    "params": {
     "stages": 255
    },
@@ -1494,24 +1981,70 @@
    ]
   },
   {
-   "fx": "aurora",
-   "on": [
-    "wall1",
-    "wall2"
-   ],
+   "fx": "marea_surge",
+   "on": "all",
    "from": 248.81,
-   "to": 272.7,
-   "fadeIn": 1.5,
-   "fadeOut": 2,
+   "to": 253.31,
+   "fadeIn": 0.02,
+   "fadeOut": 0.8,
+   "src": "hero",
    "params": {
-    "speed": 1.3
+    "speed": 900,
+    "width": 30,
+    "fade": 2.2
    },
    "colors": [
     "#ff6f61",
     "#ffa53a",
-    "#ff3d7f"
+    "#ffd9a0"
+   ]
+  },
+  {
+   "fx": "marea_s3_sun",
+   "on": [
+    "wall1"
    ],
-   "intensity": 0.75
+   "from": 248.81,
+   "to": 273.3,
+   "fadeIn": 0.6,
+   "fadeOut": 0.6,
+   "params": {
+    "y": 0.758,
+    "rise": 7.800000000000011,
+    "size": 0.24,
+    "w": 18.05000000000001
+   },
+   "colors": [
+    "#ff3d5f",
+    "#ff8a3d",
+    "#ffd9a0"
+   ]
+  },
+  {
+   "fx": "caustics",
+   "on": [
+    "wall2",
+    "wall4",
+    "wall3",
+    "wall5",
+    "ledge1",
+    "ledge2",
+    "block3"
+   ],
+   "from": 248.81,
+   "to": 274.2,
+   "fadeIn": 1.2,
+   "fadeOut": 2.5,
+   "params": {
+    "scale": 1.2,
+    "speed": 0.8
+   },
+   "colors": [
+    "#ff5a1f",
+    "#ffa53a",
+    "#ffd9a0"
+   ],
+   "intensity": 0.55
   },
   {
    "fx": "marea_leak",
@@ -1535,6 +2068,26 @@
    ]
   },
   {
+   "fx": "marea_surge",
+   "on": "all",
+   "from": 262.47,
+   "to": 266.47,
+   "fadeIn": 0.02,
+   "fadeOut": 0.8,
+   "src": "hero",
+   "params": {
+    "speed": 1100,
+    "width": 20,
+    "fade": 1.6
+   },
+   "colors": [
+    "#ff6f61",
+    "#ffa53a",
+    "#ffb070"
+   ],
+   "intensity": 0.8
+  },
+  {
    "fx": "marea_type",
    "on": [
     "wall1"
@@ -1542,7 +2095,7 @@
    "from": 266.96000000000004,
    "to": 285.4,
    "fadeIn": 0.3,
-   "fadeOut": 2.5,
+   "fadeOut": 0.9,
    "params": {
     "width": 0.78,
     "x": 0.5,
@@ -1559,10 +2112,10 @@
    "on": [
     "wall1"
    ],
-   "from": 275.5,
-   "to": 285.4,
-   "fadeIn": 2,
-   "fadeOut": 3,
+   "from": 274.18,
+   "to": 284,
+   "fadeIn": 0.05,
+   "fadeOut": 2.4,
    "params": {
     "mode": 0,
     "x": 0.5,
@@ -1574,7 +2127,7 @@
     "#c8243a",
     "#ffe0b0"
    ],
-   "intensity": 0.75
+   "intensity": 0.8
   }
  ]
 }

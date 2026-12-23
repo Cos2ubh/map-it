@@ -209,7 +209,7 @@ export function makeDancers({song, drums, recipe, layout}) {
     mdA: {value: Array.from({length: 8}, () => new T.Vector4(0, 0, 0, 0))},
     mdB: {value: Array.from({length: 8}, () => new T.Vector4(1, 1, 0, 0))},
     mdG: {value: new T.Vector4(1e5, origin[0], origin[1], .12)},
-    mdL: {value: new T.Vector4(0, 1, 0, 0)},
+    mdL: {value: new T.Vector4(0, 1, 2, 0)},
   }
   // the beat position the dancers move to (held still while a freeze lasts)
   const clock = t => {
@@ -260,7 +260,7 @@ export function makeDancers({song, drums, recipe, layout}) {
     for (const [a, b] of freeze) if (t >= a && t < b) grain = .35
     u.mdG.value.w = grain
     const [lk, glow] = look(t)
-    u.mdL.value.set(lk, glow, 0, 0)
+    u.mdL.value.set(lk, glow, 2, 0)          // z: the dancer loop bound (a uniform, so the shader compiler keeps a loop)
   }
   return {uniforms, frame, stages}
 }

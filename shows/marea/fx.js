@@ -1,6 +1,14 @@
 // "Marea" (Fred again.. & The Blessed Madonna): the show's own effects. Same contract as effects/catalog.js:
 // vec3 fx_<name>(Px p, int k), params in cp[k], colours C0/C1/C2, the cue's clock in cA[k].y, its source in cA[k].zw.
 // Their extra uniforms (dancer joints, the typed words) are filled in by index.js every frame.
+// The tide's uniforms, shared by every effect that reads the water level (marea_tide and the section effects).
+// Each of those effects starts its GLSL with this guarded block, so whichever comes first declares them, in any order.
+export const TIDE_UNIFORMS = `#ifndef MAREA_TIDE_UNIFORMS
+#define MAREA_TIDE_UNIFORMS
+uniform vec4 mrTide;    // the room's tide level (fraction of the height) and waves; the same for the water in the vessel
+uniform float mrVessel; // the vessel's surface id (the hero): it holds its own water
+#endif
+`
 export const fx = {
   // THE SIGNATURE: dancers of light. Six people are posed on the CPU (dancers.js) and drawn here as soft
   // silhouettes with a backlit rim and a film halation, standing on the stages found in the scan. Under the
@@ -13,7 +21,7 @@ export const fx = {
 uniform vec4 mdA[8];    // per stage: centre x, floor y (px), slot shift, reflection depth (px)
 uniform vec4 mdB[8];    // per stage: spacing (px), height (px), dancers visible, seed
 uniform vec4 mdG;       // spill: wave radius (px), its origin x, y; film grain
-uniform vec4 mdL;       // look: 0 a silhouette of light .. 1 a drawn line figure; halation
+uniform vec4 mdL;       // look: 0 a silhouette of light .. 1 a drawn line figure; halation; z = 2 (the loop bound below)
 float mdSeg(vec2 q, vec2 a, vec2 b, float r1, float r2) {   // a limb that tapers from r1 to r2
   vec2 pa = q - a, ba = b - a;
   float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0., 1.);
@@ -68,7 +76,10 @@ vec3 fx_marea_dancer(Px p, int k) {
   float u = (P.x - a.x) / b.x + a.z, j0 = floor(u + .5), side = u > j0 ? 1. : -1., cnt = b.z;
   float grain = 1. - mdG.w + 2. * mdG.w * hash(floor(p.P / 2.) + fract(floor(p.t * 24.) * .618) * 91.);
   vec3 col = vec3(0.);
-  for (int dj = 0; dj < 2; dj++) {              // its own slot and the neighbour on its side (arms reach < 1 slot)
+  // its own slot and the neighbour on its side (arms reach < 1 slot). The bound comes from a uniform (always 2) so
+  // D3D keeps a real loop instead of inlining the whole body twice: it halves the compile of the dancers.
+  int nn = int(mdL.z + .5);
+  for (int dj = 0; dj < nn; dj++) {
     float j = j0 + float(dj) * side, ord = j > 0. ? 2. * j - 1. : -2. * j;
     float al = clamp(cnt - ord, 0., 1.);
     if (al <= 0.) continue;
@@ -129,9 +140,7 @@ vec3 fx_marea_type(Px p, int k) {
     about: 'A tide line that rises and falls across the room (recipe.tide), and inside the hero its own water (recipe.vessel): night water, caustics, a crest.',
     suits: ['all'],
     params: {depth: 1, _: 0, __: 0, ___: 0},
-    glsl: `uniform vec4 mrTide;   // the room's tide level (fraction of the height) and waves; the same for the water in the vessel
-uniform float mrVessel; // the vessel's surface id (the hero): it holds its own water
-vec3 fx_marea_tide(Px p, int k) {
+    glsl: TIDE_UNIFORMS + `vec3 fx_marea_tide(Px p, int k) {
   float T = p.t;
   bool local = float(p.id) == mrVessel || cp[k].x < 0.;
   float lv = local ? mrTide.z : mrTide.x, amp = local ? mrTide.w : mrTide.y;
@@ -151,7 +160,7 @@ vec3 fx_marea_tide(Px p, int k) {
   vec3 col = water + C2(k) * (crest * (.9 + 1.1 * mBeat) + foam * .5) + C1(k) * glow;
   if (local) {                                                          // bubbles rising inside
     vec2 g = vec2(p.bp.x * 7., p.bp.y * 26. + T * 2.6), i = floor(g);
-    col += C2(k) * step(.93, hash(i)) * smoothstep(.45, .1, length(fract(g) - .5)) * under * .8;
+    col += mix(C1(k), vec3(.82, .93, 1.), .6) * step(.93, hash(i)) * smoothstep(.45, .1, length(fract(g) - .5)) * under * .8;
   }
   return col * (.75 + .4 * mEnergy);
 }`},
