@@ -8,10 +8,15 @@ import path from 'node:path'
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.run', 'render-slots')
 const alive = pid => { try { process.kill(pid, 0); return true } catch (e) { return e.code === 'EPERM' } }
 
-export async function renderSlot(max = Number(process.env.RENDER_SLOTS ?? 2)) {
+// The memory watchdog (.run/memwatch.ps1) writes .run/render-slots/max: 2 normally, 1 when memory is low, 0 to hold
+// every new render until memory recovers. Without the file: RENDER_SLOTS or 2.
+const limit = fallback => { try { const n = Number(readFileSync(path.join(DIR, 'max'), 'utf8')); return Number.isFinite(n) ? n : fallback } catch { return fallback } }
+
+export async function renderSlot(fallback = Number(process.env.RENDER_SLOTS ?? 2)) {
   mkdirSync(DIR, {recursive: true})
   let waited = false
   for (;;) {
+    const max = limit(fallback)
     for (let i = 0; i < max; i++) {
       const f = path.join(DIR, 'slot' + i)
       try {
@@ -24,7 +29,7 @@ export async function renderSlot(max = Number(process.env.RENDER_SLOTS ?? 2)) {
         try { const pid = Number(readFileSync(f, 'utf8')); if (!pid || !alive(pid)) unlinkSync(f) } catch {}
       }
     }
-    if (!waited) { console.log('(waiting for a free render slot: at most ' + max + ' renders run at once to save memory)'); waited = true }
+    if (!waited) { console.log(max ? '(waiting for a free render slot: at most ' + max + ' renders run at once to save memory)' : '(memory is low: renders are on hold until it recovers)'); waited = true }
     await new Promise(r => setTimeout(r, 1500))
   }
 }
