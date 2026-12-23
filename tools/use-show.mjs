@@ -4,7 +4,7 @@
 // time. So after a rescan every show plays on the new geometry unchanged.
 // If show/ holds edits that aren't saved in shows/, they are backed up to .run/ before switching.
 // Usage: node tools/use-show.mjs <name>      (no name: list the shows)
-import {readdirSync, copyFileSync, rmSync, statSync, readFileSync, existsSync, mkdirSync} from 'node:fs'
+import {readdirSync, cpSync, rmSync, statSync, readFileSync, existsSync, mkdirSync} from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 
@@ -32,13 +32,13 @@ export function useShow(name) {
   if (mine.length && !activeShow()) {                        // unsaved work in show/: keep a copy
     const backup = path.join(root, '.run', 'show-backup-' + new Date().toISOString().replace(/[:.]/g, '-'))
     mkdirSync(backup, {recursive: true})
-    for (const f of mine) copyFileSync(path.join(active, f), path.join(backup, f))
+    for (const f of mine) cpSync(path.join(active, f), path.join(backup, f), {recursive: true})
     console.log('backed up unsaved show/ to ' + path.relative(root, backup))
   }
   const src = path.join(lib, name)
   const files = readdirSync(src).filter(f => !skip(f))
-  for (const f of mine) rmSync(path.join(active, f))
-  for (const f of files) copyFileSync(path.join(src, f), path.join(active, f))
+  for (const f of mine) rmSync(path.join(active, f), {recursive: true, force: true})
+  for (const f of files) cpSync(path.join(src, f), path.join(active, f), {recursive: true})   // shows may have folders (parts/)
   const code = files.filter(f => f.endsWith('.js')).map(f => readFileSync(path.join(active, f), 'utf8')).join('\n')
   const wanted = [...new Set([...code.matchAll(/from '\.\/([^']+)'/g)].map(m => m[1]))]
   return {files, missing: wanted.filter(f => !existsSync(path.join(active, f)))}
