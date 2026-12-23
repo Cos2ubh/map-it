@@ -489,7 +489,7 @@ async function warmTick() {
   const token = run.token
   try {
     const st = await benchStatus()
-    if (!st?.live || st.busy || st.camera || !['stopped', 'finished'].includes(st.mode) || !['black', 'show'].includes(st.view)) return
+    if (!st?.live || st.busy || st.camera || !['stopped', 'finished', 'paused'].includes(st.mode) || !['black', 'show'].includes(st.view)) return
     if (!['idle', 'ended'].includes((await state()).phase) || !(await cdpUp())) return
     const page = await outputPage()
     if (!page) return
