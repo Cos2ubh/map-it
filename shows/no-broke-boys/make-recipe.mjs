@@ -1,6 +1,7 @@
 // "No Broke Boys" (Disco Lines & Tinashe): a black-card chrome club, timed from the analysis
-// (.run/inbox/yLNEtcOYtC8: 171.0 s, 130.4 BPM, a beat every .46 s). Writes shows/no-broke-boys/recipe.json.
-// Run from the repo root: node shows/no-broke-boys/make-recipe.mjs
+// (.run/inbox/yLNEtcOYtC8: 171.0 s, 130.4 BPM, a beat every .46 s). Writes shows/no-broke-boys/recipe.base.json.
+// Run from the repo root: node shows/no-broke-boys/make-recipe.mjs && node shows/no-broke-boys/merge-parts.mjs
+// (this writes the frozen draft recipe.base.json; merge-parts.mjs adds the section parts in parts/ and writes recipe.json)
 // The song: a vocal groove (3.8-44), a held vocal and a stop (44.2-45.9), drop 1 (45.92-74.6), a breakdown (74.6-82.8),
 // verse 2 (82.8-117.3) with a bass build at the end, a stop (117.3-119.2), kicks back (119.2), drop 2 (122.88-147.15),
 // a vocal break with a kick roll (147.15-152.18), the last drop (152.18-161.35), the vocal tail and silence (161.35-171).
@@ -20,7 +21,7 @@ const CATON = ['block3', 'top3']
 const cat = (move, from, to, extra = {}) => cue('nbb_cat', CATON, from, to, {params: {move}, colors: CAT, fadeIn: .05, fadeOut: .05, ...extra})
 const type = (mode, from, to, params = {}, extra = {}) => cue('nbb_type', ['wall1'], from, to, {params: {mode, y: .5, size: .86, ...params}, colors: TYPE, ...extra})
 const card = (mode, from, to, params = {}, extra = {}) => cue('nbb_card', ['wall1'], from, to, {params: {mode, size: .62, y: .42, tilt: .22, ...params}, colors: CARD, ...extra})
-const flash = t => cue('pulse', ['walls', 'ledge1', 'ledge2'], t, t + .5, {params: {amount: 1.6}, colors: [LIME, CHROME, LIME], fadeIn: .01, fadeOut: .35})
+const flash = t => cue('pulse', ['wall2', 'wall4', 'wall3', 'wall5', 'ledge1', 'ledge2'], t, t + .5, {params: {amount: 1.4}, colors: [LIME, CHROME, LIME], fadeIn: .01, fadeOut: .35})
 const hero = (from, to, extra = {}) => cue('nbb_hero', ['hero'], from, to, {params: {mode: 0}, colors: [LIME, CHROME, CHROME], ...extra})
 const FURN = ['block1', 'ledge1', 'ledge2']
 // LED strip lines on the dark wood: a meter of lines stacking up the left wall on every kick, dashes up the wall4
@@ -57,7 +58,8 @@ cue('chase', ['wall3'], GROOVE[0], GROOVE[1], {params: {bulbs: 40, speed: .25}, 
 cue('sheen', FURN, GROOVE[0], GROOVE[1], {params: {tint: 1}, colors: METAL, intensity: .3, fadeIn: 2})
 cue('nbb_strips', ['wall4'], GROOVE[0], GROOVE[1], {params: {lines: 3, vertical: 1, mode: 2, width: 1.4}, colors: WALL, intensity: .7, fadeIn: 1})
 
-// OBJECT SOLOS 18.68-39.0 (the stage layer, index.js): block2, wall5, wall4, ledges, 11 beats each
+// OBJECT SOLOS 18.68-39.0 (the stage layer, index.js): block2, wall5, wall4, wall1, 11 beats each (not the ledges:
+// stage.js paints the top2 a fixed rose pink)
 
 // RE-ENTRY 39.0-42.72: vogue; NO / BROKE / BOYS stamped one a beat, lime kicks on the walls
 cat(3, ...REENTRY)
@@ -135,12 +137,12 @@ cat(8, END[0], 166.5, {fadeOut: .5})
 type(1, END[0], 166, {y: .5, size: .86}, {fadeIn: .05, fadeOut: 1.8})
 
 // the stage layer's object solos and top4 (read by index.js)
-const stage = [{at: SOLOS[0], identify: 0, beats: 11, solos: ['block2', 'wall5', 'wall4', 'ledges']}]
+const stage = [{at: SOLOS[0], identify: 0, beats: 11, solos: ['block2', 'wall5', 'wall4', 'wall1']}]
 const sections = [['intro', ...INTRO], ['groove', ...GROOVE], ['object solos', ...SOLOS], ['no broke boys', ...REENTRY], ['hold', ...HOLD],
   ['drop', ...DROP1], ['breakdown', ...BREAK], ['verse', ...VERSE2], ['the hero', PRESENT[0], BSOLO[1]], ['shades down', ...MOMENT],
   ['drop', ...DROP2], ['break', ...MID], ['last drop', ...LAST], ['outro', END[0], D]].map(([name, from, to]) => ({name, from: +from.toFixed(2), to: +to.toFixed(2)}))
 const out = cues.filter(c => c.to > c.from)
-writeFileSync('shows/no-broke-boys/recipe.json', JSON.stringify({title: 'No Broke Boys', text: 'NO BROKE BOYS', seed: 130, duration: D,
-  colors: TYPE, stageColors: [LIME, CHROME, STEEL], top4At: GROOVE[0], stage, quiet: [[44.6, 45.92], [MOMENT[0], b(258)], [END[0] + 3, D]],
+writeFileSync('shows/no-broke-boys/recipe.base.json', JSON.stringify({title: 'No Broke Boys', text: 'NO BROKE BOYS', seed: 130, duration: D,
+  colors: TYPE, stageColors: [LIME, CHROME, LIME], top4At: GROOVE[0], stage, quiet: [[44.6, 45.92], [MOMENT[0], b(258)], [END[0] + 3, D]],
   sections, solo: BSOLO, cues: out}, null, 1))
 console.log(out.length + ' cues, ' + new Set(out.map(c => c.fx)).size + ' effects: ' + [...new Set(out.map(c => c.fx))].join(' '))

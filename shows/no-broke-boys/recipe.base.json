@@ -11,7 +11,7 @@
  "stageColors": [
   "#c6ff00",
   "#c9d2dc",
-  "#5b6b7d"
+  "#c6ff00"
  ],
  "top4At": 3.81,
  "stage": [
@@ -23,7 +23,7 @@
     "block2",
     "wall5",
     "wall4",
-    "ledges"
+    "wall1"
    ]
   }
  ],
@@ -439,7 +439,10 @@
   {
    "fx": "pulse",
    "on": [
-    "walls",
+    "wall2",
+    "wall4",
+    "wall3",
+    "wall5",
     "ledge1",
     "ledge2"
    ],
@@ -448,7 +451,7 @@
    "fadeIn": 0.01,
    "fadeOut": 0.35,
    "params": {
-    "amount": 1.6
+    "amount": 1.4
    },
    "colors": [
     "#c6ff00",
@@ -945,7 +948,10 @@
   {
    "fx": "pulse",
    "on": [
-    "walls",
+    "wall2",
+    "wall4",
+    "wall3",
+    "wall5",
     "ledge1",
     "ledge2"
    ],
@@ -954,7 +960,7 @@
    "fadeIn": 0.01,
    "fadeOut": 0.35,
    "params": {
-    "amount": 1.6
+    "amount": 1.4
    },
    "colors": [
     "#c6ff00",
@@ -1267,7 +1273,10 @@
   {
    "fx": "pulse",
    "on": [
-    "walls",
+    "wall2",
+    "wall4",
+    "wall3",
+    "wall5",
     "ledge1",
     "ledge2"
    ],
@@ -1276,7 +1285,7 @@
    "fadeIn": 0.01,
    "fadeOut": 0.35,
    "params": {
-    "amount": 1.6
+    "amount": 1.4
    },
    "colors": [
     "#c6ff00",

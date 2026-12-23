@@ -221,7 +221,7 @@ vec3 fx_nbb_cat(Px p, int k) {
   }
   // the black card in the right paw (move 6): a titanium card, chrome rim, an acid stripe
   if (card > .5) {
-    vec2 cq = nbbRot(tq - pawR - vec2(-.01, .06), .18 + .4 * sn);   // held up beside the head, fanned on the snare
+    vec2 cq = nbbRot(tq - pawR - vec2(0., .14), .18 + .4 * sn);   // held up high beside the ear, fanned on the snare
     float dC = nbbBox(cq, vec2(.095, .06), .012);
     float inC = smoothstep(.8, -.8, dC * H);
     vec3 cc = chrome * .06 + lime * smoothstep(.01, 0., abs(cq.y - .025) - .008) * .9 + chrome * .5 * step(nbbBox(cq - vec2(-.05, -.005), vec2(.022, .016), .004), 0.);
@@ -345,7 +345,7 @@ vec3 fx_nbb_card(Px p, int k) {
     float ang = abs(atan(wv.y, wv.x)), wr = length(wv);
     float waves = smoothstep(2. * pxU, .5 * pxU, abs(fract(wr / .06 + .5) - .5) * .06) * step(ang, .55) * step(wr, .2) * step(.04, wr);
     col += lime * waves * (.6 + .8 * mHat);
-    vec2 tu = vec2(.5 + (u.x + .2) / 1.5, .465 + (u.y + .43) / (1.5 / 4.));   // the words, embossed bottom left
+    vec2 tu = vec2(.5 + (u.x + .2) / 1.5, .465 - (u.y + .43) / (1.5 / 4.));   // the words, embossed bottom left
     float tm = smoothstep(.3, .7, nbbTx(tu).r);
     col += nbbChrome(clamp((tu.y - .309) / .312, 0., 1.), chrome, lime) * tm * 1.1;
     vec2 lq = u - vec2(.72, .36);                                // the cat-head logo
@@ -378,12 +378,14 @@ vec3 fx_nbb_card(Px p, int k) {
   float dur = max(cp[k].y, 1.), lvl = clamp(floor(T / .46) * .46 / dur, 0., 1.) * 1.02;
   float wob = .012 * sin(x * 18. + p.t * 6.) * (.4 + mKick), surf = lvl + wob;
   float liquid = smoothstep(.006, -.006, y - surf);
-  float bands = pow(.5 + .5 * sin((y - T * .35) * 40.), 6.) * liquid;          // charge bands rising through it
-  float bub = step(.9, hash(vec2(floor(x * 8.), floor(y * 30. - T * 3.)))) * liquid * step(.3, fract(y * 30. - T * 3.));
   float full = step(.99, lvl);
-  c += lime * liquid * (.35 + .45 * y / max(surf, .05)) * (.7 + .5 * mBeat) + lime * bands * .4 + vec3(1.) * bub * .35
-     + vec3(1.) * smoothstep(.012, 0., abs(y - surf)) * (1. - full) * 1.2
-     + mix(lime, vec3(1.), .5) * full * (.4 + 1.1 * mKick);
+  // charge bands rising through it (faster once full), bubbles; full = it boils on every kick: brighter, white-hot rim
+  float bands = pow(.5 + .5 * sin((y - T * (.35 + .5 * full)) * 40.), 6.) * liquid;
+  vec2 bc = vec2(x * 8., y * 30. - T * 3.), bf = (fract(bc) - .5) * vec2(1.2, 1.);   // round bubbles rising
+  float bub = step(.9 - .08 * full * mKick, hash(floor(bc))) * liquid * smoothstep(.34, .2, length(bf));
+  c += lime * liquid * (.3 + .32 * y / max(surf, .05)) * (.75 + .3 * mBeat) * (1. + .35 * full * mKick) + lime * bands * (.3 + .2 * full)
+     + vec3(1.) * bub * (.3 + .3 * full * mKick) + vec3(1.) * smoothstep(.012, 0., abs(y - surf)) * (1. - full) * 1.1
+     + mix(chrome, vec3(1.), .5) * rim * full * mKick * 1.2;
   return c;
 }`},
 
