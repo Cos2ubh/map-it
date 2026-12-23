@@ -27,6 +27,7 @@ const out = await build({
   loader: {'.mp3': 'empty', '.wav': 'empty', '.ogg': 'empty', '.glsl': 'text'},
 })
 const js = out.outputFiles[0].text
+await (await import('./render-slot.mjs')).renderSlot()          // at most 2 headless renders at once (memory)
 const browser = await chromium.launch({executablePath: `${process.env['ProgramFiles(x86)']}\\Microsoft\\Edge\\Application\\msedge.exe`, headless: true,
   args: ['--use-angle=d3d11', '--enable-unsafe-swiftshader']})
 const page = await browser.newPage()
