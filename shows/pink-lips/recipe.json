@@ -109,7 +109,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 0.47,
    "to": 4.34,
@@ -130,8 +130,7 @@
   {
    "fx": "ripples",
    "on": [
-    "block2",
-    "block1"
+    "block2"
    ],
    "from": 0.47,
    "to": 8.31,
@@ -172,7 +171,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 4.34,
    "to": 8.31,
@@ -192,7 +191,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 22.88,
    "to": 28,
@@ -232,8 +231,7 @@
   {
    "fx": "ripples",
    "on": [
-    "block2",
-    "block1"
+    "block2"
    ],
    "from": 22.88,
    "to": 79.15,
@@ -253,7 +251,7 @@
   {
    "fx": "pl_kiss",
    "on": "all",
-   "src": "slab",
+   "src": "block1",
    "from": 25.5,
    "to": 29.6,
    "fadeIn": 0.05,
@@ -323,7 +321,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 28,
    "to": 30.29,
@@ -359,7 +357,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 30.29,
    "to": 36.55,
@@ -380,8 +378,7 @@
    "fx": "sheen",
    "on": [
     "wall2",
-    "wall4",
-    "block1"
+    "wall4"
    ],
    "from": 30.29,
    "to": 51.9,
@@ -421,7 +418,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 36.55,
    "to": 44.27,
@@ -481,7 +478,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 44.27,
    "to": 49.45,
@@ -523,7 +520,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 49.45,
    "to": 54.42,
@@ -544,7 +541,7 @@
   {
    "fx": "pl_kiss",
    "on": "all",
-   "src": "slab",
+   "src": "block1",
    "from": 51.95,
    "to": 54.95,
    "fadeIn": 0.05,
@@ -564,7 +561,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 54.42,
    "to": 60.4,
@@ -592,7 +589,6 @@
     "ledge1",
     "ledge2",
     "block3",
-    "block1",
     "block2",
     "top3",
     "seat1",
@@ -639,7 +635,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 60.4,
    "to": 65.85,
@@ -699,7 +695,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 65.85,
    "to": 79.15,
@@ -739,7 +735,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 79.15,
    "to": 86.65,
@@ -773,7 +769,6 @@
     "seat2",
     "top1",
     "top2",
-    "block1",
     "block2"
    ],
    "from": 79.15,
@@ -803,7 +798,6 @@
     "seat2",
     "top1",
     "top2",
-    "block1",
     "block2"
    ],
    "from": 79.15,
@@ -820,7 +814,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 86.65,
    "to": 93.95,
@@ -854,7 +848,6 @@
     "seat2",
     "top1",
     "top2",
-    "block1",
     "block2"
    ],
    "from": 86.65,
@@ -891,7 +884,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 93.95,
    "to": 100.98,
@@ -914,7 +907,6 @@
    "on": [
     "wall1",
     "wall3",
-    "block1",
     "block2"
    ],
    "from": 93.95,
@@ -941,7 +933,6 @@
     "wall5",
     "top1",
     "top2",
-    "block1",
     "block2"
    ],
    "from": 93.95,
@@ -962,7 +953,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 100.98,
    "to": 107.7,
@@ -983,7 +974,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 107.7,
    "to": 111.32,
@@ -1032,7 +1023,6 @@
     "wall5",
     "ledge1",
     "ledge2",
-    "block1",
     "block2"
    ],
    "from": 109.56,
@@ -1053,7 +1043,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 111.32,
    "to": 117.73,
@@ -1078,7 +1068,7 @@
    "to": 116.95,
    "fadeIn": 0.02,
    "fadeOut": 0.45,
-   "src": "slab",
+   "src": "block1",
    "params": {
     "mode": 2,
     "a": 1770,
@@ -1099,7 +1089,6 @@
     "wall5",
     "top1",
     "top2",
-    "block1",
     "block2"
    ],
    "from": 116.4,
@@ -1131,7 +1120,6 @@
     "seat2",
     "top1",
     "top2",
-    "block1",
     "block2"
    ],
    "from": 116.95,
@@ -1153,7 +1141,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 117.73,
    "to": 123.43,
@@ -1174,7 +1162,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 123.43,
    "to": 130.47,
@@ -1229,7 +1217,6 @@
     "seat2",
     "top1",
     "top2",
-    "block1",
     "block2"
    ],
    "from": 123.43,
@@ -1251,7 +1238,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 130.47,
    "to": 137.51,
@@ -1277,7 +1264,6 @@
     "wall2",
     "wall4",
     "block3",
-    "block1",
     "block2"
    ],
    "from": 130.47,
@@ -1299,7 +1285,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 137.51,
    "to": 141.1,
@@ -1333,7 +1319,6 @@
     "seat2",
     "top1",
     "top2",
-    "block1",
     "block2"
    ],
    "from": 137.51,
@@ -1354,7 +1339,7 @@
    "to": 151.6,
    "fadeIn": 0.02,
    "fadeOut": 1.5,
-   "src": "slab",
+   "src": "block1",
    "params": {
     "mode": 3,
     "a": 7,
@@ -1370,7 +1355,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 141.1,
    "to": 148.07,
@@ -1395,7 +1380,6 @@
     "wall4",
     "wall3",
     "wall1",
-    "block1",
     "block2"
    ],
    "from": 141.1,
@@ -1435,7 +1419,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 148.07,
    "to": 155.11,
@@ -1488,7 +1472,6 @@
     "seat2",
     "top1",
     "top2",
-    "block1",
     "block2"
    ],
    "from": 153.35,
@@ -1505,7 +1488,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 155.11,
    "to": 165.55,
@@ -1526,7 +1509,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 165.55,
    "to": 176.6,
@@ -1560,7 +1543,6 @@
     "seat2",
     "top1",
     "top2",
-    "block1",
     "block2"
    ],
    "from": 165.55,
@@ -1612,7 +1594,6 @@
     "ledge2",
     "seat1",
     "seat2",
-    "block1",
     "block2"
    ],
    "from": 176.6,
@@ -1633,7 +1614,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 176.6,
    "to": 181.5,
@@ -1654,7 +1635,7 @@
   {
    "fx": "pl_kiss",
    "on": "all",
-   "src": "slab",
+   "src": "block1",
    "from": 178.93,
    "to": 181.4,
    "fadeIn": 0.05,
@@ -1748,7 +1729,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 201.2,
    "to": 215.3,
@@ -1773,8 +1754,7 @@
     "top3",
     "wall5",
     "top1",
-    "top2",
-    "block1"
+    "top2"
    ],
    "from": 201.2,
    "to": 251,
@@ -1859,7 +1839,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 215.3,
    "to": 222.5,
@@ -1880,7 +1860,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 222.5,
    "to": 225.6,
@@ -1978,7 +1958,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 225.6,
    "to": 239.7,
@@ -1999,7 +1979,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 239.7,
    "to": 251,
@@ -2020,7 +2000,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 251,
    "to": 258.9,
@@ -2041,8 +2021,7 @@
   {
    "fx": "keylight",
    "on": [
-    "furniture",
-    "block1"
+    "furniture"
    ],
    "from": 251,
    "to": 268,
@@ -2079,7 +2058,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 258.9,
    "to": 264.1,
@@ -2100,7 +2079,7 @@
   {
    "fx": "pl_kiss",
    "on": "all",
-   "src": "slab",
+   "src": "block1",
    "from": 261.49,
    "to": 268.8,
    "fadeIn": 0.05,
@@ -2120,7 +2099,7 @@
   {
    "fx": "pl_girl",
    "on": [
-    "slab"
+    "block1"
    ],
    "from": 264.1,
    "to": 270.14,
@@ -2181,8 +2160,7 @@
   {
    "fx": "lamp",
    "on": [
-    "hero",
-    "block1"
+    "hero"
    ],
    "from": 269.4,
    "to": 270.14,

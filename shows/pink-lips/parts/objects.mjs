@@ -19,6 +19,22 @@ export default function objects(recipe) {
     if (t < (base.to ?? D) - .05) parts.push({...base, from: t, to: base.to ?? D, fadeIn: .03})
     cues = cues.filter(c => c !== base).concat(parts)
   }
+  // 2026-12-24: the slab's glass shows no projection at all (tested with white swatches), so the girl moves to the block1,
+  // alone: every other cue that would play on the block1 during her cues leaves it (kept if it's mostly outside them),
+  // and the kisses she blows (flights) and the kiss burst start from the block1 instead of the slab.
+  const GIRL = 'block1'
+  const spans = cues.filter(c => c.fx === 'pl_girl').map(c => [c.from ?? 0, c.to ?? D])
+  const inGirl = (a, b) => spans.reduce((s, [x, y]) => s + Math.max(0, Math.min(b, y) - Math.max(a, x)), 0)
+  cues = cues.map(c => {
+    if (c.fx === 'pl_girl') return {...c, on: [GIRL]}
+    let out = c.src === 'slab' ? {...c, src: GIRL} : c
+    const on = Array.isArray(out.on) ? out.on : null
+    if (on?.includes(GIRL)) {
+      const a = out.from ?? 0, b = out.to ?? D
+      if (inGirl(a, b) > .5 * (b - a)) out = {...out, on: on.filter(s => s !== GIRL)}
+    }
+    return out
+  }).filter(c => !Array.isArray(c.on) || c.on.length)
   // report overlaps (compose.js gives an effect as many slots as it has cues playing at once)
   const by = {}
   for (const c of cues) (by[c.fx] ??= []).push(c)

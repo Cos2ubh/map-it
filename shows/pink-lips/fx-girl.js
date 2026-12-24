@@ -90,8 +90,9 @@ float plgLips(vec2 q, float o) {                     // q in lip units (half wid
   return max(max(max(q.y - up, lo - q.y), abs(q.x) - 1.), -max(q.y - g1, g0 - q.y));
 }
 void plgLay(inout vec3 col, inout float cov, float d, vec3 fill, vec3 ink, float px, float op) {   // one layer, front to back
-  float x = d / px, ax = abs(x), a = clamp(.5 - .5 * x, 0., 1.) * op;
-  col += (fill * a + ink * (clamp(1.7 - .6 * ax, 0., 1.) * 1.25 + exp(-ax * .3) * .45 + exp(-max(x, 0.) * .08) * .16) * op) * (1. - cov);
+  // lines ~1.4x thicker with a bit more glow, for the small block1 front she plays on since 2026-12-24 (the slab glass showed nothing)
+  float x = d / px, ax = abs(x), lx = ax * .7, a = clamp(.5 - .5 * x, 0., 1.) * op;
+  col += (fill * a + ink * (clamp(1.7 - .6 * lx, 0., 1.) * 1.25 + exp(-lx * .3) * .5 + exp(-max(x, 0.) * .07) * .18) * op) * (1. - cov);
   cov = max(cov, a);
 }
 `
@@ -150,6 +151,9 @@ vec3 fx_pl_girl(Px p, int k) {
   float r = length(q - vec2(0., .72)), ra = abs(r - .255) / px;
   vec3 back = (c1 * exp(-r * r * 28.) * (.4 + .3 * mKick) + mix(c0, c2, .25) * exp(-ra * .3) * (.5 + .6 * mKick + .4 * mBig)) * hal
             + mix(c1, c2, .3 + .45 * clamp(1. - r * 2.8, 0., 1.)) * clamp((.37 - r) * 25., 0., 1.) * on * spot * (.55 + .8 * float(md == 3)) * (.92 + .12 * mKick);
+  // the whole screen glows softly, like a lit slab, so the glossy glass carries light around her too
+  vec2 sv = (P - bx.xy) / bx.zw;
+  vec3 scrGlow = mix(c1, c2, .15) * (.15 + .06 * mKick) * clamp(1. - .45 * dot(sv, sv), .35, 1.) * step(.04, T);
 
   vec3 col = vec3(0.);
   float cov = 0.;
@@ -213,7 +217,7 @@ vec3 fx_pl_girl(Px p, int k) {
 
     // ---- shading, front to back ----
     float glow = .9 + .22 * mBeat + .18 * mKick;
-    vec3 ink = mix(c0, vec3(1.), .5) * glow, skin = c1 * .07, rim = mix(c0, c2, .5);
+    vec3 ink = mix(c0, vec3(1.), .5) * glow, skin = c1 * .16, rim = mix(c0, c2, .5);   // skin was .07
     // arms: two bones and a slim hand (the right upper arm shortens when it comes toward us, for the kiss). The upper
     // arms join her body's silhouette (sculpted shoulders, no doll joints); forearms and hands are drawn in front, or
     // behind her head when the hand is above her eyes. One arm per pass (a uniform bound keeps a real loop: compile time)
@@ -255,14 +259,14 @@ vec3 fx_pl_girl(Px p, int k) {
     float hs = hash(floor(sq)), tw = .5 + .5 * sin(p.t * (2. + 5. * hs) + hs * 40.);
     tw *= tw; tw *= tw * tw;
     float sparkle = step(.62, hs) * clamp(1.4 - length(gf) * 3.3, 0., 1.) * tw * (.5 + 1.8 * mHat) * .9;
-    vec3 dress = mix(c1, c0, .35) * (.3 + .4 * exp(min(dDr, 0.) / (9. * px))) + mix(c2, vec3(1.), .5) * sparkle;
+    vec3 dress = mix(c1, c0, .35) * (.55 + .45 * exp(min(dDr, 0.) / (9. * px))) + mix(c2, vec3(1.), .5) * sparkle;
     vec3 body = mix(skin + rim * .5 * exp(min(dBody, 0.) / (5. * px)), dress, clamp(.5 - .5 * dDress / px, 0., 1.))
               + ink * clamp(1.6 - .7 * abs(dDress) / px, 0., 1.) * step(dBody, -1.5 * px) * .8;   // the neckline and the hem
     plgLay(col, cov, dBody, body, ink, px, 1.);
     // the hair: deep colour, strands running down each lock
     float ls = .5 + .5 * cos(mix(length(hq - vec2(-.022, .075)) * 330., hAc * 11. + hAl * 1.3 + sin(hAl * 3. + p.t) * .9, step(dLk, .004)));
     ls *= ls * ls * ls;
-    plgLay(col, cov, dHair, c1 * (.25 + .4 * hq.y) + mix(c0, c2, .3) * ls * .7, mix(c0, vec3(1.), .2) * glow * .7, px, 1.);
+    plgLay(col, cov, dHair, c1 * (.42 + .4 * hq.y) + mix(c0, c2, .3) * ls * .8, mix(c0, vec3(1.), .2) * glow * .8, px, 1.);
     if (md == 3) {                                   // silhouette: a black cut-out with a hot rim in the spotlight
       float dAll = min(min(min(dBody, dHair), dArms), dFace), x = abs(dAll) / px;
       col = mix(c2, vec3(1.), .4) * (clamp(1.6 - .6 * x, 0., 1.) * 1.3 + exp(-x * .4) * .5) * glow;
@@ -277,7 +281,8 @@ vec3 fx_pl_girl(Px p, int k) {
     }
   }
   col += back * (1. - cov);
-  col *= clamp((q.y - .255) * 9.5, 0., 1.);          // she fades out toward her knees, at the bottom of the screen
+  col *= clamp((q.y - .255) * 9.5, 0., 1.) * 1.1;    // she fades out toward her knees; 1.1 = a little extra gain
+  col += scrGlow * (1. - cov);                       // the screen glow fills the whole slab, below her knees too
   if (scr > 1.5) {                                   // the picture opens from a bright line, closes back into one
     float inX = step(abs(p.P.x - bx.x), hO * bx.z + 1.);
     col *= step(abs(p.P.y - bx.y), vO * bx.w + 1.) * inX * (1. + 2. * (1. - vO));
