@@ -1,4 +1,4 @@
-// Turn a recipe (recipe.json) into a map-it show module: {title, duration, seed, uniforms, frame, shader}.
+// Turn a recipe (recipe.json) into a vision.ai show module: {title, duration, seed, uniforms, frame, shader}.
 // A recipe is a list of cues; each cue plays one effect from catalog.js on some surfaces for a while:
 //   {"fx": "ink", "on": ["wall1"], "from": 12, "to": 40, "fadeIn": 2, "fadeOut": 2,
 //    "colors": ["#f43f5e", "#fbbf24", "#7c3aed"], "params": {"scale": 3}, "intensity": 1,

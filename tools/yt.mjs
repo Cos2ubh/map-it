@@ -184,14 +184,14 @@ if (cmd === 'account') {
 } else if (cmd === 'analyze') {
   if (!page) throw Error('load a video first')
   await waitAds()
-  const beat = () => page.evaluate(() => { window.__mapitBeat = Date.now() }).catch(() => {})
+  const beat = () => page.evaluate(() => { window.__visionaiBeat = Date.now() }).catch(() => {})
   await beat()
   const heart = setInterval(beat, 1000)                              // the page stops by itself if this process dies
   const res = await page.evaluate(async () => {
     const v = document.querySelector('video')
     v.pause(); v.currentTime = 0
-    const ac = window.__mapitAC ?? (window.__mapitAC = new AudioContext())
-    const src = window.__mapitSrc ?? (window.__mapitSrc = ac.createMediaElementSource(v))
+    const ac = window.__visionaiAC ?? (window.__visionaiAC = new AudioContext())
+    const src = window.__visionaiSrc ?? (window.__visionaiSrc = ac.createMediaElementSource(v))
     const an = ac.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0
     src.disconnect(); src.connect(an)                                  // NOT to the speakers: a silent pass
     document.querySelector('#movie_player')?.unMute?.(); v.muted = false; v.volume = 1   // the analyser needs the real signal
@@ -205,7 +205,7 @@ if (cmd === 'account') {
     await new Promise(done => {
       const iv = setInterval(() => {
         if (v.ended || v.currentTime >= v.duration - .05) { clearInterval(iv); done() }
-        if (Date.now() - (window.__mapitBeat ?? Date.now()) > 5000) { v.pause(); clearInterval(iv); done(); return }   // orphaned
+        if (Date.now() - (window.__visionaiBeat ?? Date.now()) > 5000) { v.pause(); clearInterval(iv); done(); return }   // orphaned
         if (v.paused) { v.play().catch(() => {}); return }
         an.getFloatFrequencyData(bins); an.getFloatTimeDomainData(td)
         let e = 0; for (let i = 0; i < td.length; i++) e += td[i] * td[i]

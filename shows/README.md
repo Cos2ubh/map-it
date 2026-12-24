@@ -1,6 +1,6 @@
 # shows
 
-Each folder is a complete show module for map-it, plus the music analysis it was choreographed to. To make one the
+Each folder is a complete show module for vision.ai, plus the music analysis it was choreographed to. To make one the
 active show: `node tools/use-show.mjs <name>` (the launcher does this when you press Play). That copies it into
 `show/`, which the bench and `npm run build` use.
 

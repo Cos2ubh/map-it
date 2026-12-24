@@ -5,7 +5,7 @@ import {Script} from 'node:vm'
 import {pathToFileURL} from 'node:url'
 
 export const shell = `<!doctype html><html lang="en"><meta charset="utf-8">
-<link rel="icon" href="data:,"><title>map-it · Output</title>
+<link rel="icon" href="data:,"><title>vision.ai · Output</title>
 <style>html,body{margin:0;background:#000;overflow:hidden;cursor:none}
 canvas{position:absolute;inset:0;width:100vw;height:100vh}</style>
 <body><canvas id="show"></canvas>`

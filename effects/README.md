@@ -10,7 +10,7 @@ snare and hi-hat hits from the song's analysis.
 | `catalog.js` | The classic effects (36). Each is a GLSL function `vec3 fx_<name>(Px p, int k)` plus a description, the surfaces it suits and its parameters. |
 | `modern.js` | The modern effects (13): neon with bloom, a neon `sign` that spells the show's words, holographic chrome, a moving key light, warp tunnel, beams, particle flow, shatter, ribbons, caustics, an LED wall, glitter, and a lips motif. Same contract. |
 | `core.js` | Music drivers from `song.json` / `drums.json`, the room texture, surface boxes, and the GLSL every effect shares (`Px`, noise, `pal()`, `F()` for the room's appearance, `realEdge()` so outlines only glow on a surface's true edge, not at scan gaps). |
-| `compose.js` | Turns a recipe into a map-it show module. Only the effects a recipe uses go into its shader. Draws `recipe.text` into a texture for the `sign` effect and reads the door's `panels` from the layout. |
+| `compose.js` | Turns a recipe into a vision.ai show module. Only the effects a recipe uses go into its shader. Draws `recipe.text` into a texture for the `sign` effect and reads the door's `panels` from the layout. |
 | `quick.js` | Writes a generic first-draft recipe from a song's analysis. A starting point only. |
 | `stage.js` | The shared stage layer every library show wraps around its shader: a laser scan that identifies the objects, 5 s object solos (everything else black), and a door act when there's a door. |
 

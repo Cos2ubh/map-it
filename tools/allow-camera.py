@@ -1,4 +1,4 @@
-"""Persistently allow the camera for http://127.0.0.1:8420 in the map-it Edge profile.
+"""Persistently allow the camera for http://127.0.0.1:8420 in the vision.ai Edge profile.
 Run with the output Edge closed. CDP grantPermissions is cleared when the debugger detaches,
 which left a hidden permission prompt on the projector and timed out every camera request."""
 import json, sys

@@ -1,4 +1,4 @@
-// Press a key in the map-it output tab through Chrome DevTools, which Chrome treats
+// Press a key in the vision.ai output tab through Chrome DevTools, which Chrome treats
 // as real user input (so requestFullscreen works). Needs the output Chrome started with
 // --remote-debugging-port=9333 (see tools/open-output.ps1).
 // Usage: node fullscreen.mjs [key]     default key: f

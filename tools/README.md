@@ -1,6 +1,6 @@
 # tools
 
-Helpers added on top of the map-it workflow. Run them from the repo root. Node scripts talk to the
+Helpers added on top of the vision.ai workflow. Run them from the repo root. Node scripts talk to the
 output browser over DevTools on port 9333 (start it with `open-output.ps1`). Python scripts use
 the repo's `.venv`.
 
@@ -25,7 +25,7 @@ Loads open the video muted (the player's own preference), the analysis unmutes o
 |---|---|
 | `yt.mjs account` / `yt.mjs signin` | Reports whether the YouTube window is signed in (and Premium); `signin` shows it on Google's sign-in page. |
 | `yt.mjs search "<query>"` | Lists YouTube results in the YouTube window on the laptop screen. |
-| `yt-busy.mjs` | The YouTube tab lock (`.run/yt-busy.json`): ytsync and load/analyze/search hold it. `yt.mjs` refuses to touch the tab while a show uses it or another tool holds it (unless the launcher calls it, `YT_LAUNCHER=1`); pressing Play stops a foreign holder. Also `isAnalysisPage(page)`: the launcher, ytsync, yt.mjs and playlist.mjs skip analyze-many's tabs (listed by target id in `.run/analysis-tabs/`, and marked `mapit=analyze` in the URL). |
+| `yt-busy.mjs` | The YouTube tab lock (`.run/yt-busy.json`): ytsync and load/analyze/search hold it. `yt.mjs` refuses to touch the tab while a show uses it or another tool holds it (unless the launcher calls it, `YT_LAUNCHER=1`); pressing Play stops a foreign holder. Also `isAnalysisPage(page)`: the launcher, ytsync, yt.mjs and playlist.mjs skip analyze-many's tabs (listed by target id in `.run/analysis-tabs/`, and marked `visionai=analyze` in the URL). |
 | `yt.mjs load <url>` | Opens the video and pauses at 0, then sets the highest quality offered and turns YouTube's "Stable volume" off (prints one `settings:` line, which the launcher logs). Without Premium, ads are muted, skipped with a real click when allowed, and kept playing so they can't stall. |
 | `yt.mjs best` | The same best settings for the video already open, only while it is paused (the launcher uses it when the song is already loaded). |
 | `yt.mjs analyze <features.json>` | One silent pass through the video. Web Audio reroutes the sound away from the speakers, and only music features (loudness and 32 log-band levels, about 58 per second) are kept. |

@@ -1,6 +1,6 @@
 const el = id => document.getElementById(id)
 const local = location.hostname === '127.0.0.1'
-const headers = {'X-Map-It':'1', 'X-Key':location.hash.slice(1)}
+const headers = {'X-Vision-AI':'1', 'X-Key':location.hash.slice(1)}
 const stamp = t => Math.floor(t/60) + ':' + String(Math.floor(t%60)).padStart(2, '0')
 const percent = n => Math.round(n*100) + '%'
 let state = {}, revision = 0, drag, message, pending = 0

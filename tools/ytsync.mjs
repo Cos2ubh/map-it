@@ -1,4 +1,4 @@
-// Play a silent map-it show in sync with the YouTube video in the YouTube Chrome (tools/yt.mjs).
+// Play a silent vision.ai show in sync with the YouTube video in the YouTube Chrome (tools/yt.mjs).
 // YouTube supplies the sound (through the speaker); the show follows the video's own clock.
 // How: the show is seeked to the video's time and started; from then on both run in real time, so
 // the video is checked against the wall clock (NOT against the bench's /status, which the page
@@ -20,11 +20,11 @@ const fail = message => { console.error('ytsync: ' + message); releaseTab(); pro
 holdTab('sync')
 
 const cmd = async (action, extra = {}) => {
-  const res = await fetch('http://127.0.0.1:8420/command', {method: 'POST', headers: {'X-Map-It': '1', 'Content-Type': 'application/json'},
+  const res = await fetch('http://127.0.0.1:8420/command', {method: 'POST', headers: {'X-Vision-AI': '1', 'Content-Type': 'application/json'},
     body: JSON.stringify({action, ...extra})})
   return res.json()
 }
-const status = async () => (await fetch('http://127.0.0.1:8420/status', {headers: {'X-Map-It': '1'}})).json()
+const status = async () => (await fetch('http://127.0.0.1:8420/status', {headers: {'X-Vision-AI': '1'}})).json()
 
 const browser = await chromium.connectOverCDP(process.env.YT_CDP ?? 'http://127.0.0.1:9334')   // YouTube's Chrome (tools/yt.mjs)
 async function findPage() {                       // the watch page (not YouTube Music, not an analysis tab)

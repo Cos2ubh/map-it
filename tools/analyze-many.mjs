@@ -11,7 +11,7 @@
 // Writes <out>/<videoId>/features.json + info.json, then runs tools/analyze_features.py (song.json, drums.json,
 // plot.png) for each song in parallel. One failing song doesn't stop the others; one line per song at the end.
 // Safety: each tab is listed by its DevTools target id in .run/analysis-tabs/<pid>.json before it loads anything,
-// and marked "mapit=analyze" in its URL (YouTube strips it while loading; the tab puts it back within ~0.1 s), so
+// and marked "visionai=analyze" in its URL (YouTube strips it while loading; the tab puts it back within ~0.1 s), so
 // the launcher, ytsync, yt.mjs and playlist.mjs never take it for the show's tab (yt-busy.mjs isAnalysisPage).
 // This tool never attaches to any tab but its own, so it may run while a show plays. Each page stops itself if
 // this process dies; the next run closes such leftovers. The tabs never save YouTube's quality/volume choices.
@@ -32,7 +32,7 @@ const PYTHON = !argv.includes('--no-python') ; if (!PYTHON) argv.splice(argv.ind
 const CDP_URL = process.env.YT_CDP ?? 'http://127.0.0.1:9334'
 const BASE = 48000, N = 2048, HOP = 480                       // = the 1x AnalyserNode at 48 kHz, a frame per 10 ms
 const PY = path.join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
-const MARK = ANALYSIS_MARK + '-' + process.pid                 // "mapit=analyze-<pid>"
+const MARK = ANALYSIS_MARK + '-' + process.pid                 // "visionai=analyze-<pid>"
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const T0 = Date.now(), secs = () => ((Date.now() - T0) / 1000).toFixed(0) + 's'
 const say = (...a) => console.log(`[${secs()}]`, ...a)
@@ -75,15 +75,15 @@ class CDP {
 // At document start, in every frame: keep the marker in the URL, and route every media element into Web Audio
 // (no route to the speakers). Also the watchdog: a pass with no heartbeat from this process for 8 s stops itself.
 const INIT = markValue => `(() => {
-  if (window.__mapitAnalysis) return
-  window.__mapitAnalysis = true
+  if (window.__visionaiAnalysis) return
+  window.__visionaiAnalysis = true
   if (window === window.top) {
-    const mark = u => { try { const x = new URL(u, location.href); if (x.protocol === 'https:' && x.searchParams.get('mapit') !== ${JSON.stringify(markValue)}) x.searchParams.set('mapit', ${JSON.stringify(markValue)}); return x.href } catch { return u } }
+    const mark = u => { try { const x = new URL(u, location.href); if (x.protocol === 'https:' && x.searchParams.get('visionai') !== ${JSON.stringify(markValue)}) x.searchParams.set('visionai', ${JSON.stringify(markValue)}); return x.href } catch { return u } }
     for (const k of ['replaceState', 'pushState']) { const f = History.prototype[k]; history[k] = function (s, t, u) { return f.call(this, s, t, mark(u == null ? location.href : u)) } }
     if (location.protocol === 'https:') try { history.replaceState(history.state, '', location.href) } catch {}
     // YouTube also rewrites the URL with a pristine replaceState (from a fresh iframe): put the mark back at once
     const native = History.prototype.replaceState
-    const keep = () => { try { if (location.protocol === 'https:' && new URL(location.href).searchParams.get('mapit') !== ${JSON.stringify(markValue)}) native.call(history, history.state, '', mark(location.href)) } catch {} }
+    const keep = () => { try { if (location.protocol === 'https:' && new URL(location.href).searchParams.get('visionai') !== ${JSON.stringify(markValue)}) native.call(history, history.state, '', mark(location.href)) } catch {} }
     window.navigation?.addEventListener('currententrychange', () => setTimeout(keep, 0))
     setInterval(keep, 1000)
   }
@@ -91,19 +91,19 @@ const INIT = markValue => `(() => {
   // performance cap (YouTube caps later videos' quality after dropped frames, e.g. from a fast background pass)
   const setItem = Storage.prototype.setItem
   Storage.prototype.setItem = function (k, v) { if (/yt-player-(quality|volume|performance-cap)/.test(k) && this === window.localStorage) return; return setItem.call(this, k, v) }
-  const srcs = window.__mapitSrcs = new Map()
+  const srcs = window.__visionaiSrcs = new Map()
   const route = el => {
     if (!(el instanceof HTMLMediaElement) || srcs.has(el)) return
     try {
-      const ac = window.__mapitAC ?? (window.__mapitAC = new AudioContext({sampleRate: ${Math.round(BASE * RATE)}, latencyHint: 'playback'}))
+      const ac = window.__visionaiAC ?? (window.__visionaiAC = new AudioContext({sampleRate: ${Math.round(BASE * RATE)}, latencyHint: 'playback'}))
       srcs.set(el, ac.createMediaElementSource(el))
-    } catch (e) { srcs.set(el, null); el.muted = true; window.__mapitRouteError = String(e) }
+    } catch (e) { srcs.set(el, null); el.muted = true; window.__visionaiRouteError = String(e) }
   }
-  window.__mapitRoute = route
+  window.__visionaiRoute = route
   const play = HTMLMediaElement.prototype.play
   HTMLMediaElement.prototype.play = function () { route(this); return play.call(this) }
   for (const ev of ['loadstart', 'play', 'playing']) document.addEventListener(ev, e => route(e.target), true)
-  const guard = () => { if (window.__mapitPass && !window.__mapitStopped && Date.now() - (window.__mapitBeat ?? 0) > 8000) window.__mapitStop?.('orphaned') }
+  const guard = () => { if (window.__visionaiPass && !window.__visionaiStopped && Date.now() - (window.__visionaiBeat ?? 0) > 8000) window.__visionaiStop?.('orphaned') }
   document.addEventListener('timeupdate', guard, true)
   setInterval(guard, 1000)
 })()`
@@ -113,7 +113,7 @@ const INIT = markValue => `(() => {
 // the graph runs at 48 kHz x rate and plays the song resampled by rate, so bin k is k x 48000/2048 Hz of the song.
 // A frame every 480 graph samples = 10 ms of song, stamped with the graph frame of its newest sample.
 const WORKLET = `
-class MapitFeatures extends AudioWorkletProcessor {
+class VisionFeatures extends AudioWorkletProcessor {
   constructor(o) {
     super()
     const {base, N, hop} = o.processorOptions
@@ -156,33 +156,33 @@ class MapitFeatures extends AudioWorkletProcessor {
     return true
   }
 }
-registerProcessor('mapit-features', MapitFeatures)`
+registerProcessor('visionai-features', VisionFeatures)`
 
 const PAGE = {
   // where the page is: video, duration, ad, routed into Web Audio
   look: () => {
     const mp = document.querySelector('#movie_player'), v = mp?.querySelector('video') ?? document.querySelector('video')
-    if (v && !window.__mapitSrcs?.has(v)) window.__mapitRoute?.(v)
+    if (v && !window.__visionaiSrcs?.has(v)) window.__visionaiRoute?.(v)
     const skip = document.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button, [class*="skip-ad-button"]')
     if (skip && skip.offsetParent) skip.click()
-    window.__mapitDoc = window.__mapitDoc ?? Date.now()
-    if (!window.__mapitLow && mp?.getAvailableQualityLevels) {            // lowest video quality as early as possible:
+    window.__visionaiDoc = window.__visionaiDoc ?? Date.now()
+    if (!window.__visionaiLow && mp?.getAvailableQualityLevels) {            // lowest video quality as early as possible:
       const low = mp.getAvailableQualityLevels().filter(q => q !== 'auto').pop() // only the sound matters
-      if (low) { mp.setPlaybackQualityRange(low, low); mp.setPlaybackQuality?.(low); window.__mapitLow = low }
+      if (low) { mp.setPlaybackQualityRange(low, low); mp.setPlaybackQuality?.(low); window.__visionaiLow = low }
     }
     const vd = mp?.getVideoData?.() ?? {}
     const ps = mp?.getPlayerResponse?.()?.playabilityStatus
-    if (ps && ps.status && ps.status !== 'OK') return {unplayable: ps.status + (ps.reason ? ': ' + ps.reason : ''), doc: window.__mapitDoc}
-    return v ? {d: v.duration, rs: v.readyState, t: v.currentTime, ad: !!mp?.classList.contains('ad-showing'), routed: !!window.__mapitSrcs?.get(v), routeError: window.__mapitRouteError ?? null,
-      doc: window.__mapitDoc, title: vd.title, channel: vd.author, docTitle: document.title, player: !!mp?.getAvailableQualityLevels,
-      loggedIn: window.ytcfg?.data_?.LOGGED_IN === true, premium: /PREMIUM/i.test(JSON.stringify(window.ytInitialData?.topbar?.desktopTopbarRenderer?.logo ?? {}))} : {none: true, doc: window.__mapitDoc}
+    if (ps && ps.status && ps.status !== 'OK') return {unplayable: ps.status + (ps.reason ? ': ' + ps.reason : ''), doc: window.__visionaiDoc}
+    return v ? {d: v.duration, rs: v.readyState, t: v.currentTime, ad: !!mp?.classList.contains('ad-showing'), routed: !!window.__visionaiSrcs?.get(v), routeError: window.__visionaiRouteError ?? null,
+      doc: window.__visionaiDoc, title: vd.title, channel: vd.author, docTitle: document.title, player: !!mp?.getAvailableQualityLevels,
+      loggedIn: window.ytcfg?.data_?.LOGGED_IN === true, premium: /PREMIUM/i.test(JSON.stringify(window.ytInitialData?.topbar?.desktopTopbarRenderer?.logo ?? {}))} : {none: true, doc: window.__visionaiDoc}
   },
   setup: async ({rate, base, N, hop, worklet}) => {
     const mp = document.querySelector('#movie_player'), v = mp?.querySelector('video') ?? document.querySelector('video')
     if (!v || !mp) throw Error('no YouTube player')
-    window.__mapitRoute(v)
-    const src = window.__mapitSrcs.get(v), ac = window.__mapitAC
-    if (!src || !ac) throw Error('could not route the video into Web Audio (' + (window.__mapitRouteError ?? 'unknown') + ')')
+    window.__visionaiRoute(v)
+    const src = window.__visionaiSrcs.get(v), ac = window.__visionaiAC
+    if (!src || !ac) throw Error('could not route the video into Web Audio (' + (window.__visionaiRouteError ?? 'unknown') + ')')
     v.pause()
     // the lowest video quality (only the sound matters; the audio stream is the same at every video quality).
     // Set before the rate: YouTube drops a fast rate when a quality is too heavy for it.
@@ -193,7 +193,7 @@ const PAGE = {
     if (mp.getDrcState?.() === 0 && mp.getDrcUserPreference?.() !== 0) mp.setDrcUserPreference(0)
     note.stableVolume = mp.getDrcState?.() === 0 ? (mp.getDrcUserPreference() === 0 ? 'off' : 'on') : 'n/a'
     await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([worklet], {type: 'text/javascript'})))
-    const node = new AudioWorkletNode(ac, 'mapit-features', {numberOfInputs: 1, numberOfOutputs: 0, processorOptions: {base, N, hop}})
+    const node = new AudioWorkletNode(ac, 'visionai-features', {numberOfInputs: 1, numberOfOutputs: 0, processorOptions: {base, N, hop}})
     src.connect(node)
     const rows = [], pairs = []
     node.port.onmessage = e => { for (const r of e.data) rows.push(r) }
@@ -206,10 +206,10 @@ const PAGE = {
         o.contextTime + (now - o.performanceTime) / 1000, ac.outputLatency, ac.baseLatency])
     }
     for (const ev of ['timeupdate', 'playing', 'waiting', 'pause', 'play', 'seeking', 'seeked', 'ratechange', 'volumechange', 'stalled']) v.addEventListener(ev, () => pair(ev))
-    v.addEventListener('ended', () => { window.__mapitEnded = true; pair('ended'); node.port.postMessage('flush') })
-    window.__mapitTake = () => { node.port.postMessage('flush'); pair('poll'); return {rows: rows.splice(0), pairs: pairs.splice(0)} }
-    window.__mapitStop = why => {
-      window.__mapitStopped = why ?? 'done'
+    v.addEventListener('ended', () => { window.__visionaiEnded = true; pair('ended'); node.port.postMessage('flush') })
+    window.__visionaiTake = () => { node.port.postMessage('flush'); pair('poll'); return {rows: rows.splice(0), pairs: pairs.splice(0)} }
+    window.__visionaiStop = why => {
+      window.__visionaiStopped = why ?? 'done'
       try { v.pause() } catch {}
       try { mp.mute() } catch {}
       v.muted = true
@@ -220,27 +220,27 @@ const PAGE = {
     mp.setPlaybackRate(rate); if (v.playbackRate !== rate) v.playbackRate = rate
     mp.unMute(); mp.setVolume(100); v.muted = false                  // the signal must reach the graph (still silent)
     v.currentTime = 0
-    window.__mapitBeat = Date.now(); window.__mapitPass = true; window.__mapitEnded = false
+    window.__visionaiBeat = Date.now(); window.__visionaiPass = true; window.__visionaiEnded = false
     await ac.resume()
     await v.play()
     Object.assign(note, {rate: v.playbackRate, graphRate: ac.sampleRate, audio: ac.state, pitch: v.preservesPitch})
     return note
   },
   poll: rate => {
-    window.__mapitBeat = Date.now()
+    window.__visionaiBeat = Date.now()
     const mp = document.querySelector('#movie_player'), v = mp?.querySelector('video') ?? document.querySelector('video')
-    if (!window.__mapitPass || !v) return {pass: false}
+    if (!window.__visionaiPass || !v) return {pass: false}
     const fixes = []
-    const ended = v.ended || !!window.__mapitEnded || v.currentTime >= v.duration - .05
-    if (!window.__mapitStopped && !ended) {
+    const ended = v.ended || !!window.__visionaiEnded || v.currentTime >= v.duration - .05
+    if (!window.__visionaiStopped && !ended) {
       if (v.playbackRate !== rate) { mp.setPlaybackRate(rate); if (v.playbackRate !== rate) v.playbackRate = rate; fixes.push('rate') }
       if (v.muted || v.volume === 0) { mp.unMute(); mp.setVolume(100); v.muted = false; fixes.push('unmute') }
       if (v.paused && !mp.classList.contains('ad-showing')) { v.play().catch(() => {}); fixes.push('play') }
     }
-    const got = window.__mapitTake()
-    return {pass: true, stopped: window.__mapitStopped ?? null, t: v.currentTime, d: v.duration, ended, rs: v.readyState, ad: !!mp.classList.contains('ad-showing'), fixes, ...got}
+    const got = window.__visionaiTake()
+    return {pass: true, stopped: window.__visionaiStopped ?? null, t: v.currentTime, d: v.duration, ended, rs: v.readyState, ad: !!mp.classList.contains('ad-showing'), fixes, ...got}
   },
-  stop: () => { window.__mapitStop?.('done') },
+  stop: () => { window.__visionaiStop?.('done') },
 }
 const call = (fn, arg) => `(${fn})(${JSON.stringify(arg ?? null)})`
 
@@ -432,7 +432,7 @@ const cdp = await CDP.connect(CDP_URL)
 // tabs left by an earlier run that died (its pid is gone): close them, then forget its list
 const leftover = new Set(analysisTabs().filter(t => !t.alive).map(t => t.targetId))
 for (const t of (await cdp.send('Target.getTargets')).targetInfos) {
-  const m = t.type === 'page' && t.url.match(/mapit=analyze-(\d+)/)
+  const m = t.type === 'page' && t.url.match(/visionai=analyze-(\d+)/)
   if ((m && !alive(Number(m[1]))) || leftover.has(t.targetId)) await cdp.send('Target.closeTarget', {targetId: t.targetId}).catch(() => {})
 }
 for (const pid of new Set(analysisTabs().filter(t => !t.alive).map(t => t.pid))) dropAnalysisList(pid)

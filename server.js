@@ -97,7 +97,7 @@ async function serve(req, res, lan) {
     }
   }
   if (get && path === '/status') return send(200, summary(lan))
-  if (req.headers['x-map-it'] !== '1') return deny()
+  if (req.headers['x-vision-ai'] !== '1') return deny()
   if (!lan && get && path === '/pair') return send(200, phone ? {url:phone.url, qr:phone.qr} : {})
   if (req.method !== 'POST' || path !== '/command') return send(404, {error:'Unknown route'})
   try {

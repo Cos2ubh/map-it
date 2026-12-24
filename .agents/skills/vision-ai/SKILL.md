@@ -1,9 +1,9 @@
 ---
-name: map-it
+name: vision-ai
 description: Use when someone asks for projection mapping, including a simple request like “Let’s do mapping” in any language. Operate the projector and webcam, measure real objects, design an original audiovisual performance and check it on the physical scene.
 ---
 
-# map-it
+# vision.ai
 
 Treat a general request as a request for the finished performance. Run the tools yourself from the folder containing `package.json`. Use the user's language, give brief progress updates and handle technical decisions without handing a checklist to the user. Both a real webcam and projector are required. If blocked, pursue [diagnostics](references/troubleshooting.md) and ask only for the specific physical or permission step that remains.
 

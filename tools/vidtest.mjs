@@ -1,4 +1,4 @@
-// In the output tab: open the Brio into an off-DOM <video> (like map-it does) and report
+// In the output tab: open the Brio into an off-DOM <video> (like vision.ai does) and report
 // whether play() resolves and requestVideoFrameCallback fires. Doesn't reload the page.
 import {createRequire} from 'node:module'
 const require = createRequire(new URL('../package.json', import.meta.url))

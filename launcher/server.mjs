@@ -1,4 +1,4 @@
-// map-it show launcher: a local page that lists the shows in shows/ and plays one on the projector.
+// vision.ai show launcher: a local page that lists the shows in shows/ and plays one on the projector.
 // Play always runs the library code on the newest approved scan: it copies the show into show/
 // (tools/use-show.mjs), reloads the bench output so it rebuilds against scene/, moves it fullscreen
 // onto the projector and starts it. YouTube shows play in the launcher page itself through YouTube's
@@ -93,7 +93,7 @@ async function benchStatus() {
 }
 async function command(action, extra = {}) {
   const res = await fetch(BENCH + '/command', {method: 'POST', signal: AbortSignal.timeout(35000),
-    headers: {'X-Map-It': '1', 'Content-Type': 'application/json'}, body: JSON.stringify({action, ...extra})})
+    headers: {'X-Vision-AI': '1', 'Content-Type': 'application/json'}, body: JSON.stringify({action, ...extra})})
   const body = await res.json().catch(() => ({}))
   if (!res.ok) throw Error(body.error ?? action + ' failed')
   return body
@@ -650,7 +650,7 @@ server.on('error', error => {
   setTimeout(() => process.exit(0), 500)
 })
 server.listen(PORT, '127.0.0.1', () => {
-  log('map-it shows on http://' + HOST + '/  (Ctrl+C or close this window to stop)')
+  log('vision.ai shows on http://' + HOST + '/  (Ctrl+C or close this window to stop)')
   library()
   openPage()
 })

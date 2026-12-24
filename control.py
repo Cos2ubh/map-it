@@ -21,7 +21,7 @@ def scene_data(name):
 def command(action="status", **options):
     body = None if action == "status" else json.dumps(dict(action=action, **options)).encode()
     url = ROOT + ("/status" if body is None else "/command")
-    req = Request(url, data=body, headers={"X-Map-It": "1", "Content-Type": "application/json"})
+    req = Request(url, data=body, headers={"X-Vision-AI": "1", "Content-Type": "application/json"})
     try:
         with urlopen(req, timeout=35) as res:
             return res.read() if res.headers.get_content_type() == "image/png" else json.load(res)

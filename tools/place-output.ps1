@@ -1,4 +1,4 @@
-# Close any stale map-it output window, open a fresh one, move it onto the projector.
+# Close any stale vision.ai output window, open a fresh one, move it onto the projector.
 # Usage: pwsh -File place-output.ps1 [-X 1920] [-W 1280] [-H 720]
 param([int]$X = 1920, [int]$Y = 0, [int]$W = 1280, [int]$H = 720, [switch]$CloseOnly, [switch]$MoveOnly)
 
@@ -21,7 +21,7 @@ function Find-Output {
     if ([MapWin]::IsWindowVisible($h)) {
       $sb = New-Object System.Text.StringBuilder 256
       [void][MapWin]::GetWindowText($h, $sb, 256)
-      if ($sb.ToString() -like 'map-it*Output*') { $script:hits += $h }
+      if ($sb.ToString() -like 'vision.ai*Output*') { $script:hits += $h }
     }
     $true }, [IntPtr]::Zero) | Out-Null
   $script:hits

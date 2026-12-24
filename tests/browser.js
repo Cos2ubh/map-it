@@ -23,7 +23,7 @@ let browser, server
 const errors = []
 const status = async () => (await fetch(base+'/status')).json()
 async function command(action, value) {
-  const res = await fetch(base+'/command', {method:'POST', headers:{'X-Map-It':'1'},
+  const res = await fetch(base+'/command', {method:'POST', headers:{'X-Vision-AI':'1'},
     body:JSON.stringify({action,value})})
   assert.ok(res.ok, await res.text())
 }
@@ -91,7 +91,7 @@ try {
   await remote.setViewportSize({width:360,height:720})
   await remote.goto(base+'/remote')
   await remote.getByText('Empty stage').waitFor()
-  if (process.env.MAP_IT_PREVIEW) await remote.screenshot({path:join(process.env.MAP_IT_PREVIEW,'empty.png')})
+  if (process.env.VISION_AI_PREVIEW) await remote.screenshot({path:join(process.env.VISION_AI_PREVIEW,'empty.png')})
   assert.ok(await remote.locator('#play').isDisabled())
   assert.ok(await remote.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   const black = await out.screenshot()
@@ -155,7 +155,7 @@ try {
     await until(async () => (await status())[id==='seek'?'time':id] === value)
   }
   await set('seek',1)
-  if (process.env.MAP_IT_PREVIEW) await remote.screenshot({path:join(process.env.MAP_IT_PREVIEW,'remote.png')})
+  if (process.env.VISION_AI_PREVIEW) await remote.screenshot({path:join(process.env.VISION_AI_PREVIEW,'remote.png')})
   const lit = await out.screenshot()
   assert.notDeepEqual(lit,black)
   writeFileSync(tmp('lit.png'),lit)

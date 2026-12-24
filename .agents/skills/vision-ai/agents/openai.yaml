@@ -1,0 +1,4 @@
+interface:
+  display_name: "vision.ai"
+  short_description: "Create a room-specific show with a webcam and projector"
+  default_prompt: "Use $vision-ai to make a projection mapping show in my room."

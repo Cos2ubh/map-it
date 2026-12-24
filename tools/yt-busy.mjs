@@ -29,8 +29,8 @@ export function releaseTab() {
 // the launcher, ytsync, yt.mjs and playlist.mjs skip them (isAnalysisPage), and the analysis never touches any
 // other tab. Two marks: the DevTools target id, listed in .run/analysis-tabs/<pid>.json from the moment the tab
 // is created until it is closed (a crashed run's list stays until the next run closes its tabs), and
-// "mapit=analyze" in the URL, which YouTube strips while loading and the tab puts back within ~0.1 s.
-export const ANALYSIS_MARK = 'mapit=analyze'
+// "visionai=analyze" in the URL, which YouTube strips while loading and the tab puts back within ~0.1 s.
+export const ANALYSIS_MARK = 'visionai=analyze'
 export const TABS_DIR = path.join(root, '.run', 'analysis-tabs')
 export const isAnalysisTab = url => String(url).includes(ANALYSIS_MARK)
 const tabsFile = (pid = process.pid) => path.join(TABS_DIR, pid + '.json')
