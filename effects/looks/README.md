@@ -60,7 +60,7 @@ export default (song, drums, opts) => runLook(song, drums, opts, SPEC)
 - `name`: the look's name. `palette`: `{role: '#hex', ...}`. `roles`: the 3 palette keys `--colors a,b,c` replaces, in order
   (the first is the accent). `text: s => s.toUpperCase()` (the sign's case). `top4`: a stage.js top4 style (glow, diya,
   spark, beacon, lovers, neon, glitter, arcade). `solos`: the object-solo pool, best first (stage.js names: wall1, slab,
-  block2, ps, wall5, wall3, wall4, wall2, block3, seats, ledges, top1, top4, glass, top2). `stageColors: P => [3]`.
+  block2, block1, wall5, wall3, wall4, wall2, block3, seats, ledges, top1, top4, top3, top2). `stageColors: P => [3]`.
 - `scenes: {intro, verse, build, drop, peak, breakdown, outro}`: each is `(ctx, sec) => void` and adds cues for one section.
   Missing kinds fall back (peak -> drop, outro -> breakdown, build/breakdown/intro -> verse).
   `sec` = `{kind, from, to, len, energy, rel (0..1 within this song), head, tail, kicks, vocal, n (1st, 2nd... of its kind), i,
@@ -103,7 +103,7 @@ export default (song, drums, opts) => runLook(song, drums, opts, SPEC)
   the room's cues of the effects the hero solo uses out of its window; `serial(cues, fx, rank)` makes one effect play one cue
   at a time (higher rank keeps its time); `CLOCKED` / `CLOCKED_ALL` (effects whose picture depends on the cue's own clock:
   never merged). `capCues(cues, S)` is runLook's last pass for EVERY look: only when a show is over 130 cues, it merges (never
-  across a parts window) and then drops phrase hits, strobes, cues under 1.2 s and wall/wood decoration, never solo cues, the
+  across a parts window) and then drops phrase hits, strobes, cues under 1.2 s and wall/furniture decoration, never solo cues, the
   block1/block2 safety net, the drop hits or the heroes. The looks stay under 130 on their own (checked on 285 and 305 s
   songs); merge-parts warns when parts push a show over 130.
 
@@ -112,14 +112,14 @@ export default (song, drums, opts) => runLook(song, drums, opts, SPEC)
   solid pill). params `{width, y, x, mode}` (width = fraction of the surface, y = centre, 0 top). Modes: 0 chrome (a mirror
   gradient in the letters, C1 sky / C2 ground, a gliding glint, a thin C0 rim and glow), 1 neon (white-hot C0 core, C0/C1
   bloom, the odd buzz), 2 punch (neon that kicks bigger and brighter), 3 outline (hollow C0 letters). The letters buzz on
-  one by one when the cue starts. On the wall1 keep y <= .6 (the seats back hides its lower right).
+  one by one when the cue starts. On the wall1 keep y <= .6 (the seats hide its lower right).
 
 ## Rules every look keeps (the owner's)
 - **The 20 s hero-only solo** (everything else black) and **2-3 blocks of 5 s object solos** (the stage layer): runLook places
   both from the analysis; the look only styles them.
 - **The block1 and the block2 are always animated** (except in solos, stops and the silent tail): light them in every scene;
   `fill` is only the safety net.
-- **The wall1 and the slab are the heroes**: each scene gives both their own strong effect. The slab is black glossy: use bright,
+- **The wall1 and the slab are the heroes**: each scene gives both their own strong effect. The slab is dark: use bright,
   saturated, high-contrast light on it.
 - Its own words as a `sign`; personal and modern; mostly black space and line light, one accent. Never "dance video" or "baraat"
   lights (no rainbow washes, no everything-flashing). White in a palette blows out big fills.
@@ -166,10 +166,10 @@ launcher's warm-up caches compiled shows, so Play is 1-2 s either way.
 
 ### chrome-club (No Broke Boys' language)
 Black space, chrome type, one acid accent.
-- **intro**: a laser sweep finds the room and leaves its wireframe; the words surface in sliced chrome; marquee bulbs on the
-  slab bezel and the block1; the block2 a level meter. (--kits cat: the cat draws itself on beside the hero.)
+- **intro**: a laser sweep finds the room and leaves its wireframe; the words surface in sliced chrome; marquee bulbs round the
+  slab and the block1; the block2 a level meter. (--kits cat: the cat draws itself on beside the hero.)
 - **verse**: the words as a chrome ticker, then sliced on the snare (alternate 8-bar phrases); the slab an LED wall of slow
-  dots; marquee round the slab wall and the block1; the wall5 a meter; LED strips scanning the side walls and the block2.
+  dots; marquee round the wall3 and the block1; the wall5 a meter; LED strips scanning the side walls and the block2.
 - **build**: light climbs every wall and object; the LED wall runs hot; the words stamp in; a strobe on the last bar.
 - **drop**: a lime hit on the architecture and the wall1 breaks like dark glass; LED strips stacking on the kick; the slab
   a lime LED wall of the bands; marquee racing; lime edges on the ledges and block3; every 8 bars the wall1 changes
@@ -183,14 +183,14 @@ Black space, chrome type, one acid accent.
 Night water and sodium light, shot like a film. A tide timeline (`recipe.tide`, `recipe.vessel`) rises and falls with the song.
 - **intro**: a sodium streetlamp strikes up red and warms to amber over the wall1; a thin line of water on the floor; the slab
   a window onto a calm night sea; the words typed on the voice.
-- **verse**: the water creeps up; caustics on the low wood, the block1 and the block2; the words typed again every other
+- **verse**: the water creeps up; caustics on the low surfaces, the block1 and the block2; the words typed again every other
   phrase; dust drifting in the light up the side walls. (--kits dancers: one dancer of light on the wall1.)
-- **build**: rain on the window wall and the wall1; the tide rises toward the floor line; the sea gets up; light climbs.
+- **build**: rain on the side walls and the wall1; the tide rises toward the floor line; the sea gets up; light climbs.
 - **drop**: a wave of light rushes out of the hero and a warm leak burns across the room; the water at the floor line (a
   surge every 8 bars); light thrown up every wall; dust; the slab a rough sea; the wall1 alternates the words flashing on
   the vocal chops and a rose aurora. Peaks: the same (--kits dancers: the whole room dances).
-- **breakdown** (low tide): the water drains back; rain on the window wall; the streetlamp alone over the words.
-- **hero**: lit glass with its own water all night; the solo: the tide in a hero, filling from empty to the brim with
+- **breakdown** (low tide): the water drains back; rain on the side walls; the streetlamp alone over the words.
+- **hero**: a vessel of light with its own water all night; the solo: the tide in that vessel, filling from empty to the brim with
   light shafts and bubbles (--kits dancers: a dancer inside). Stops: only the hero's water glows. Callback: the highest tide.
 
 ### stadium-laser (More Than You Know's language)
@@ -212,8 +212,8 @@ Ice white and blue, amber only at the peaks.
 ### glam-pink, neon-noir, sunlit
 Per-section notes are at the top of each file (`glam-pink.mjs`, `neon-noir.mjs`, `sunlit.mjs`), written by their author:
 - **glam-pink** (Pink Lips' world): the glam girl on the slab, lipstick kisses stamping and raining over the room, the words in
-  pink chrome, holographic gloss on the wood, pink moving heads, gold glitter; the solo is a glossy light hero filling
-  with pink light; callback: she blows the kiss again.
+  pink chrome, holographic gloss on the ledges, pink moving heads, gold glitter; the solo is the hero filling with glossy
+  pink light; callback: she blows the kiss again.
 - **neon-noir**: a night city through a wet window: rain on the glass, a red neon sign behind it, searchlights in haze, a
   tail-light tunnel on the slab, glitch only as punctuation, lightning on every drop; the solo: rain inside the hero, its red
   neon outline, red light filling it; callback: the sign dies and buzzes back on.

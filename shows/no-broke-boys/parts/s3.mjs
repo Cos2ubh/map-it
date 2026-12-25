@@ -2,14 +2,14 @@
 // See .run/brief_sections.md and merge-parts.mjs. Only the show's own effects plus chase/eq/pulse/strobe (no new effects);
 // every effect keeps one slot (cues of the same effect never overlap), so the compile doesn't grow.
 //   117.27 the stop: the cat alone in the dark lowers its shades, winks on the held vocal
-//   119.21 kicks back: NO / BROKE / BOYS stamp in a beat at a time, the left wall's lines climb in with the kick roll,
+//   119.21 kicks back: NO / BROKE / BOYS stamp in a beat at a time, the wall2's lines climb in with the kick roll,
 //          the cat nods, then pushes its shades back up (122.3) just before the drop
 //   122.88 DROP 2, the card: the cat flashes a black card in its paw, the big card flips every beat on the wall1,
-//          a kick meter on the left wall, dashes up the wall4, the equaliser in the wall5, a marquee round the slab wall
+//          a kick meter on the wall2, dashes up the wall4, the equaliser in the wall5, a marquee round the slab wall
 //   132.42 the two-beat breath (the bass drops out): only the cat flexing its card and the hero
 //   133.40 the slam back: the cat hops and raises the roof, one huge word a beat; the walls turn (upright lines)
 //   147.15 the vocal break: black space, the phrase in chrome, the cat vogues; 149.24 the kick roll: the cat winds up,
-//          the left wall's meter fades in on the roll, the hero charges with lime in six beats, the words glitch harder
+//          the wall2's meter fades in on the roll, the hero charges with lime in six beats, the words glitch harder
 //          on the snare roll (no wall1 strobe: a flat flicker read cheap)
 //   152.18 THE LAST DROP: the ticker wall of type, everything on, the full hero flashing on every kick
 //   159.51 the last bar: NO / BROKE / BOYS stamped one a beat, the walls strobe on the snare roll
@@ -29,8 +29,8 @@ export default function part(base, {from, to, song}) {
   const type = (mode, a, z, params = {}, extra = {}) => cue('nbb_type', ['wall1'], a, z, {params: {mode, y: .5, size: .86, ...params}, colors: TYPE, ...extra})
   const flash = (t, amount = 1.4) => cue('pulse', ['wall2', 'wall4', 'wall3', 'wall5', 'ledge1', 'ledge2'], t, t + .5, {params: {amount}, colors: [LIME, LIME, LIME], fadeIn: .01, fadeOut: .35})   // lime only: a silver flash read as a grey room light
   const strip = (on, a, z, params, extra = {}) => cue('nbb_strips', [on], a, z, {params: {width: 1.6, ...params}, colors: WALL, ...extra})
-  // the drop's walls: kick meter on the left wall, dashes up the wall4, the equaliser in the wall5, a marquee (+ chrome trim
-  // optional; off: the sheen read as grey slabs on the ledges, black reads cleaner)
+  // the drop's walls: kick meter on the wall2, dashes up the wall4, the equaliser in the wall5, a marquee (+ chrome trim
+  // optional; off: the sheen read as flat grey on the ledges, black reads cleaner)
   const walls = (a, z, {left = {lines: 18, vertical: 0, mode: 0}, wall4 = {lines: 3, vertical: 1, mode: 1, width: 1.8}, chase = .8, chrome = 0, fi = .02, fo = .1} = {}) => {
     strip('wall2', a, z, left, {fadeIn: fi, fadeOut: fo})
     strip('wall4', a, z, wall4, {fadeIn: fi, fadeOut: fo})
@@ -50,7 +50,7 @@ export default function part(base, {from, to, song}) {
   cue('nbb_hero', ['hero'], END, 170.6, {params: {mode: 1, seconds: 4.4}, colors: [LIME, CHROME, CHROME], intensity: .85, fadeIn: .02, fadeOut: 4})
 
   // THE CAT'S MOMENT 117.27-122.88: alone in the dark; shades down and a wink on the held vocal, nods on the kicks,
-  // shades back up before the drop. The words stamp in with the kicks, the left wall's lines climb in over the roll.
+  // shades back up before the drop. The words stamp in with the kicks, the wall2's lines climb in over the roll.
   cat(7, MOMENT, DROP, {solo: true, fadeIn: .02, fadeOut: .02})
   type(0, KICKS, DROP, {beat: off(258)}, {solo: true, fadeIn: .02, fadeOut: .02})
   strip('wall2', KICKS, DROP, {lines: 18, vertical: 0, mode: 0}, {solo: true, fadeIn: 3.4, fadeOut: .02})

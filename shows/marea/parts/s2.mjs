@@ -1,9 +1,9 @@
 // Section s2 of marea: 111.73-199.85 s. See .run/brief_sections.md and merge-parts.mjs.
 // THE HOOK 111.73: the words flash on the vocal chops on clean black; water light thrown up from the tide shivers
 //   behind the crowd on every chop and kick (it replaces the draft's aurora, which read as stage-light bars over the words).
-// THE HERO 143.2-163.2 (the 20 s solo, untouched in time): she dances alone in a hero of lit glass, a cold rim,
+// THE HERO 143.2-163.2 (the 20 s solo, untouched in time): she dances alone in a vessel of light, a cold rim,
 //   glints, light shafts falling from the meniscus, the water rising in one swell per phrase.
-// OVERFLOW 163.2: the glass brims; caustics climb the walls and water light rises up the wall1 with the tide, under
+// OVERFLOW 163.2: the vessel brims; caustics climb the walls and water light rises up the wall1 with the tide, under
 //   the words typed once more on black.
 // THE SPILL 172.6: one wave of water light out of the hero, dancers on every surface as it reaches them; then the
 //   room lives under the sea's light, a new move every phrase, and a second, warmer wave on the 190.3 phrase.
@@ -42,7 +42,7 @@ export default function part(base, {from, to, song, drums, owned}) {
   // the room under the sea's light once the wave has passed
   add('marea_s2_shimmer', ['wall1', 'wall2', 'wall4', 'wall3', 'ledge1', 'ledge2'], PH[7], PH[10],
     {params: {reach: 230, speed: .9, amount: 1}, colors: WATER, fadeIn: 2.5, fadeOut: 1.6})
-  // a second, warmer wave out of the hero on the 190.3 phrase; the glass flashes as it leaves
+  // a second, warmer wave out of the hero on the 190.3 phrase; the vessel flashes as it leaves
   add('marea_surge', 'all', PH[9], PH[9] + 4, {src: 'hero', params: {speed: 820, width: 18, fade: 1.6}, colors: ['#ff8a3d', '#ffa53a', '#ffe0b0'], intensity: .8, fadeIn: .02, fadeOut: .6})
   add('marea_s2_glass', ['hero'], PH[9] - .4, PH[9] + 2.5, {params: {amount: 1.6}, colors: TOP3, fadeIn: .3, fadeOut: 1.2})
   // (the draft's light leak on the 199.85 swell is dropped: it washed the wall3 in a flat maroon)

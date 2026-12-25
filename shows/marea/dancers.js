@@ -4,7 +4,7 @@
 //
 // The CPU poses six people ("tracks") each frame and sends their joints to the shader (fx.js, marea_dancer),
 // which draws every dancer on every stage from those six. Stages are rows of dancers standing on a floor
-// line somewhere in the room (the wall1 above the seats back, the block3, the seats, the hero...), found
+// line somewhere in the room (the wall1 above the top of the seats, the block3, the seats, the hero...), found
 // by name in the layout at bundle time, so a rescan moves them with the room.
 import * as T from 'three'
 import {musicDrivers, smooth} from '../effects/core.js'
@@ -139,7 +139,7 @@ export function findStages(layout) {
   if (bo) put('hero', bo, bo.y1 - 7, (bo.y1 - bo.y0) * .64, 1)
   const cu = by.wall1 ?? by.door
   if (cu) {
-    // the dancers stand on the line of the seats back when it's in front of the wall1: the waterline
+    // the dancers stand on the top line of seat2 / seat3 where it's in front of the wall1: the waterline
     const back = [by.seat2, by.seat3].filter(b => b && overlap(cu, b) > .3).map(b => b.y0)
     const floor = back.length ? Math.min(...back) - 2 : cu.y1 - 12
     const H = Math.min(400, (floor - cu.y0) * .66)

@@ -62,9 +62,9 @@ for (let bar = 0; bar < 120; bar++) {
 add(SECTIONS.build[0] * BAR, 8 * BAR, 0, .22, 'swell')
 SCAN_ORDER.forEach((_, i) => add((8 + i * .7) * BAR, .08, D4 + 36 - (i % 3) * 5, .05, 'blip', ((i % 3) - 1) * .5))
 IMPACTS.forEach(bar => add(bar * BAR, 1, 0, .8, 'impact'))
-// Glass: a bright clink as the hero detonates, shimmering partials around it
+// Burst: a bright chime as the hero detonates, shimmering partials around it
 ;[0, 7, 12, 19, 24].forEach((iv, i) => add(72 * BAR + i * .03, 1.5, D4 + 31 + iv, .09 - i * .012, 'bell', (i % 2 ? .6 : -.6)))
-// Hero charging during the build: rising glassy blips
+// Hero charging during the build: rising bright blips
 for (let i = 0; i < 32; i++) add((64 + i / 4) * BAR, .05, D4 + 24 + Math.floor(i / 2), .03 + i * .0015, 'blip', (i % 2 ? .3 : -.3))
 add(118 * BAR, 3, D4 + 24, .12, 'bell'); add(118 * BAR, 3, D4 + 12, .07, 'bell')
 notes.sort((a, b) => a.t - b.t)

@@ -7,7 +7,7 @@ import {readFileSync} from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 
-// the wall1's horizon = the line its dancers stand on (the seats back), read from the scan like dancers.js does
+// the wall1's horizon = the line its dancers stand on (the top of the seats), read from the scan like dancers.js does
 function horizon() {
   try {
     const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
@@ -54,7 +54,7 @@ export default function part(base, {from, to, song, drums, owned}) {
   cue('caustics', ['wall3', 'block3', 'wall5', 'ledge1', 'ledge2'], G3, SOLOS, {params: {scale: 1.1, speed: .7}, colors: DEEP, intensity: .55, fadeIn: .25, fadeOut: .4})
   cue('marea_leak', ['wall2', 'wall4'], ROOM2, SOLOS, {params: {mode: 2, x: .6, size: 30}, colors: DUST, fadeIn: 1.5, fadeOut: .4})
 
-  // one beat of the hero alone after the solos: the glass lights up full before everyone comes back
+  // one beat of the hero alone after the solos: the vessel lights up full before everyone comes back
   cue('marea_s2_glass', ['hero'], at(507), FINALE, {params: {amount: 2}, colors: ['#ffd9a0', '#ffa53a', '#fff1d6'], solo: true, fadeIn: .05, fadeOut: .05})
 
   // EVERYONE 248.8: the hero overflows again, a rose wave runs out of it, the sun rises behind the crowd

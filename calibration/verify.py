@@ -85,7 +85,7 @@ def verify(series, folder):
         raise ValueError("Saved layout and camera scan have different projector sizes")
     plan["projector"] = size
     support = measured_support(scan)
-    # Specular objects (a dark face) decode only in speckles. A surface marked
+    # Specular objects (mirror-like finishes) decode only in speckles. A surface marked
     # "fillSupport" trusts its traced outline instead; check its placement with a lit-only photo.
     for part in plan["surfaces"]:
         if part.get("fillSupport"):

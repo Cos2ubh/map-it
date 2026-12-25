@@ -384,7 +384,7 @@ export function capCues(cues, S, cap = CAP) {
     c => c.fx === 'strobe',
     c => c.to - c.from < 1.2,
     c => (c.intensity ?? 1) < .5 && on(c).every(n => DECOR.has(n)),
-    c => on(c).every(n => DECOR.has(n)),                             // decoration on the walls and the wood
+    c => on(c).every(n => DECOR.has(n)),                             // decoration on the walls and the furniture
   ], {cap, clocked: CLOCKED_ALL, keep, cuts: S.windows.map(w => w.from)})   // never merged across a parts window
   return cues
 }

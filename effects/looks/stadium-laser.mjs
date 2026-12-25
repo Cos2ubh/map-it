@@ -1,7 +1,7 @@
 // stadium-laser: stadium architecture of light in a room (the language of "More Than You Know"). Clean ice white
-// and blue, one warm accent (amber) only at the peaks. A laser finds the room and writes the words along the slab wall;
+// and blue, one warm accent (amber) only at the peaks. A laser finds the room and writes the words along the wall3;
 // the wall1 is a hall of arches you fly through, an arch a beat; the slab an LED screen; tungsten blinders slam on the
-// wall4, the left wall and the block2; moving heads sweep through haze, a laser fan fires out of the hero.
+// wall4, the wall2 and the block2; moving heads sweep through haze, a laser fan fires out of the hero.
 // For: big-room / progressive house, festival anthems, anything with a huge drop. Read effects/looks/README.md.
 // Kits: blinder, laser-type, prism (the hall of arches only); library fallbacks otherwise.
 // Signature kit, only with --kits prism: the floating wireframe prism on the wall1 (drawn by a laser out of the hero in
@@ -26,7 +26,7 @@ const SPEC = {
   hero({cue, P}, a, z) { cue('outline', ['hero'], a, z, {params: {width: 2, kick: .8}, colors: [P.ice, P.haze, P.ice], intensity: .7, fadeIn: 2, fadeOut: .05}) },
 
   // THE HERO SOLO: a laser line scans it and leaves its outline; a spinning double helix of ice light (or, with --kits
-  // prism, a tiny prism drawn inside it by a laser out of its own neck); a cold key light circles the glass; the last
+  // prism, a tiny prism drawn inside it by a laser out of its own top); a cold key light circles it; the last
   // bars it fills with light, cold to amber, stuttering into the peak
   heroSolo(ctx, a, z) {
     const {cue, P, beat} = ctx, solo = (fx, from, to, x) => cue(fx, ['hero'], from, to, {solo: true, ...x})
@@ -40,7 +40,7 @@ const SPEC = {
   },
 
   scenes: {
-    // six points of light, then a laser scans the room and leaves its wireframe; the words are written along the slab wall
+    // six points of light, then a laser scans the room and leaves its wireframe; the words are written along the wall3
     intro(ctx, s) {
       const {cue, P, beat} = ctx
       cue('scan', 'all', Math.min(s.from + 1, beat(s.from, 4)), Math.min(s.to, s.from + 1 + Math.max(6, s.len * .7)), {params: {seconds: Math.min(4.5, s.len * .45), grid: 6}, colors: [P.ice, P.deep, P.deep], intensity: .8, fadeIn: .05, fadeOut: 1})
@@ -50,7 +50,7 @@ const SPEC = {
       prism(ctx, s.from, s.to, {spin: .35, build: 1e4})
     },
     // the architecture glows thin and cold, a cold key light sculpts the room, the hall drifts on the wall1, the words
-    // along the slab wall, the LED screen
+    // along the wall3, the LED screen
     verse(ctx, s) {
       const {cue, P} = ctx
       const FURN = ['block3', 'ledge1', 'ledge2', 'seat1', 'seat2', 'block1', 'block2']
@@ -125,7 +125,7 @@ const SPEC = {
   },
   // the stop before a drop: the room cuts to black, the hero's ice outline alone, brighter
   stop({cue, P}, a, b) { cue('outline', ['hero'], a, b, {solo: true, params: {width: 2.5, kick: 1}, colors: [P.ice, P.haze, P.ice], intensity: 1.3, fadeIn: .02, fadeOut: .02}) },
-  // after the music: the words along the slab wall glow on and go out
+  // after the music: the words along the wall3 glow on and go out
   // (unless words are already fading out with the music)
   ending(ctx, a) {
     if (!ctx.B.cues.some(c => (c.fx === 'kit_laser_type' || c.fx === 'look_type') && c.to > a - .5)) words(ctx, a - .5, a + 4, 'band', 2, {fadeOut: 2.5})

@@ -4,7 +4,7 @@
 //               It bobs on kicks, swishes on hats, hits poses on snares; cp.w picks the dance move (see NBB_MOVES).
 //   nbb_type    NO BROKE BOYS as kinetic chrome type: stamp, glitch slice, ticker rows, one huge word per beat.
 //   nbb_card    a black titanium card spinning in 3D: chrome rim, chip, the words embossed, a cat-head logo.
-//   nbb_hero  the hero in chrome; in its solo it charges up with acid lime, one notch a beat.
+//   nbb_hero    the hero in chrome; in its solo it charges up with acid lime, one notch a beat.
 // Contract as in effects/catalog.js: vec3 fx_<name>(Px p, int k); params cp[k], colours C0/C1/C2, cue clock cA[k].y.
 // Colours: C0 = the accent (lime), C1 = chrome (silver), C2 = a second tone (eyes, inner lines).
 

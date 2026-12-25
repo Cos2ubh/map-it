@@ -1,6 +1,6 @@
 // The girl on the slab (from "Pink Lips", pl_girl): a glam diva in neon line art, head to knees on the slab, dancing on
 // the beat grid, lip-syncing to the vocal, tossing her wind-machine hair, blowing kisses, posing under a spotlight.
-// She fills the box of whatever surface she's put on (made for "slab"; "slab2" works as a small screen).
+// She fills the box of whatever surface she's put on (made for "slab"; "slab2" works as a smaller stage).
 import {fx as PL} from './src/pl-girl.js'
 import {wrapFx} from './util.js'
 

@@ -59,7 +59,7 @@ export function compose({recipe, song, drums, features, layout, fx: own = {}}) {
   const cues = (recipe.cues ?? []).filter(c => FX[c.fx]).map(c => {
     const fx = FX[c.fx], on = resolve(c.on ?? fx.suits)
     const srcName = c.src ?? fx.source, sb = room[srcName]?.box
-    const src = !sb ? [W / 2, H / 2] : srcName === 'hero' ? [sb[0], sb[1] - sb[3]] : [sb[0], sb[1]]   // the hero's neck
+    const src = !sb ? [W / 2, H / 2] : srcName === 'hero' ? [sb[0], sb[1] - sb[3]] : [sb[0], sb[1]]   // the top of the hero
     const defaults = Object.values(fx.params), keys = Object.keys(fx.params)
     const params = keys.map((key, i) => c.params?.[key] ?? (Array.isArray(c.params) ? c.params[i] : undefined) ?? defaults[i])
     const colors = (c.colors ?? recipe.colors ?? ['#7dd3fc', '#a78bfa', '#f472b6']).slice(0, 3)

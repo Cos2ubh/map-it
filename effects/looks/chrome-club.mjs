@@ -1,6 +1,6 @@
 // chrome-club: a black-card chrome club (the language of "No Broke Boys"). Black space, chrome type, one acid accent.
-// The wall1 carries the words as kinetic liquid-chrome type; the slab is an LED wall; marquee bulbs run round the slab
-// wall and the block1; architectural LED strips on the side walls and the block2 stack up on the kick; the wall5 are a
+// The wall1 carries the words as kinetic liquid-chrome type; the slab is an LED wall; marquee bulbs run round the
+// wall3 and the block1; architectural LED strips on the side walls and the block2 stack up on the kick; the wall5 is a
 // level meter; the hero is chrome all night; every drop lands with the wall1 breaking like dark glass.
 // For: club / house / pop-EDM with a swagger, rap hooks, anything "expensive". Read effects/looks/README.md for the contract.
 // Kits: strips, chrome-type, chrome-hero (the language, used when they exist; library fallbacks otherwise).
@@ -80,7 +80,7 @@ const SPEC = {
       cat(ctx, 'intro', s.from + .4, s.to)
     },
     // the groove: chrome words (a ticker, then the phrase sliced on the snare), the slab an LED wall of slow dots, marquee
-    // round the slab wall and the block1, the wall5 a meter, LED strips scanning the side walls and the block2
+    // round the wall3 and the block1, the wall5 a meter, LED strips scanning the side walls and the block2
     verse(ctx, s) {
       const {cue, P} = ctx
       s.ph.forEach(([a, b], i) => {
@@ -102,7 +102,7 @@ const SPEC = {
       cat(ctx, 'windup', s.from, s.to)
     },
     // the drop: LED strips stacking on the kick, the slab a lime LED wall of the bands, the wall5 meter, the marquee racing
-    // round the slab wall and the block1, lime edges on the ledges and the block3; the wall1 changes every 8 bars (one huge
+    // round the wall3 and the block1, lime edges on the ledges and the block3; the wall1 changes every 8 bars (one huge
     // word a beat, an LED wall of dots under a small chrome headline, the words stamped on the beat over a snare strobe)
     drop(ctx, s) {
       const {cue, hit, P} = ctx

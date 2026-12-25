@@ -55,7 +55,7 @@ stretch of the song.
 | `waves` | A sea with a rolling waterline and foam crests. | wall1 | scale, speed, level |
 | `kaleido` | A turning kaleidoscope. | wall1, slab, wall3 | mirrors, speed |
 | `glass` | Stained glass: lead lines and cells that flash on the snare. | all | cell |
-| `jali` | A carved jali lattice whose stars glow in turn. | block3, ps, ledge1, ledge2 | cell, speed |
+| `jali` | A carved jali lattice whose stars glow in turn. | block3, block1, ledge1, ledge2 | cell, speed |
 | `veins` | Liquid gold running through the real texture (wall3 veins). | wall3, block3 | speed, amount |
 | `melt` | Heat haze: the room's own image wobbles. | all | amount |
 | `outline` | A neon line along every edge, pulsing on the beat. | all | width, kick |
@@ -81,7 +81,7 @@ stretch of the song.
 | `flame` | A flame burning inside the object (a diya in the hero). | hero | amount |
 | `fill` | The object fills up like a glass, one notch per beat. | hero, top2 | beats |
 | `helix` | A spinning double helix inside the object. | hero, wall4 | turns, speed |
-| `top4` | Wax top4 glowing from within, each flame flickering on its own. | top4 | amount, count |
+| `top4` | The top4 glowing from within, each flame flickering on its own. | top4 | amount, count |
 | `panels` | The door panels light up one by one on the beat (or at random), each with a glowing bevel. | door | perBeat, random, bevel |
 
 ### Modern (`modern.js`)

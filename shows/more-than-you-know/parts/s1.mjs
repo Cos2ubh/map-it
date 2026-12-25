@@ -12,7 +12,7 @@ export default function part(base, {from, to, song, drums, owned}) {
   const PRISM = {size: .72, anchor: 'wall1'}, BAND = {y: .148, width: .95, lines: 1}
   const WALLS = ['wall3', 'wall4', 'wall2', 'wall5', 'ledge1', 'ledge2', 'block3', 'block2']
   const DARK = ['wall4', 'wall2', 'ledge1', 'ledge2', 'block3', 'block2']
-  const HEADS = ['wall1', 'wall3', 'wall2', 'wall4', 'wall5', 'ledge1', 'ledge2', 'block3', 'block2', 'top3', 'block1']   // the moving heads: not the seats (white haze on fabric blows out)
+  const HEADS = ['wall1', 'wall3', 'wall2', 'wall4', 'wall5', 'ledge1', 'ledge2', 'block3', 'block2', 'top3', 'block1']   // the moving heads: not the seats (white haze on them blows out)
   const TOWERS = ['wall4', 'wall2', 'wall5', 'ledge1', 'ledge2', 'block2']
 
   // The prism's yaw is .6 + spin * X(t, beat) with X = .2 t + .16 beats (fx.js mtykPose), so any spin change

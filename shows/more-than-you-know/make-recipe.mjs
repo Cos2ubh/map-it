@@ -87,8 +87,8 @@ blinders(B(245), B(252), 1, {fadeIn: 1, fadeOut: .3})
 cue('keylight', ['furniture', 'walls', 'seats'], B(241), B(252), {params: {relief: 1.2, speed: .6, height: 420}, colors: WARMKEY, intensity: .7, fadeIn: 1.5, fadeOut: .3})
 
 // ---- THE HERO SOLO 133.63-153.64 (20 s, everything else black): a laser line scans the hero and leaves its
-// outline, a tiny Λ prism is drawn inside it by a laser out of its own neck and turns with the beat, a cold key
-// light circles the glass, and the hero fills with light, cold to amber, stuttering into the build ----
+// outline, a tiny Λ prism is drawn inside it by a laser out of its own top and turns with the beat, a cold key
+// light circles it, and the hero fills with light, cold to amber, stuttering into the build ----
 const S0 = B(272), S1 = +(S0 + 20).toFixed(3)
 const solo = (fx, from, to, extra) => cue(fx, ['hero'], from, to, {solo: true, ...extra})
 solo('scan', S0, S0 + 4, {params: {seconds: 2.5, grid: 5}, colors: ['#ffffff', '#5cc8ff', '#5cc8ff'], fadeOut: 1})

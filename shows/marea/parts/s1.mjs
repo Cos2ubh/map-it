@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import path from 'node:path'
 
-// where the drop falls: the streetlamp's head over the wall1 and the wall1 dancers' floor (the seats back), from
+// where the drop falls: the streetlamp's head over the wall1 and the wall1 dancers' floor (the top of the seats), from
 // the scan, the same rule dancers.js uses (re-run merge-parts after a rescan)
 function spots() {
   try {

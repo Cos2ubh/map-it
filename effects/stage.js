@@ -74,8 +74,8 @@ export function makeStage({song, drums = {}, F, plan, layout = __LAYOUT__}) {
 
   const panels = (byName.door?.panels ?? []).slice(0, 6)
 
-  // ---- the top4 (three electric top4 on the block2): geometry from the traced outline ----
-  // each top4 = a run of columns with a level top; [centre x, top y, half width, bottom y]
+  // ---- the top4 (three parts on the block2): geometry from the traced outline ----
+  // each part = a run of columns with a level top; [centre x, top y, half width, bottom y]
   const top4 = []
   if (byName.top4) {
     const pts = byName.top4.outline, xs = pts.map(p => p[0]), ys = pts.map(p => p[1])
@@ -91,7 +91,7 @@ export function makeStage({song, drums = {}, F, plan, layout = __LAYOUT__}) {
     let run = [0]
     const runs = []
     for (let i = 1; i <= top.length; i++) {
-      // a step between two top4 can be spread over 2 columns after rounding, so look 2 back too
+      // a step between two parts can be spread over 2 columns after rounding, so look 2 back too
       if (i < top.length && Math.abs(top[i] - top[i - 1]) < 7 && (run.length < 2 || Math.abs(top[i] - top[i - 2]) < 7)) { run.push(i); continue }
       if (run.length >= 10) runs.push(run)
       run = [i]
@@ -105,7 +105,7 @@ export function makeStage({song, drums = {}, F, plan, layout = __LAYOUT__}) {
   const CSTYLE = {glow: 0, diya: 1, spark: 2, beacon: 3, lovers: 4, neon: 5, glitter: 6, arcade: 7}
   const cplan = plan.top4 ?? {}
   const quiet = (plan.quiet ?? []).filter(q => Array.isArray(q) && q.length === 2)
-  const lightBeat = near(cplan.lightAt ?? 1)                 // the top4 light one by one from here
+  const lightBeat = near(cplan.lightAt ?? 1)                 // the top4 parts light one by one from here
   const songEnd = song.duration ?? plan.duration ?? 1e9
   const uniforms = {
     stMode: {value: 0}, stT: {value: 0}, stDur: {value: 1}, stP: {value: 0}, stSB: {value: 0}, stKind: {value: 0},
@@ -145,7 +145,7 @@ export function makeStage({song, drums = {}, F, plan, layout = __LAYOUT__}) {
     for (const [a, b] of quiet) on = Math.min(on, 1 - Math.min(1, Math.max(0, Math.min(t - a + .12, b + .12 - t) / .12)))
     u.stCdOn.value = on
     for (let k = 0; k < 3; k++) {
-      const tl = at(lightBeat + 2 * k)                       // one top4 every 2 beats
+      const tl = at(lightBeat + 2 * k)                       // one part every 2 beats
       u.stCdLit.value[k] = Math.min(1, Math.max(0, (t - tl) / .35))
     }
     u.stCdP.value = Math.min(1, Math.max(0, t / songEnd))
@@ -266,7 +266,7 @@ vec3 stSolo(int id, vec2 P, float edge) {
       c = stPal(float(pi) / n + sb * .07) * (.05 + lit) * (.55 + .45 * f.a) + vec3(1.) * exp(-d / 5.) * (.2 + .9 * lit);
     } else c = stPal(sb * .1 + .5) * (.04 + .3 * kick);
     c += vec3(1.) * rim * (.25 + .5 * beat);
-  } else if (k == 2) {                             // slab: marquee bulbs chasing round the bezel
+  } else if (k == 2) {                             // slab: marquee bulbs chasing round the edge
     vec2 qq = P - b.xy;
     float a = atan(qq.y, qq.x) / 6.28318 + .5, nb = 56.;
     float idx = floor(a * nb), cell = fract(a * nb);
@@ -276,7 +276,7 @@ vec3 stSolo(int id, vec2 P, float edge) {
     c = col * bulb * (.15 + 1.2 * on) + col * smoothstep(30., 10., edge) * (.05 + .25 * kick);
     float r = length(qq / b.zw);
     c += stPal(.35) * step(.5, stP) * smoothstep(30., 40., edge) * exp(-abs(r - (1. - kick) * 1.2) * 18.) * kick * .7;
-  } else if (k == 3) {                             // hero: it fills up with light, bubbles, the cap flashes
+  } else if (k == 3) {                             // hero: it fills up with light, bubbles, the top flashes
     float y = 1. - bp.y;
     float level = mix(.06, 1.02, stP) + .04 * sin(bp.x * 14. + stT * 7.) * (.5 + kick);
     float liquid = step(y, level);
@@ -284,7 +284,7 @@ vec3 stSolo(int id, vec2 P, float edge) {
     c = mix(stCol[0], stCol[1], clamp(y + .2 * sin(stT), 0., 1.)) * liquid * (.45 + .55 * beat)
       + vec3(1.) * bub * .7 + vec3(1.) * smoothstep(.015, 0., abs(y - level)) * liquid
       + vec3(1.) * smoothstep(.86, 1., y) * snare;
-  } else if (k == 4) {                             // block2: the cone pumps rings on every kick
+  } else if (k == 4) {                             // block2: a pulse pumps rings on every kick
     float r = length((P - b.xy) / max(b.w, 1.));
     c = stPal(.1) * smoothstep(.8, 0., r) * (.25 + .9 * kick) + vec3(1.) * exp(-abs(r - (1. - kick) * 1.4) * 12.) * kick * 1.2
       + stPal(.6) * exp(-abs(r - fract(stT * .9) * 1.5) * 16.) * .35 + vec3(1.) * rim * .4 * beat;
@@ -294,11 +294,11 @@ vec3 stSolo(int id, vec2 P, float edge) {
     float fl = .7 + .3 * stNoise(vec2(bp.x * 9. + ci * 3., stT * 8.)) + .25 * beat;
     vec3 warm = mix(vec3(1., .32, .04), vec3(1., .86, .5), y);
     c = warm * lit * fl * (.35 + .65 * y) + vec3(1., .9, .7) * lit * smoothstep(.8, 1., y) * snare * .6 + warm * (1. - lit) * .04;
-  } else if (k == 6) {                             // top1: the tulips bloom through the palette
+  } else if (k == 6) {                             // top1: the top blooms through the palette
     float head = smoothstep(.15, -.25, q.y);
     c = stPal(sb * .125 + length(q) * .25) * (.3 + .7 * beat) * (.35 + .65 * head) + vec3(1., .95, .6) * head * snare * .5
       + vec3(1.) * rim * .35;
-  } else if (k == 7) {                             // block1: triangle, circle, cross, square, one per beat
+  } else if (k == 7) {                             // block1: four glyphs, one per beat
     vec2 s2 = vec2(q.x, -q.y);
     int sh = int(mod(floor(sb), 4.));
     float R = .55, dist;
@@ -333,7 +333,7 @@ vec3 stSolo(int id, vec2 P, float edge) {
   } else if (k == 13) {                            // seats: a heartbeat, lub-dub
     float hb = exp(-ph * 11.) + .65 * step(.2, ph) * exp(-(ph - .2) * 13.);
     c = vec3(1., .14, .3) * hb * (.35 + .65 * f.a) * (.6 + .6 * stM.w) + vec3(1.) * rim * hb * .3;
-  } else if (k == 14) {                            // glass: glints on the hi-hats
+  } else if (k == 14) {                            // top3: glints on the hi-hats
     c = vec3(1., .88, .65) * step(.955, stHash(floor(P / 9.) + floor(stT * 7.))) * (.35 + 1.2 * hat) + vec3(1., .5, .2) * .05;
   } else if (k == 16) {                            // wall1: light runs down the folds, a sweep crosses on each beat
     float fold = smoothstep(.15, .6, f.r);
@@ -375,10 +375,10 @@ vec3 stDoorAct(vec2 P, float edge) {
   return mix(c, vec3(1.), smoothstep(.93, .97, stP) * .9);   // a white flash on the door, then back to the show
 }
 
-// ---------------- the top4: three electric top4 on the block2 ----------------
-// The wax bodies glow from the top down; a flame stands on each top4 on the wall behind it.
+// ---------------- the top4 layer: three parts on the block2 ----------------
+// The bodies glow from the top down; a flame stands over each part on the wall behind it.
 // One style per show (plan.top4.style); dark in the show's quiet windows; lit one by one at the start.
-uniform vec4 stCd[3];             // per top4: centre x, top y, half width, bottom y (projector px)
+uniform vec4 stCd[3];             // per part: centre x, top y, half width, bottom y (projector px)
 uniform int stCdN;
 uniform float stCdOn, stCdStyle, stCdLit[3], stCdP, stLeftId, stTop4Id;
 
@@ -408,7 +408,7 @@ vec3 stTop4Layer(vec3 c, int id, vec2 P, float edge, float t) {
     vec4 cd = stCd[i];
     float k = float(i), lit = stCdLit[i];
     if (lit <= 0.) continue;
-    // colours: outer flame, flame core, wax
+    // colours: outer flame, flame core, body
     vec3 A = vec3(1., .55, .12), B = vec3(1., .93, .62), Wx = vec3(1., .66, .3);
     float h = .8 + .3 * en + .3 * beat, lean = 0., flick = 1.;
     if (sty == 0) { A = stPal(k * .33 + stCdP); B = mix(A, vec3(1.), .6); Wx = A; }

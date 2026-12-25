@@ -27,7 +27,7 @@ export default function part(base, {from, to, song, drums, owned}) {
 
   // GROOVE B 11.37-18.68 (beats 23-39): a bar of vogue at the turn, the two-step again, then it turns to the hero and
   // freezes as the room takes the solos. The wall1 locks into the justified block, lime outlines scanned in chrome
-  // once a bar; the left wall joins with one line climbing a half beat
+  // once a bar; the wall2 joins with one line climbing a half beat
   cat(3, b(23), b(27))
   cat(1, b(27), b(35))
   cat(4, b(35), b(39))
@@ -37,7 +37,7 @@ export default function part(base, {from, to, song, drums, owned}) {
   // OBJECT SOLOS 18.68-38.83: the stage layer (block2, wall5, wall4, ledges); nothing of ours is drawn
 
   // THE HOOK 38.83-42.72 (beats 83-91): the cat vogues a pose a beat; NO, BROKE, BOYS stamp in, flash, hold in chrome;
-  // the left wall stacks on the kicks, dashes up the wall4, the marquee doubles speed
+  // the wall2 stacks on the kicks, dashes up the wall4, the marquee doubles speed
   cat(3, b(83), b(91))
   stack(0, b(83), b(91), 83, {}, {fadeOut: .05})
   strips('wall2', b(83), b(91), {lines: 18, vertical: 0, mode: 0, width: 1.6}, {fadeIn: .02})
@@ -45,7 +45,7 @@ export default function part(base, {from, to, song, drums, owned}) {
   cue('chase', ['wall3'], b(83), b(91), {params: {bulbs: 40, speed: .5}, colors: MARQ, intensity: .7, fadeIn: .02})
 
   // HOLD 42.72-45.92: the vocal hangs (the hats stop at 42.72), the cat winds up low; the block slices harder, then
-  // switches off like an old slab as the energy drops (squashed to a hot line by 44.1, a point by 44.5); the point beats
+  // switches off CRT-style as the energy drops (squashed to a hot line by 44.1, a point by 44.5); the point beats
   // with the kick roll (44.32-45.71) and goes out just before drop 1: near-black, only the cat, the hero and that point
   cat(9, b(91), 45.92)
   stack(2, b(91), 45.8, 91, {}, {fadeOut: .1})

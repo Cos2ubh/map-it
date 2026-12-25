@@ -2,10 +2,10 @@
 Usage: python -I features.py <series dir> <layout.json> <out show/features.js> <preview.png>
 
 Channels (960x540, projector space / 2, row 0 = top):
-  R  detail lines specific to each object: wall3 veins, wall1 fold ridges, edges,
-     seats seams, block3 grain
+  R  detail lines specific to each object: veins on wall3, ridges on wall1, edges on the
+     ledges, seats and blocks
   G  relief: local brightness relative to its surroundings (128 = neutral)
-  B  rib index 1..N on the ribbed panel (0 elsewhere)
+  B  rib index 1..N on wall5 (0 elsewhere)
   A  appearance: the room as the projector sees it (scan brightness, stretched)
 """
 import sys, json, gzip, base64
@@ -38,10 +38,10 @@ def norm(x, m, lo=60, hi=99.5):
     a, b = np.percentile(v, lo), np.percentile(v, hi)
     return np.clip((x - a) / max(b - a, 1e-3), 0, 1)
 
-# Wall3 veins: ridge filter for thin dark valleys on flattened stone, away from the slab border
+# Wall3 veins: ridge filter for thin dark valleys on the flattened image, away from the slab border
 m = cv2.erode(mask('wall3'), np.ones((7, 7), np.uint8)) & (1 - cv2.dilate(mask('slab'), np.ones((25, 25), np.uint8)))
 slabm = mask('slab'); ty = np.nonzero(slabm)[0]
-if ty.size: m[ty.max() + 20:, :] = 0          # below the slab: cable, top1, block1
+if ty.size: m[ty.max() + 20:, :] = 0          # skip the area below the slab
 flat = img / (cv2.GaussianBlur(img, (0, 0), 12) + 1)
 resp = np.zeros_like(img)
 for sg in (1.0, 1.6, 2.4):
@@ -57,13 +57,13 @@ keep = np.zeros(n, bool); keep[1:] = (st[1:, cv2.CC_STAT_AREA] > 30) & ((el[1:] 
 veins = cv2.GaussianBlur(keep[lab].astype(np.float32), (0, 0), 1.2)
 R = np.where(mask('wall3') > 0, np.clip(veins * 1.5, 0, 1), R)
 
-# Wall1 fold ridges: vertical bright ridges from the horizontal brightness profile
+# Wall1 ridges: vertical bright ridges from the horizontal brightness profile
 m = mask('wall1')
 hp = img - cv2.GaussianBlur(img, (0, 0), 14)
 ridge = norm(cv2.GaussianBlur(hp, (3, 31), 0), m, 55, 99.5)
 R = np.where(m > 0, ridge, R)
 
-# Edges / ledge edges, seats seams, block3 grain: edge strength per object
+# Ledges, seats, block3 and block1: edge strength per object
 sob = np.hypot(cv2.Sobel(img, cv2.CV_32F, 1, 0, ksize=3), cv2.Sobel(img, cv2.CV_32F, 0, 1, ksize=3))
 for name, lo in (('ledge*', 70), ('seat*', 80), ('block3', 70), ('block1', 80)):
     m = mask(name)
@@ -71,7 +71,7 @@ for name, lo in (('ledge*', 70), ('seat*', 80), ('block3', 70), ('block1', 80)):
 
 G = relief
 
-# Rib index from the vertical-line profile of the ribbed panel
+# Rib index from the vertical-line profile of wall5
 m = mask('wall5')
 ys, xs = np.nonzero(m)
 nwall5 = 0

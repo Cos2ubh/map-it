@@ -1,7 +1,7 @@
 // Pink Lips signature effects, the girl on the slab: an animated glam woman dancing on the slab (agent: girl).
 // Same format as effects/modern.js. Names start with pl_.
 //
-// pl_girl: a diva in neon line art (fashion-illustration style) who lives on the slab screen. A 2D figure made of
+// pl_girl: a diva in neon line art (fashion-illustration style) who lives on the slab. A 2D figure made of
 // signed distance shapes, posed per pixel from hand-made key poses blended on the song's beat grid (mBeatN), with
 // layers on top: a dip on the beat, a head sway, shoulder pops on the snare, a breath. Her long hair, blown by a wind
 // machine, trails her head (each lock bends from where her head is now toward where it was half a beat ago, so it
@@ -90,7 +90,7 @@ float plgLips(vec2 q, float o) {                     // q in lip units (half wid
   return max(max(max(q.y - up, lo - q.y), abs(q.x) - 1.), -max(q.y - g1, g0 - q.y));
 }
 void plgLay(inout vec3 col, inout float cov, float d, vec3 fill, vec3 ink, float px, float op) {   // one layer, front to back
-  // lines ~1.4x thicker with a bit more glow, for the small block1 front she plays on since 2026-12-24 (the slab glass showed nothing)
+  // lines ~1.4x thicker with a bit more glow, for the small block1 front she plays on since 2026-12-24 (the slab showed nothing)
   float x = d / px, ax = abs(x), lx = ax * .7, a = clamp(.5 - .5 * x, 0., 1.) * op;
   col += (fill * a + ink * (clamp(1.7 - .6 * lx, 0., 1.) * 1.25 + exp(-lx * .3) * .5 + exp(-max(x, 0.) * .07) * .18) * op) * (1. - cov);
   cov = max(cov, a);
@@ -99,7 +99,7 @@ void plgLay(inout vec3 col, inout float cov, float d, vec3 fill, vec3 ink, float
 
 export const fx = {
   pl_girl: {
-    about: 'The girl on the slab: a glam diva in neon line art (head to knees, filling the screen) who dances on the beat, lip-syncs, tosses her hair and blows kisses. ' +
+    about: 'The girl on the slab: a glam diva in neon line art (head to knees, filling the surface) who dances on the beat, lip-syncs, tosses her hair and blows kisses. ' +
       'Put it on ["slab"]. params: ' +
       'mode: 0 dance | 1 blow a kiss | 2 a still pose under a spotlight | 3 silhouette (a black cut-out with a hot rim in a bright spotlight; for intros and breaks). ' +
       'move: in dance, 0 sultry (hips sway, a hand on her hip, the other slides up her body into her hair; 2 beats a step: verses, quiet parts), ' +
@@ -111,8 +111,8 @@ export const fx = {
       'her hand rises to her lips from at-1.05 s (there at at-0.5 s, lips puckered), at "at" a flare fires at her lips and her hand sweeps out and up over 0.3 s, ' +
       'she smiles, the hand comes back from at+1 s, the camera pulls back from at+1.3 to at+2.3 s. Her lips at that moment: projector px (624, 353), or (632, 353) ' +
       'when blown left: start a flying kiss there at cue.from + at. Use at >= 2.3 and a cue at least at + 2.5 s long. (While she dances, her lips move around (615-643, 240-256).) ' +
-      'Other modes with screen 2: seconds after the cue starts when the slab switches off (0 = never). ' +
-      'screen: 0 her alone on black, 1 a backlit halo and a thin ring behind her that pulse on the kick (default), 2 the same and the slab switches on like an old set ' +
+      'Other modes with screen 2: seconds after the cue starts when the picture switches off (0 = never). ' +
+      'screen: 0 her alone on black, 1 a backlit halo and a thin ring behind her that pulse on the kick (default), 2 the same and the picture switches on CRT-style ' +
       'at the cue start (a bright line opens into the picture; use fadeIn .05). ' +
       'Music: key poses on the beat grid, a dip on the beat and the kick, shoulder pops and flying hair on the snare, sequins twinkling on the hats, ' +
       'her mouth opening with the vocal, bigger moves with the energy, the outline brighter on the beat. ' +
@@ -126,7 +126,7 @@ vec3 fx_pl_girl(Px p, int k) {
   float T = cA[k].y, R = cp[k].z, scr = cp[k].w, B = mBeatN, rk = T - R, isK = float(md == 1);
   vec4 bx = p.box;
   vec2 P = p.P;
-  // screen 2: the slab switches on like an old set (and off at "at", outside the kiss mode)
+  // screen 2: the picture switches on CRT-style (and off at "at", outside the kiss mode)
   float vO = 1., hO = 1.;
   if (scr > 1.5) {
     float off = mix(-1., T - R, (1. - isK) * step(.001, R));
@@ -134,8 +134,8 @@ vec3 fx_pl_girl(Px p, int k) {
     hO = smoothstep(0., .12, T) * (1. - smoothstep(.25, .42, off));
     P.y = bx.y + (P.y - bx.y) / max(vO, .015);
   }
-  // framing: her height Hs px from her feet (below the slab) to her crown; head to knees fill the screen.
-  // The kiss pushes the camera in to her face (zoom 1.9) and lifts it to 40 % of the screen height.
+  // framing: her height Hs px from her feet (below the slab) to her crown; head to knees fill the surface.
+  // The kiss pushes the camera in to her face (zoom 1.9) and lifts it to 40 % of the surface height.
   float Hs = 2.54 * bx.w;
   float cl = isK * smoothstep(-2.2, -1.3, rk) * (1. - smoothstep(1.3, 2.3, rk)), z = 1. + .9 * cl;
   vec2 q = (P - vec2(bx.x, mix(bx.y + 1.69 * bx.w - .93 * Hs, bx.y - .2 * bx.w, cl))) / (Hs * z);
@@ -151,7 +151,7 @@ vec3 fx_pl_girl(Px p, int k) {
   float r = length(q - vec2(0., .72)), ra = abs(r - .255) / px;
   vec3 back = (c1 * exp(-r * r * 28.) * (.4 + .3 * mKick) + mix(c0, c2, .25) * exp(-ra * .3) * (.5 + .6 * mKick + .4 * mBig)) * hal
             + mix(c1, c2, .3 + .45 * clamp(1. - r * 2.8, 0., 1.)) * clamp((.37 - r) * 25., 0., 1.) * on * spot * (.55 + .8 * float(md == 3)) * (.92 + .12 * mKick);
-  // the whole screen glows softly, like a lit slab, so the glossy glass carries light around her too
+  // the whole surface glows softly, so it carries light around her too
   vec2 sv = (P - bx.xy) / bx.zw;
   vec3 scrGlow = mix(c1, c2, .15) * (.15 + .06 * mKick) * clamp(1. - .45 * dot(sv, sv), .35, 1.) * step(.04, T);
 
@@ -282,7 +282,7 @@ vec3 fx_pl_girl(Px p, int k) {
   }
   col += back * (1. - cov);
   col *= clamp((q.y - .255) * 9.5, 0., 1.) * 1.1;    // she fades out toward her knees; 1.1 = a little extra gain
-  col += scrGlow * (1. - cov);                       // the screen glow fills the whole slab, below her knees too
+  col += scrGlow * (1. - cov);                       // the soft glow fills the whole surface, below her knees too
   if (scr > 1.5) {                                   // the picture opens from a bright line, closes back into one
     float inX = step(abs(p.P.x - bx.x), hO * bx.z + 1.);
     col *= step(abs(p.P.y - bx.y), vO * bx.w + 1.) * inX * (1. + 2. * (1. - vO));

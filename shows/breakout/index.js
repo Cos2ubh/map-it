@@ -146,7 +146,7 @@ export function frame({seconds, uniforms: u, surfaces}) {
   }
   u.rippleAmt.value = presence('drop1', bars) + presence('drop2', bars) + presence('build', bars)
 
-  // ---- Seats bounce (alternating cushions on the beat)
+  // ---- Seats bounce (alternating seats on the beat)
   const kb = Math.floor(beats), th = Math.exp(-bp * 5) * (presence('drop1', bars) + presence('drop2', bars))
   u.bounce.value[0] = kb % 4 === 2 ? th : 0
   u.bounce.value[1] = kb % 2 === 0 ? th : 0
@@ -174,7 +174,7 @@ export function frame({seconds, uniforms: u, surfaces}) {
   u.flash.value = fl * (bars < 100 ? .55 : 1)
   u.fadeAll.value = 1 - ramp(bars, 114, 118)
 
-  // ---- Hero: charges with the block1, meters the bass, top4 in the break, fuse in the build,
+  // ---- Hero: charges with block1, meters the bass, top4 in the break, fuse in the build,
   // detonates the shatter at bar 72, drains in the outro
   const low = (u.eq.value[1] + u.eq.value[2] + u.eq.value[3] + u.eq.value[4]) / 4
   let lvl = ramp(bars, 2, 7) * .55
@@ -345,7 +345,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
       vec3 tc = mix(vec3(.4, .9, 1.), pal(hue + u * .4), .35 + .65 * colorMix);
       c += tc * (ring * 1.6 + spoke * .8) * tunnel * (1. + 1.5 * kick);
     }
-    // lava cracks: the real veins plus cracks spreading from the slab corners
+    // lava cracks: the veins plus cracks spreading from the slab corners
     if (lava > 0.) {
       vec2 g = P * .012; vec2 gi = floor(g), gf = fract(g); float d1 = 9., d2 = 9.;
       for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
@@ -377,16 +377,16 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     }
   }
 
-  // ---------- Ledges: books glint, flash on the beat ----------
+  // ---------- Ledges: edges glint, flash on the beat ----------
   if (id == LEDGE1 || id == LEDGE2) {
     float alt = float((int(floor(bars * 4.)) + (id == LEDGE1 ? 0 : 1)) % 2);
     c += vec3(1., .85, .6) * (detail * 1.3 + .15) * kick * alt * (sec[3] + sec[6]);
   }
 
-  // ---------- Block3: grain glows on the bass ----------
+  // ---------- Block3: detail glows on the bass ----------
   if (id == BLOCK3) c += vec3(1., .4, .1) * (detail * 1.4 + .15) * (eq[1] * .7 + eq[2] * .3) * (sec[2] + sec[3] + sec[6]);
 
-  // ---------- Seats: cushions bulge and bounce (fake 3D shading + appearance lift) ----------
+  // ---------- Seats: bulge and bounce (fake 3D shading + appearance lift) ----------
   if (seats) {
     int k = id == SEAT ? 0 : (id == BACK1 ? 1 : 2);
     float b = bounce[k];
@@ -394,7 +394,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
       vec2 d = (uv - .5) * 2.;
       vec3 n = normalize(vec3(d * (.6 + b * 1.4), 1.));
       float sh = max(dot(n, normalize(vec3(-.4, -.8, .6))), 0.);
-      float lift = F(P + vec2(0., 26. * b)).a;          // appearance shifted: cushion seems to jump
+      float lift = F(P + vec2(0., 26. * b)).a;          // appearance shifted: the seat seems to jump
       c += vec3(1., .55, .85) * (sh * sh * 1.3 * b + rim * 2. * b) + vec3(1.) * max(lift - app, 0.) * 2. * b;
     }
   }
@@ -428,7 +428,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     }
   }
 
-  // ---------- Hero (clear glass: light makes the liquid and glass glow) ----------
+  // ---------- Hero: liquid light fills it and the whole shape glows ----------
   if (id == HERO) {
     float y = 1. - uv.y;                                   // 0 at the base
     float surf = heroLevel + .025 * sin(s * 7. + uv.x * 9.) * step(.01, heroLevel);
@@ -439,7 +439,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     float bub = step(.9, hash(floor(vec2(uv.x * 5., (y - s * .9) * 34.)))) * liquid;
     lc = mix(lc, vec3(1.), .45);
     c += lc * liquid * (1.2 + 1.2 * kick) + vec3(1.) * bub * 2.5 + vec3(.9, 1., 1.) * exp(-pow((y - surf) * 40., 2.)) * 3. * liquid;
-    float cap = smoothstep(.17, .1, uv.y);                                                  // the white cap: a tiny screen
+    float cap = smoothstep(.17, .1, uv.y);                                                  // the top: a tiny screen
     c += mix(vec3(.85, .95, 1.), pal(hue + s * .1), .7) * cap * (block1Power * 1.2 + kick * 2.5 + lockFlash[id] * 3.);
     c += pal(y * 1.3 + s * .6) * lockFlash[id] * 2.5;                                      // prism when scanned
     if (sec[4] > 0.) c += vec3(1., .5, .12) * sec[4] * (.6 + .5 * noise(vec2(s * 7., y * 4.))) * smoothstep(.85, 0., y);

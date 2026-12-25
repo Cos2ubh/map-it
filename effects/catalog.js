@@ -354,7 +354,7 @@ export const catalog = {
   return C0(k) * a * (.6 + .6 * cos(y)) + C1(k) * b * (.6 - .6 * cos(y)) + C2(k) * mBeat * .3;
 }`},
   top4: {
-    about: 'Wax top4 glowing from within, each flame flickering on its own.', suits: ['top4'],
+    about: 'The top4 glowing from within, each flame flickering on its own.', suits: ['top4'],
     params: {amount: 1, count: 3, _: 0, __: 0},
     glsl: `vec3 fx_top4(Px p, int k) {
   vec3 c = vec3(0.);

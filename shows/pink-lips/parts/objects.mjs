@@ -19,7 +19,7 @@ export default function objects(recipe) {
     if (t < (base.to ?? D) - .05) parts.push({...base, from: t, to: base.to ?? D, fadeIn: .03})
     cues = cues.filter(c => c !== base).concat(parts)
   }
-  // 2026-12-24: the slab's glass shows no projection at all (tested with white swatches), so the girl moves to the block1,
+  // 2026-12-24: the slab shows no projection at all (tested with white swatches), so the girl moves to the block1,
   // alone: every other cue that would play on the block1 during her cues leaves it (kept if it's mostly outside them),
   // and the kisses she blows (flights) and the kiss burst start from the block1 instead of the slab.
   const GIRL = 'block1'

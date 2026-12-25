@@ -23,15 +23,15 @@ const SPEC = {
   names: {drop: 'the tide comes in', peak: 'high water', breakdown: 'low tide', build: 'the tide rises', final: 'the last tide'},
   init: ctx => { ctx.tide = []; ctx.vessel = [] },
 
-  // the hero: lit glass, with the vessel's own water inside (kit), else a warm lantern
+  // the hero: a vessel of light with its own water inside (kit), else a warm lantern
   hero(ctx, a, z) {
     const {cue, P} = ctx
     if (ctx.kit('water', 'kit_glass')) cue('kit_glass', ['hero'], a, z, {colors: [P.sky, P.amber, '#ffffff'], fadeIn: 2, fadeOut: .05})
     else cue('lamp', ['hero'], a, z, {params: {amount: .8}, colors: [P.amber, P.paper, P.paper], fadeIn: 2, fadeOut: .05})
   },
 
-  // THE HERO SOLO: the tide in a hero. The water inside rises from almost empty to the brim over the 20 s, lit
-  // glass round it; the last bar it boils over into the peak
+  // THE HERO SOLO: the tide in a vessel of light. The water inside rises from almost empty to the brim over the 20 s,
+  // a lit rim round it; the last bar it boils over into the peak
   heroSolo(ctx, a, z) {
     const {cue, P, vessel} = ctx, solo = (fx, from, to, x) => cue(fx, ['hero'], from, to, {solo: true, ...x})
     vessel.push([a - .5, .05, .6], [a + 2, .07, .7], [a + 10, .4, 1], [z - 1.5, .82, 1.3], [z - .2, 1.02, 1.7])
@@ -57,7 +57,7 @@ const SPEC = {
       cue('caustics', ['block1', 'block2', 'wall5'], s.from + 1.5, s.to, {params: {scale: 1, speed: .4}, colors: [P.deep, P.sea], intensity: .8, fadeIn: 3})
       water(ctx, s.from, s.to)
     },
-    // the verse: the water creeps up the room; water light on the low wood and the objects; the words typed again on the
+    // the verse: the water creeps up the room; water light on the low surfaces and the objects; the words typed again on the
     // voice under the streetlamp; dust drifting in the light up the side walls
     verse(ctx, s) {
       const {cue, P, tide} = ctx
@@ -70,7 +70,7 @@ const SPEC = {
       water(ctx, s.from, s.to)
       dancer(ctx, s.from, s.to, ['wall1'])
     },
-    // the build: rain on the window wall, the tide rises toward the floor line, the sea gets up, light climbs
+    // the build: rain on the side walls and the wall1, the tide rises toward the floor line, the sea gets up, light climbs
     build(ctx, s) {
       const {cue, P, tide} = ctx
       tide.push([s.from, .1, .6], [s.to - .3, 'floor-.04', 1.2])
@@ -94,7 +94,7 @@ const SPEC = {
       water(ctx, s.from, s.to)
       dancer(ctx, s.from, s.to, s.kind === 'peak' ? 'all' : ['wall1', 'wall2', 'wall4'])
     },
-    // low tide: the water drains back, rain on the window wall, the streetlamp alone over the wall1, the words
+    // low tide: the water drains back, rain on the side walls, the streetlamp alone over the wall1, the words
     breakdown(ctx, s) {
       const {cue, P, tide} = ctx
       tide.push([s.from, 'floor', 1], [s.from + Math.min(3, s.len / 2), .05, .4], [s.to, .05, .4])

@@ -6,15 +6,15 @@
 // 71.68  THE SHATTER: the prism breaks into eight shards, hot to ice, each dragging a laser that settles into a fan;
 //        bar 2 the wall1 opens into the Λ hall (one arch per beat) and the room's edges tick on the kick.
 // 87.29  the vocal phrase: the fan hands over to the hero's lasers, the words are drawn along the wall3; at 91.19
-//        cold moving heads join; at 99.0 they cut and ice-blue light climbs the dark wood for two bars, stuttering.
+//        cold moving heads join; at 99.0 they cut and ice-blue light climbs the dark surfaces for two bars, stuttering.
 // 102.90 THE PEAK: an amber ring out of the slab's vanishing point as the slab wall opens into a second hall, downbeat arches burn
 //        amber, the blinders chase up the towers, the block3's edges keep time.
 // 118.03 the stop: only the blinders, slamming and cooling. 118.50 the singalong: the words drawn big on a black wall1,
 //        a warm key light sculpting the furniture (never the wall1, so the type reads), blinders breathing with the voice.
 // 123.93-133.62 the stage solos (wall3, block3; index.js).
-// 133.62 THE HERO SOLO (20 s): a laser line scans it and leaves its outline; 135.59 a laser from its own neck draws a
+// 133.62 THE HERO SOLO (20 s): a laser line scans it and leaves its outline; 135.59 a laser from its own top draws a
 //        tiny Λ prism inside it, which then turns a notch per beat; the light turns cold -> ice with an amber spark
-//        (141.93) -> amber (145.84), every change a hard cut on a downbeat, and a riser fills the glass into the build.
+//        (141.93) -> amber (145.84), every change a hard cut on a downbeat, and a riser fills the hero into the build.
 export default function part(base, {from, to, song, drums, owned}) {
   const B = i => +song.beats[i].toFixed(3)
   const ICE = ['#eaf6ff', '#5cc8ff', '#bfe6ff'], PEAK = ['#eaf6ff', '#5cc8ff', '#ffb347']
@@ -27,7 +27,7 @@ export default function part(base, {from, to, song, drums, owned}) {
   const WALLS = ['wall3', 'wall4', 'wall2', 'wall5', 'ledge1', 'ledge2', 'block3', 'block2']
   const DARKWOOD = ['wall4', 'wall2', 'wall5', 'ledge1', 'ledge2', 'block3', 'block2']
 
-  const HEADS = ['wall1', 'wall3', 'wall2', 'wall4', 'wall5', 'ledge1', 'ledge2', 'block3', 'block2', 'top3', 'block1']   // moving heads, as in s1: never the seats (haze on dark fabric reads as a grey wash)
+  const HEADS = ['wall1', 'wall3', 'wall2', 'wall4', 'wall5', 'ledge1', 'ledge2', 'block3', 'block2', 'top3', 'block1']   // moving heads, as in s1: never the seats (haze on them reads as a grey wash)
   const cues = []
   const cue = (fx, on, a, b, extra = {}) => cues.push({fx, on, from: a, to: b, fadeIn: .05, fadeOut: .05, ...extra})
   const blinders = (a, b, mode, extra = {}) => cue('mtyk_blinder', ['wall4', 'wall2'], a, b, {colors: LAMP, ...extra, params: {cols: 0, rows: 6, size: .8, mode}})   // one cue, both towers (cols 0 = auto grid)

@@ -24,7 +24,7 @@ export default function part(base, {from, to, song}) {
   const WALLS = ['wall3', 'wall4', 'wall2', 'wall5', 'ledge1', 'ledge2', 'block3', 'block2']
   const END = Math.min(to, base.duration ?? 243.36)
 
-  const HEADS = ['wall1', 'wall3', 'wall2', 'wall4', 'wall5', 'ledge1', 'ledge2', 'block3', 'block2', 'top3', 'block1']   // moving heads, as in s1: never the seats (haze on dark fabric reads as a grey wash)
+  const HEADS = ['wall1', 'wall3', 'wall2', 'wall4', 'wall5', 'ledge1', 'ledge2', 'block3', 'block2', 'top3', 'block1']   // moving heads, as in s1: never the seats (haze on them reads as a grey wash)
   const cues = []
   const cue = (fx, on, a, b, extra = {}) => cues.push({fx, on, from: a, to: b, fadeIn: .05, fadeOut: .05, ...extra})
   const prism = (a, b, params, extra = {}) => cue('mtyk_prism', 'all', a, b, {colors: ICE, ...extra, params: {...PRISM, ...params}})

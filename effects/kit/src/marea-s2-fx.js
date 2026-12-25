@@ -4,10 +4,10 @@
 // guarded declaration from ../fx.js, so it compiles whatever order the effects land in.
 import {TIDE_UNIFORMS} from './marea-fx.js'
 export const fx = {
-  // The hero as a vessel of light: a thin cold rim on its real outline, two vertical glints on the glass, light
+  // The hero as a vessel of light: a thin cold rim on its real outline, two vertical glints down its sides, light
   // shafts falling through its water from a bright meniscus. The waterline matches marea_tide's own exactly.
   marea_s2_glass: {
-    about: 'The hero as lit glass: a crisp cold rim, vertical glints, light shafts falling through its water from the meniscus (reads the vessel level).',
+    about: 'The hero as a vessel of light: a crisp cold rim, vertical glints, light shafts falling through its water from the meniscus (reads the vessel level).',
     suits: ['hero'],
     params: {amount: 1, _: 0, __: 0, ___: 0},
     glsl: TIDE_UNIFORMS + `vec3 fx_marea_s2_glass(Px p, int k) {
@@ -17,7 +17,7 @@ export const fx = {
   float rim = realEdge(p.id, p.edge, p.P) * exp(-p.edge / 2.2);
   vec2 b = p.bp;
   float spec = exp(-pow((b.x - .17) / .035, 2.)) * smoothstep(.22, .42, b.y) * smoothstep(.97, .8, b.y)    // glints hug the
-             + .6 * exp(-pow((b.x - .85) / .02, 2.)) * smoothstep(.4, .6, b.y) * smoothstep(.95, .82, b.y);    // glass, off her body
+             + .6 * exp(-pow((b.x - .85) / .02, 2.)) * smoothstep(.4, .6, b.y) * smoothstep(.95, .82, b.y);    // edges, off her body
   float sh = noise(vec2(p.P.x * .11 + d * .018 + p.t * .35, p.t * .22));
   float shafts = sh * sh * sh * exp(-max(d, 0.) / (hgt * .45)) * under;
   float men = exp(-d * d / 5.) * (.75 + .25 * sin(p.P.x * .4 + p.t * 3.));

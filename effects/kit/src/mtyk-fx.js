@@ -291,7 +291,7 @@ vec3 fx_mtyk_type(Px p, int k) {
     glsl: LIB + `
 vec3 fx_mtyk_blinder(Px p, int k) {
   float ny = max(1., floor(cp[k].y + .5));
-  float nx = cp[k].x > .5 ? floor(cp[k].x + .5) : max(1., floor(p.box.z * ny / p.box.w + .5));   // cols 0: square cells, so one cue fits wall4 and wall
+  float nx = cp[k].x > .5 ? floor(cp[k].x + .5) : max(1., floor(p.box.z * ny / p.box.w + .5));   // cols 0: square cells, so one cue fits both wall4 and wall2
   vec2 g = clamp(p.bp, 0., .999) * vec2(nx, ny), i = floor(g), cell = 2. * p.box.zw / vec2(nx, ny);
   vec2 d = (fract(g) - .5) * cell;
   float r = min(cell.x, cell.y) * .5 * cp[k].z, dist = length(d), T = cA[k].y, mode = cp[k].w, lamp = i.y * nx + i.x;

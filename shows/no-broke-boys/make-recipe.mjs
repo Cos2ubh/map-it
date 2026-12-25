@@ -24,7 +24,7 @@ const card = (mode, from, to, params = {}, extra = {}) => cue('nbb_card', ['wall
 const flash = t => cue('pulse', ['wall2', 'wall4', 'wall3', 'wall5', 'ledge1', 'ledge2'], t, t + .5, {params: {amount: 1.4}, colors: [LIME, CHROME, LIME], fadeIn: .01, fadeOut: .35})
 const hero = (from, to, extra = {}) => cue('nbb_hero', ['hero'], from, to, {params: {mode: 0}, colors: [LIME, CHROME, CHROME], ...extra})
 const FURN = ['block1', 'ledge1', 'ledge2']
-// LED strip lines on the dark wood: a meter of lines stacking up the left wall on every kick, dashes up the wall4
+// LED strip lines on the dark walls: a meter of lines stacking up the wall2 on every kick, dashes up the wall4
 const strips = (from, to, extra = {}) => {
   cue('nbb_strips', ['wall2'], from, to, {params: {lines: 18, vertical: 0, mode: 0, width: 1.6}, colors: WALL, ...extra})
   cue('nbb_strips', ['wall4'], from, to, {params: {lines: 3, vertical: 1, mode: 1, width: 1.8}, colors: WALL, ...extra})

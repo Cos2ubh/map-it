@@ -96,7 +96,7 @@ export function frame({seconds: t, uniforms: u, surfaces}) {
   u.diya.value = ramp(t, 1, 4) * (1 - ramp(t, 186.6, 187.4))
   u.shatterT.value = t >= BURST && t < BURST + 9 ? t - BURST : -1
 
-  // Cushions bounce on the beat in the big sections
+  // Seats bounce on the beat in the big sections
   const big = presence('chorus', t) + presence('finale', t)
   const th = u.beatEnv.value * big * (1 - cut)
   u.bounce.value[0] = b.index % 4 === 2 ? th : 0
@@ -221,7 +221,7 @@ vec3 diyaShow(vec2 P, vec2 uv, float edge, float rim, float T, float B, float s)
   float quiet = 1. - .85 * gapCut;
   float flick = .75 + .25 * noise(vec2(s * 8., 1.)) + .1 * sin(s * 23.);
   vec3 c = vec3(0.);
-  // the flame at the cap, all through, flaring at the end
+  // the flame at the top, all through, flaring at the end
   float flare = smoothstep(19.2, 19.9, T);
   c += mix(SAFFRON, vec3(1., .92, .6), .5) * cap * flick * smoothstep(0., 1.2, T) * (1.4 + 1.2 * beatEnv * quiet + 2. * flare);
   c += SAFFRON * exp(-pow((y - .86) * 9., 2.)) * flick * .5 * smoothstep(0., 1.5, T);              // glow under the wick
@@ -288,7 +288,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     c += GOLD * (bead * (1.1 + .9 * beatEnv) + thread) * mala + vec3(1., .95, .8) * lead * beatEnv * 2. * mala;
   }
 
-  // ---------- Wall3: liquid gold through the real veins; spirals; mandala portal ----------
+  // ---------- Wall3: liquid gold through the veins; spirals; mandala portal ----------
   if (id == WALL3) {
     float reach = smoothstep(veinReach, veinReach - 250., max(dSlab, 0.));
     float vd = detail + .7 * (F(P + vec2(4, 0)).r + F(P - vec2(4, 0)).r + F(P + vec2(0, 4)).r + F(P - vec2(0, 4)).r) * .25;
@@ -307,7 +307,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     }
   }
 
-  // ---------- slab bezel: a ring of light, flashes on the beat ----------
+  // ---------- slab rim: a ring of light, flashes on the beat ----------
   if (id == SLAB) c += mix(GOLD, jewel(s * .05), whirl * .7) * rim * (diya * .4 + .6 * beatEnv * (sec[2] + sec[3] + sec[5]) + 2. * hit[id]);
 
   // ---------- Wall1: rose petals falling down the folds; flames in the breakdown ----------
@@ -350,14 +350,14 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     }
   }
 
-  // ---------- Ledges: warm light, books catch the drum hits ----------
+  // ---------- Ledges: warm light, edges catch the drum hits ----------
   if (id == LEDGE1 || id == LEDGE2) {
     float flick = .65 + .35 * noise(vec2(s * 5., float(id) * 7.));
     c += SAFFRON * (.18 + detail * .8) * flick * (sec[1] + sec[2] + sec[4] + sec[6]) * .8;
     c += mix(GOLD, jewel(s * .05), whirl) * (.3 + detail) * (hit[id] * 1.6 + beatEnv * .25 * whirl);
   }
 
-  // ---------- Block3: warm grain glows with the bass ----------
+  // ---------- Block3: warm detail glows with the bass ----------
   if (id == BLOCK3) c += mix(SAFFRON, RUBY, .3) * (detail * 1.3 + .12) * (low * 1.2 + hit[id]) * (1. - sec[0]);
 
   // ---------- block1: a slowly turning mandala on its face ----------
@@ -368,7 +368,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     c += mix(GOLD, jewel(s * .05 + r), .5) * petalsM * (.6 + .8 * beatEnv) * (1. - sec[0]) + GOLD * rim * .5 * diya;
   }
 
-  // ---------- Seats: crimson breath, cushions bounce in jewel colours ----------
+  // ---------- Seats: crimson breath, seats bounce in jewel colours ----------
   if (seats) {
     int k = id == SEAT ? 0 : (id == BACK1 ? 1 : 2);
     float breathe = .5 + .5 * sin(s * 1.1 + float(k) * 1.9);
@@ -392,7 +392,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     float flick = .75 + .25 * noise(vec2(s * 8., 1.)) + .1 * sin(s * 23.);
     float flame = smoothstep(.9, .0, y) * flick;
     c += mix(SAFFRON, vec3(1., .9, .55), y) * flame * diya * 2.2;
-    c += vec3(1., .85, .5) * smoothstep(.17, .1, uv.y) * diya * (1. + beatEnv * 1.5);      // the cap glows like a wick
+    c += vec3(1., .85, .5) * smoothstep(.17, .1, uv.y) * diya * (1. + beatEnv * 1.5);      // the top glows like a wick
     c += jewel(s * .1) * hit[id] * 2.;
     c *= 1.8;
   }

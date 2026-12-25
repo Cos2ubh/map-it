@@ -1,6 +1,6 @@
 # Open the vision.ai output in its own Microsoft EDGE instance (separate profile, DevTools
 # port 9333) on the projector, closing any old output window first. Then run fullscreen.mjs.
-# Why Edge: on this laptop Chrome can't open the Brio webcam (NotReadable / "Permission
+# Why Edge: on this laptop Chrome can't open the webcam (NotReadable / "Permission
 # denied by system"), Edge opens it at 1920x1080@30. -Chrome switches back for testing.
 param([int]$X = 1920, [int]$Y = 0, [switch]$Chrome)
 $root = Split-Path $PSScriptRoot -Parent

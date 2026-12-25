@@ -356,7 +356,7 @@ vec3 heroLove(vec2 P, vec2 uv, float edge, float rim, float T, float s) {
   float cap = smoothstep(.17, .1, uv.y);
   vec3 c = vec3(0.);
   float spin = s * (1.3 + T * .14);
-  float reach = smoothstep(0., 4., T);                         // they come in at the cap and spiral down
+  float reach = smoothstep(0., 4., T);                         // they come in at the top and spiral down
   float cross = 0.;
   for (int w = 0; w < 2; w++) {
     vec3 col = w == 0 ? ROSE : GOLDC;
@@ -390,7 +390,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
   // ===== Act I: the dark — a lamp, fireflies, a breathing indigo wash with the bass swells =====
   if (darkWash > 0. && id != SLAB) c += vec3(.03, .015, .12) * (.4 + 1.6 * low) * darkWash * (.5 + detail);
 
-  // ===== Wall1: ink in silk, real folds shading it =====
+  // ===== Wall1: ink in silk, the scanned relief shading it =====
   if (id == WALL1 && inkAmt > 0.) c += ink(P, s) * inkAmt * (.55 + detail * 1.1 + relief * .8) * (.8 + .4 * energy);
 
   // ===== Wall3: henna + gold veins on the snare =====
@@ -434,15 +434,15 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     float wave = .5 + .5 * sin(P.y * .06 - s * 9. + idx * 1.7);
     c += mix(GOLDC, ROSE, idx / NSL) * (.12 + e2 * 1.6 * wave) * step(1., idx) * (.6 + detail) * A;
   }
-  // ===== Ledges: warm light on the books =====
+  // ===== Ledges: warm flickering light =====
   if (id == LEDGE1 || id == LEDGE2) {
     float fl = .75 + .25 * noise(vec2(s * 6., float(id)));
     c += SAFF * (.18 + detail * .9) * fl * (.5 + .5 * vocal) * A;
   }
-  // ===== Block3 wood: henna too; glass front: a jar of fireflies =====
+  // ===== Block3: henna too; top3: a jar of fireflies =====
   if (id == BLOCK3) c += mix(SAFF, GOLDC, .4) * henna(P, 90., hennaP) * hennaGlow * .7 * A + SAFF * detail * .15 * A;
   if (id == TOP3F) c += vec3(.75, 1., .3) * fireflies(P * 1.6, s * 1.4, .7) * (.5 + A);
-  // ===== Wall4 + left wall: vines climbing and blooming =====
+  // ===== Wall4 + wall2: vines climbing and blooming =====
   if (id == WALL4) c += vine(P, wall4Box, vineP, s, 1.3) * A + GOLDC * detail * .1 * A;
   if (id == WALL2) c += vine(P, leftBox, vineP, s, 4.1) * A + vine(P + vec2(38., 0.), leftBox, vineP * .85, s, 7.7) * .8 * A;
   // ===== Top1 + top2: they glow with her voice =====

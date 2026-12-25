@@ -1,12 +1,12 @@
 // Section s1 of pink-lips: 0-79.15 s. See .run/brief_sections.md and merge-parts.mjs.
 // The first impression, a glam music video in three acts:
-//   opening 0.47-8.31  the slab switches on like an old set: her silhouette in a spotlight, then she starts to move;
+//   opening 0.47-8.31  the slab's picture switches on CRT-style: her silhouette in a spotlight, then she starts to move;
 //                      meanwhile "Pink Lips" is written in lipstick across the wall1, signed with a kiss.
 //   8.31-22.88         the stage layer's object solos (slab, block1, wall1): untouched.
-//   pre-chorus 22.88   the slab switches back on in a close-up: she blows a kiss that flies down onto the light
-//                      hero and lands just before the hero's flash (26.95), the room dark around it.
+//   pre-chorus 22.88   the slab's picture comes back in a close-up: she blows a kiss that flies down onto the
+//                      hero and lands just before its flash (26.95), the room dark around it.
 //   verse 30.29-49.45  she dances (sultry, groove, diva) in a hot-pink key-lit wall3 frame; the wall1 goes key light
-//                      -> kisses drifting down it (36.55) -> kisses stamped on the snares, wall1 + left wall (44.27).
+//                      -> kisses drifting down it (36.55) -> kisses stamped on the snares, wall1 + wall2 (44.27).
 //   49.45-54.42        the music stops (51.9-53): she blows a kiss in the silence; it floats across to the wall1
 //                      and lands ON the drop (54.42) with a flash and a ring, and the kisses start to rain.
 //   chorus 54.42-79.15 kiss rain over the whole room (not the slab: she stays clean), "Pink Lips" written again on the

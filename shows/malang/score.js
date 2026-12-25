@@ -7,7 +7,7 @@ export const DURATION = 287.39
 export const SCENES = {
   intro:   [0, 13.2],       // the hero awakens, light pours out of it onto the wall1
   verse:   [13.2, 72.2],    // moonlit sea, lighthouse sweeps, tide on the seats
-  chorus:  [72.2, 114.2],   // big breaking waves, waves wash the cushions
+  chorus:  [72.2, 114.2],   // big breaking waves, waves wash the seats
   calm:    [114.2, 124],    // pauses: blackout, the hero blinks
   storm:   [124, 163],      // lightning, rain, whirlpool round the slab
   stops:   [163, 172.2],    // stop–start blackouts
@@ -22,7 +22,7 @@ export const GAPS = [[114.2, 114.8], [118.75, 119.95], [122.25, 123.6], [163.0, 
 export const PEAK = 248.94          // hero bursts, giant wave crashes (on the beat nearest the energy peak)
 export const SURFACE = 209.8        // the underwater bridge breaks the surface
 export const CHORUS_IN = 72.2
-export const BSOLO = [185.78, 205.78]  // 20 s hero-only solo in the quiet bridge: a ship in a hero
+export const BSOLO = [185.78, 205.78]  // 20 s hero-only solo in the quiet bridge: a ship in a vessel of light
 
 /* global __LAYOUT__ */
 const layout = __LAYOUT__
@@ -30,7 +30,7 @@ export const NAMES = ['wall1', 'door', 'wall3', 'slab', 'wall5', 'ledge1', 'ledg
   'seat3', 'hero', 'wall2', 'wall4', 'block2', 'top3', 'top1', 'top2', 'slab2', 'block4']
 export const ID = Object.fromEntries(NAMES.map(n => [n, layout.surfaces.find(s => s.name === n)?.id ?? 0]))
 if (!ID.wall1) ID.wall1 = ID.door   // no wall1 in the room: the door is the big canvas now
-if (!ID.seat2) ID.seat2 = ID.seat1   // only the seats arm is in the light now
+if (!ID.seat2) ID.seat2 = ID.seat1   // only seat1 is in the light now
 if (!ID.seat3) ID.seat3 = ID.seat1
 export const MAX_ID = Math.max(20, ...layout.surfaces.map(s => s.id)) + 1
 export {layout}

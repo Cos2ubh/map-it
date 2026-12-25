@@ -19,7 +19,7 @@ export const fx = {
       'and stays (fade it with the cue). a, b = target x, y in projector px (1570, 400 = the wall1), c = flight seconds (1.6). ' +
       'Put the cue on "all" so it draws on every surface it crosses. Size: 200 px wide when it lands. ' +
       'For a kiss blown by the girl (pl_girl mode 1) start the flight cue at her kiss moment (girl cue.from + her "at"): her lips are then at the slab centre. ' +
-      'mode 3 BURST: a fan of kisses bursts up and out of the src (cue.src, e.g. "hero" = its neck) at cue.from with a flash, flies out spinning, ' +
+      'mode 3 BURST: a fan of kisses bursts up and out of the src (cue.src, e.g. "hero" = its top) at cue.from with a flash, flies out spinning, ' +
       'lands as scattered prints 0.7-1.3 s later (0.45-1.25 x the reach away), which fade over ~10 s. a = count 1..8 (7), b = kiss width px (100), c = reach px (420). Put it on "all". ' +
       'Colours: [lipstick, second shade / deep rim, gloss], e.g. ["#ff0a78", "#e0115f", "#ffd1e8"]. Music: landings and stamps on the beats, flashes scaled by the kick, gloss glints on the hats. ' +
       'Cost: about 300 ms compile per pl_kiss slot (branch-free since the finalizer), so never overlap two pl_kiss cues (abut them).',

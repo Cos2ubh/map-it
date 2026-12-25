@@ -5,10 +5,10 @@ export const BAR = 4 * BEAT           // 2 s
 export const DURATION = 240           // 120 bars
 
 export const SECTIONS = {
-  boot:   [0, 8],      // block1 powers on, symbols, heartbeat, slab ignites
+  boot:   [0, 8],      // block1 powers on, glyphs, heartbeat, slab ignites
   scan:   [8, 16],     // laser sweeps, wireframe of every object
   portal: [16, 32],    // tunnel into the slab, rib equaliser
-  drop1:  [32, 48],    // shockwaves ripple the room, wall5 punch out, cushions bounce
+  drop1:  [32, 48],    // shockwaves ripple the room, wall5 punch out, seats bounce
   brk:    [48, 64],    // wall1 burns to a starfield, lava cracks in the wall3
   build:  [64, 72],    // tremble + accelerating strobe, riser
   drop2:  [72, 104],   // shatter + rebuild, strobe cuts, everything
@@ -22,12 +22,12 @@ const layout = __LAYOUT__
 export const NAMES = ['wall1', 'door', 'wall3', 'slab', 'wall5', 'ledge1', 'ledge2', 'block3', 'block1', 'seat1', 'seat2', 'seat3', 'hero']
 export const ID = Object.fromEntries(NAMES.map(n => [n, layout.surfaces.find(s => s.name === n)?.id ?? 0]))
 if (!ID.wall1) ID.wall1 = ID.door   // no wall1 in the room: the door is the big canvas now
-if (!ID.seat2) ID.seat2 = ID.seat1   // only the seats arm is in the light now
+if (!ID.seat2) ID.seat2 = ID.seat1   // only seat1 is in the light now
 if (!ID.seat3) ID.seat3 = ID.seat1
 export const MAX_ID = Math.max(12, ...layout.surfaces.map(s => s.id)) + 1
 
-export const BLOCK1_SYMBOLS = [2, 3, 4, 5]     // bars: triangle, circle, cross, square
-export const SLAB_ON = 7                     // slab bezel ignites
+export const BLOCK1_SYMBOLS = [2, 3, 4, 5]     // bars: the four glyphs, one by one
+export const SLAB_ON = 7                     // slab outline ignites
 export const IMPACTS = [16, 32, 72, 104]   // big hits (sound + light)
 export const SHATTER = [72, 80]            // [break, rebuilt-by] bars — the hero detonates it
 export const HERO_BLAST = 72

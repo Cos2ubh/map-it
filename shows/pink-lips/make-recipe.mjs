@@ -11,7 +11,7 @@ const cues = []
 const cue = (fx, on, from, to, extra = {}) => cues.push({fx, on, from, to, fadeIn: 1, fadeOut: 1, ...extra})
 const blackout = (a, b) => cue('lamp', ['hero'], a, b, {colors: PINK, solo: true, fadeIn: .03, fadeOut: .03, intensity: 1.2})
 
-// the hero is a light hero, glowing pink all night
+// the hero glows pink all night
 cue('lamp', ['hero'], 0, D, {colors: ['#ff2d95', '#ffd1e8', '#ffffff'], intensity: .6, fadeIn: 2, fadeOut: 3})
 
 // OPENING 0-8.15: the PINK LIPS sign buzzes on under sweeping beams
@@ -74,7 +74,7 @@ cue('neon', 'all', 165.55, 176.6, {colors: HOT, gate: 'kick', intensity: .8})
 cue('ribbons', 'all', 176.6, 181.2, {colors: BLUSH, intensity: .8})
 blackout(179.6, 180.15)
 
-// THE LIGHT HERO SOLO 181.2-201.2: it fills with glittering pink through the build, kisses float up it,
+// THE HERO SOLO 181.2-201.2: it fills with glittering pink through the build, kisses float up it,
 // and the last chorus bursts out of it
 cue('fill', ['hero'], 181.2, 201.2, {params: {beats: 33}, colors: ['#ff2d95', '#ff8fc7', '#ffffff'], solo: true, fadeIn: 1, fadeOut: .2})
 cue('glitter', ['hero'], 181.2, 201.2, {params: {cell: 10, density: 2}, colors: GLAM, solo: true, fadeIn: 2, fadeOut: .2})

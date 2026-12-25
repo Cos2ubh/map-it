@@ -1,4 +1,4 @@
-// "Malang" — the owner's second song. The hero on the table is the light of the room: light pours
+// "Malang" — the owner's second song. The hero is the light of the room: light pours
 // out of it onto the wall1 and becomes the sea; it is the lighthouse that sweeps the room, blinks in
 // the silences, pulses like a jellyfish underwater, and bursts at the peak as a giant wave crashes.
 // Every mapped object (18) has its own part; details come from the scan (show/features.js).
@@ -57,7 +57,7 @@ function bbox(s) {
 }
 const HIT_ORDER = ['top1', 'seat2', 'ledge1', 'block1', 'seat3', 'block2', 'top2', 'wall5', 'ledge2',
   'seat1', 'wall3', 'wall4', 'hero', 'block3', 'slab2', 'block4']
-// The slab's real 4 corners (it is skewed in projector space; its bounding box sat 25-57 px off the bezel)
+// The slab's real 4 corners (it is skewed in projector space; its bounding box sat 25-57 px off the real edge)
 const slabOut = layout.surfaces.find(x => x.name === 'slab')?.outline ?? [[190, 126], [768, 126], [768, 502], [190, 502]]
 const pickC = f => slabOut.reduce((a, p) => f(p) > f(a) ? p : a)
 const SLABQ = [pickC(p => -(p[0] + p[1])), pickC(p => p[0] - p[1]), pickC(p => p[0] + p[1]), pickC(p => p[1] - p[0])]
@@ -133,7 +133,7 @@ export function frame({seconds: t, uniforms: u, surfaces}) {
   u.sun.value = ramp(t, SURFACE, 240) * (1 - .6 * ramp(t, 274.4, 287))
   u.night.value = 1 - presence('final', t, 2) * .95
 
-  // Seats tide (per cushion), cushions bounce in the big sections
+  // Seats tide (per seat), seats bounce in the big sections
   const big = presence('chorus', t) + presence('final', t) + .6 * presence('lift', t)
   const swell = .5 + .5 * Math.sin(t * .9)
   u.tide.value[0] = (.18 + .1 * swell) * presence('verse', t) + (.35 + .35 * u.beatEnv.value) * presence('chorus', t) + .5 * presence('lift', t)
@@ -161,7 +161,7 @@ export function frame({seconds: t, uniforms: u, surfaces}) {
   u.flash.value = fl
   u.fadeAll.value = 1 - ramp(t, 280, 286)
 
-  // The 20 s hero solo: a ship in a hero, alone in the dark room
+  // The 20 s hero solo: a ship in a vessel of light, alone in the dark room
   u.bsoloT.value = -1; u.bLight.value = 0
   if (t >= BSOLO[0] && t < BSOLO[1] && ID.hero) {
     u.bsoloT.value = t - BSOLO[0]
@@ -266,7 +266,7 @@ vec3 ocean(vec2 uv, vec2 P, float s, float fold) {
     float breaker = smoothstep(.06, 0., abs(br - .85) - .02 * noise(vec2(uv.x * 30., s))) * smoothstep(.2, 1., waveAmp) * (.4 + z);
     col += FOAM * (crest * .9 + breaker * 1.3) * (.8 + .4 * noise(vec2(uv.x * 60., uv.y * 40. - s * 2.)));
     col += vec3(.9, .9, 1.) * lightning * .7;
-    col *= .75 + .5 * smoothstep(0., .5, fold) * .5 + .25;     // the real folds of the fabric
+    col *= .75 + .5 * smoothstep(0., .5, fold) * .5 + .25;     // the scanned folds shade it
   }
   // rain in the storm
   float colm = floor(P.x / 9.);
@@ -293,11 +293,11 @@ float inTri(vec2 p, vec2 a, vec2 b, vec2 c) {
   return (d1 < 0. || d2 < 0. || d3 < 0.) && (d1 > 0. || d2 > 0. || d3 > 0.) ? 0. : 1.;
 }
 float win(float T, float a, float b) { return smoothstep(a - .3, a + .3, T) * (1. - smoothstep(b - .3, b + .3, T)); }
-// The 20 s hero solo: a ship in a hero, the whole show in miniature. Stars come out, the moon rises
+// The 20 s hero solo: a ship in a vessel of light, the whole show in miniature. Stars come out, the moon rises
 // over a little sea, a sailboat crosses it, a storm tosses it (lightning on the drum accents), then the
 // sea surges up and overflows the hero, and floods the room.
 vec3 shipHero(vec2 P, vec2 uv, float edge, float rim, float T, float B, float s) {
-  float y = 1. - uv.y;                                         // 0 at the base, 1 at the cap
+  float y = 1. - uv.y;                                         // 0 at the base, 1 at the top
   float bw = heroBox.w, cx = heroBox.x;
   float dx = P.x - cx, hw = abs(dx) + edge + 1.;
   float xr = clamp(dx / hw, -1., 1.), sh = sqrt(max(0., 1. - xr * xr));
@@ -345,9 +345,9 @@ vec3 shipHero(vec2 P, vec2 uv, float edge, float rim, float T, float B, float s)
   // storm: rain and lightning on the drum accents
   c += vec3(.6, .7, 1.) * pow(fract((P.x * .5 + P.y) * .09 + s * 7.), 18.) * stormK * (1. - wet) * .9;
   c += vec3(.85, .9, 1.) * (bLight + stormK * step(.86, hash(vec2(floor(s * 12.), 3.))) * .4) * stormK * 2.5;
-  // the surge overflows the hero: bright sea all the way up, foam at the cap
+  // the surge overflows the hero: bright sea all the way up, foam at the top
   c += mix(TEAL, FOAM, smoothstep(.6, 1., y)) * surge * (1.2 + 1.2 * beatEnv) * (.6 + .6 * sh);
-  // the cap is the lighthouse lamp; a faint moonlit outline holds the shape
+  // the top is the lighthouse lamp; a faint moonlit outline holds the shape
   c += FOAM * cap * (.4 + .6 * (.5 + .5 * sin(s * 2.6))) * smoothstep(.5, 2., T) * (1. + beatEnv);
   c += MOON * rim * .5 * smoothstep(1., 3., T);
   return c * smoothstep(0., .6, T) * 1.3;
@@ -361,7 +361,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
   float rim = smoothstep(5., 1.5, edge) * isEdge;
   vec2 slabC = slabBox.xy;
   float dSlab = sdSlab(P), rSlab = length(P - slabC), aSlab = atan(P.y - slabC.y, P.x - slabC.x);
-  vec2 bTop = vec2(heroBox.x, heroBox.y - heroBox.w);          // the hero's neck
+  vec2 bTop = vec2(heroBox.x, heroBox.y - heroBox.w);          // the hero's top
   bool seats = id == SEAT || id == BACK1 || id == BACK2;
   vec3 c = vec3(0.);
 
@@ -386,7 +386,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     }
   }
 
-  // ===== SLAB: bezel; a riveted porthole underwater =====
+  // ===== SLAB: rim light; a riveted porthole underwater =====
   if (id == SLAB) {
     c += mix(TEAL, GOLD, 1. - night) * rim * (.35 + .9 * beatEnv * (sec[2] + sec[8]) + 2. * hit[id]);
     float rivet = step(.8, fract(atan(P.y - slabC.y, P.x - slabC.x) / TAU * 32.));
@@ -414,7 +414,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     }
   }
 
-  // ===== Block2: its cone pumps rings with the bass =====
+  // ===== Block2: a pulse pumps rings with the bass =====
   if (id == SUB) {
     float r = length((P - subBox.xy) / vec2(subBox.z, subBox.z));
     float rings = smoothstep(.12, 0., abs(fract(r * 2.2 - s * 1.6) - .5) - .38) * smoothstep(1.4, .2, r);
@@ -422,7 +422,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     c += mix(TEAL, SUNC, 1. - night) * (rings * (.4 + 1.4 * low) + cone * low * .9) + FOAM * rim * low;
   }
 
-  // ===== Tulips: bloom on the accents; sea anemones underwater =====
+  // ===== Top1: flares on the accents; sea anemones underwater =====
   if (id == TOP1) {
     float glow = .25 + .75 * hit[id] + .4 * beatEnv * (sec[2] + sec[8]);
     vec3 fc = mix(CORAL, PINK, .5 + .5 * sin(s * .7));
@@ -439,20 +439,20 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     c += mix(TEAL, FOAM, .5) * bub * (sec[1] + sec[2] + sec[7] * 2.) * .9;
   }
 
-  // ===== Ledges: books catch the moonlight =====
+  // ===== Ledges: edges catch the moonlight =====
   if (id == LEDGE1 || id == LEDGE2) c += mix(MOON, SUNC, 1. - night) * (.12 + detail * .7) * (.5 + .5 * energy) * seaOn + GOLD * (.3 + detail) * hit[id] * 1.5;
 
-  // ===== Block3 wood + glass front (an aquarium) =====
+  // ===== Block3 + top3 (an aquarium) =====
   if (id == BLOCK3) c += mix(TEAL, SUNC, 1. - night) * (detail * 1.1 + .1) * (low * 1.1 + hit[id]);
   if (id == TOP3) c += mix(TEAL, SUNC, 1. - night) * (.25 + causticAt(P, s) * .8) * (.4 + .6 * energy) * seaOn;
 
-  // ===== Left wood panel: kelp swaying underwater, reflections otherwise =====
+  // ===== Wall2: kelp swaying underwater, reflections otherwise =====
   if (id == WALL2) {
     float kelp = smoothstep(.12, 0., abs(fract((P.x + sin(P.y * .015 + s * 1.3) * 18.) / 30.) - .5) - .3);
     c += vec3(.1, .6, .3) * kelp * jelly * 1.2;
   }
 
-  // ===== Seats: the beach — tide, waves over the cushions, bounce; dunes at sunrise =====
+  // ===== Seats: the beach — tide, waves over the seats, bounce; dunes at sunrise =====
   if (seats) {
     int k = id == SEAT ? 0 : (id == BACK1 ? 1 : 2);
     float y = 1. - uv.y;
@@ -481,7 +481,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     float pulse = .7 + .3 * sin(s * 2.);
     vec3 bc = mix(mix(TEAL, MOON, .4), SUNC, 1. - night);
     c += bc * heroGlow * (.7 + .8 * beatEnv) * pulse * 1.5;
-    c += FOAM * smoothstep(.17, .1, uv.y) * heroGlow * (1. + 2. * beatEnv);           // the cap: lamp of the lighthouse
+    c += FOAM * smoothstep(.17, .1, uv.y) * heroGlow * (1. + 2. * beatEnv);           // the top: lamp of the lighthouse
     c += PINK * jelly * (.5 + .5 * sin(s * 4.)) * smoothstep(.0, .6, y) * 2.;              // jellyfish underwater
     c += vec3(1.) * gapBlink * 3.;
     c *= 2.;
@@ -500,7 +500,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
 
   // ===== Light pours out of the hero (intro): a ribbon to the wall1 =====
   if (ribbon >= 0.) {
-    // An arch from the hero's neck up and over onto the wall1, from the scanned outlines (on the
+    // An arch from the hero's top up and over onto the wall1, from the scanned outlines (on the
     // s08 scan this is the original hand-placed curve: (730,560), (1010,260), (1420,430)).
     vec2 p0 = bTop, p3 = wall1Box.xy + wall1Box.zw * vec2(.019, .073);
     vec2 dv = p3 - p0;
@@ -519,7 +519,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     c += mix(TEAL, FOAM, .4) * min(g, 2.5) * ribbonFade * 2.;
   }
 
-  // ===== Lighthouse beam from the hero's neck =====
+  // ===== Lighthouse beam from the hero's top =====
   if (beamOn > 0. && id != HERO) {
     vec2 d = P - bTop;
     float a = atan(d.y, d.x);

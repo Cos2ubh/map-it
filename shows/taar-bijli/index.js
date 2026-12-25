@@ -1,5 +1,5 @@
 // "Taar Bijli" — the owner's third song (Gangs of Wasseypur). Electric + gunfight. The slab frame is the
-// hero: marquee bulbs chase round its border and neon frames blast outward on the beat. Every gunshot
+// star: marquee bulbs chase round its border and neon frames blast outward on the beat. Every gunshot
 // in the track leaves a glowing bullet hole on a real object and shakes the room; the hero gets shot
 // in the standoff; the machine-gun burst strafes the room. Wasseypur easter eggs (original artwork):
 // coal embers, a coal train passing, a rusty WASSEYPUR signboard, and a power cut at the end.
@@ -109,7 +109,7 @@ for (let k = 0, tries = 0; holePts.length < 96 && tries < 20000; tries++) {
   const b = box[s.name], p = [b[0] + (h1(tries * 3.1) * 2 - 1) * b[2], b[1] + (h1(tries * 7.7) * 2 - 1) * b[3]]
   if (inside(p, s.outline) && !(s.name === 'wall3' && Math.abs(p[0] - box.slab[0]) < box.slab[2] + 10 && Math.abs(p[1] - box.slab[1]) < box.slab[3] + 10)) holePts.push(p)
 }
-// The slab's real four corners (it is skewed in projector space; a bounding box sits off the bezel)
+// The slab's real four corners (it is skewed in projector space; a bounding box sits off the real edge)
 const slabOut = layout.surfaces.find(x => x.name === 'slab')?.outline ?? [[190, 126], [768, 126], [768, 502], [190, 502]]
 const pick = f => slabOut.reduce((a, p) => f(p) > f(a) ? p : a)
 const SLABQ = [pick(p => -(p[0] + p[1])), pick(p => p[0] - p[1]), pick(p => p[0] + p[1]), pick(p => p[1] - p[0])]
@@ -387,14 +387,14 @@ float win(float T, float a, float b) { return smoothstep(a - .2, a + .2, T) * (1
 // The 20 s hero solo, alone in a dark room: ignition, a fuse spiralling up, molten fill one notch per
 // beat, lightning inside, a spinning candy helix, strobe, overload (then the hero blows apart again).
 vec3 heroShow(vec2 P, vec2 uv, float edge, float rim, float T, float B, float s) {
-  float y = 1. - uv.y;                                     // 0 at the base, 1 at the cap
-  float dx = P.x - heroBox.x, hw = abs(dx) + edge + 1.;  // local half width (neck or body)
+  float y = 1. - uv.y;                                     // 0 at the base, 1 at the top
+  float dx = P.x - heroBox.x, hw = abs(dx) + edge + 1.;  // local half width at this height
   float xr = clamp(dx / hw, -1., 1.);
   float th = asin(xr);                                     // angle round the hero (front half)
   float sh = sqrt(max(0., 1. - xr * xr));                  // cylinder shading
   float cap = smoothstep(.17, .1, uv.y);
   vec3 c = vec3(0.);
-  // ignition: a spark at the cap breathes in the dark
+  // ignition: a spark at the top breathes in the dark
   c += WHITE * cap * smoothstep(0., 1., T) * win(T, 0., 1.6) * (1.2 + 2.5 * beatEnv);
   // fuse: a burning spark spirals up from the base, leaving embers
   float hy = clamp((T - 1.3) / 3.4, 0., 1.);
@@ -450,7 +450,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
   vec3 c = vec3(0.);
   vec3 bulbC = vec3(0.);
 
-  // ===== SLAB frame: marquee bulbs + bezel =====
+  // ===== SLAB frame: marquee bulbs + rim =====
   if (id == WALL3 || id == SLAB) {
     float u = perimSlab(P);
     float tot = slabPerim;
@@ -515,7 +515,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     c *= on;
   }
 
-  // ===== Block2: cone thumps, bass shockwaves across the room =====
+  // ===== Block2: a pulse thumps, bass shockwaves across the room =====
   if (id == SUB) {
     float r = length((P - subBox.xy) / subBox.z);
     float cone = smoothstep(.45 + .35 * beatEnv, .15, r);
@@ -556,7 +556,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     }
   }
 
-  // ===== Ledges: books flash in a chase =====
+  // ===== Ledges: edges flash in a chase =====
   if (id == LEDGE1 || id == LEDGE2) {
     float alt = mod(beatIdx + (id == LEDGE1 ? 0. : 1.), 2.);
     c += mix(YEL, WHITE, .4) * (.12 + detail * 1.2) * beatEnv * alt * on * big();
@@ -568,7 +568,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     c += EMBER * (detail * .8 + cracks * .6) * (low * 1.2 + embers * .6) * max(on, .3);
   }
 
-  // ===== Left wood panel: a giant VU meter =====
+  // ===== Wall2: a giant VU meter =====
   if (id == WALL2) {
     float y = 1. - uv.y, lv = energy * 1.05;
     float seg = step(.25, fract(y * 18.));
@@ -641,7 +641,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     c += WHITE * smoothstep(.17, .1, uv.y) * heroAlive * beatEnv * 2.;
   }
   vec3 shardC = vec3(0.);
-  if (shardT >= 0.) {                                   // glass shards spraying from the hero
+  if (shardT >= 0.) {                                   // shards of light spraying from the hero
     for (int k = 0; k < 28; k++) {
       float a = -3.1416 * (.1 + .8 * h1(float(k) * 3.7)) + (h1(float(k)) - .5) * .6;
       float v = 500. + 900. * h1(float(k) * 1.9);
@@ -731,7 +731,7 @@ vec3 shade(int id, vec2 uv, float edge, float s) {
     vec2 dsp = vec2(sin(P.y * .045 + s * 4.) * 7., (noise(vec2(P.x * .012, s * .8)) - .3) * 22.) * (.5 + kick);
     c += mix(EMBER, YEL, .3) * clamp((F(P + dsp).a - app) * 2.4, 0., 1.) * melt * 1.4;
   }
-  // ----- Lasers: two fans, from the hero cap and the block1; formations change on big snares -----
+  // ----- Lasers: two fans, from the hero's top and the block1; formations change on big snares -----
   if (laserOn > 0.) {
     vec3 lc = vec3(0.);
     for (int o = 0; o < 2; o++) {

@@ -1,15 +1,15 @@
 // Effects of section s3 (names: <prefix>_s3_*). Same format as ../fx.js.
-// pl_s3_pour: the 20 s light-hero solo. The glass is drawn in light, pink light pours in a notch per beat,
-// a lipstick kiss is pressed onto the glass, and the light charges up to a white-hot flash (the kiss burst follows).
+// pl_s3_pour: the 20 s hero solo. Its outline is drawn in light, pink light pours in a notch per beat,
+// a lipstick kiss is pressed onto it, and the fill charges up to a white-hot flash (the kiss burst follows).
 export const fx = {
   pl_s3_pour: {
-    about: 'The light-hero solo (on ["hero"], solo). The glass rim is drawn in light from the base up over 2.2 s, a vertical reflection and a ' +
+    about: 'The hero solo (on ["hero"], solo). The rim is drawn in light from the base up over 2.2 s, a vertical reflection and a ' +
       'glint sweeping up once a bar; pink light pours in one eased notch per beat (from beat b0 + 6, full after "beats" beats) with a glossy ' +
       'meniscus that sloshes on the kick, rising bubbles, a marbled swirl and mica flecks on the hats; at "kiss" seconds a lipstick print is ' +
-      'pressed onto the glass (press-in, bloom ring); from then the light charges (hotter, faster, a pulse up the glass each beat, the cap ' +
+      'pressed onto the hero (press-in, bloom ring); from then the fill charges (hotter, faster, a pulse up the hero each beat, the top ' +
       'flashing) to a white-hot flash peaking at "end" seconds. params: b0 = song beat index of the first beat after the cue start (the part ' +
       'computes it), beats = fill length in beats (22), kiss = seconds after the cue start (12.8), end = seconds (19.9). ' +
-      'Colours: [light deep (base), light hot (top), gloss], e.g. ["#b5179e", "#ff0a78", "#ffd1e8"].',
+      'Colours: [fill deep (base), fill hot (top), gloss], e.g. ["#b5179e", "#ff0a78", "#ffd1e8"].',
     suits: ['hero'],
     params: {b0: 0, beats: 22, kiss: 12.8, end: 19.9},
     glsl: /* glsl */`
@@ -19,13 +19,13 @@ vec3 fx_pl_s3_pour(Px p, int k) {
   float wpx = 2. * p.box.z, hpx = 2. * p.box.w, y = 1. - bp.y;
   float bn = mBeatN - cp[k].x;                               // beats since the first beat of the solo
   float cg = clamp((T - tk) / (te - tk), 0., 1.), fl = smoothstep(te - .55, te - .02, T);
-  // the glass: a rim of light drawn up from the base, a vertical reflection, a glint sweeping up once a bar
+  // the outline: a rim of light drawn up from the base, a vertical reflection, a glint sweeping up once a bar
   float r = clamp(T / 2.2, 0., 1.);
   float rim = exp(-p.edge * .3) * (1. - smoothstep(r - .03, r + .03, y))
             + exp(-pow((y - r) * 26., 2.)) * exp(-p.edge * .12) * (1. - step(2.3, T)) * 1.6;
   float refl = exp(-pow((bp.x - .28 - .02 * sin(T * .9)) * 16., 2.)) * smoothstep(.05, .25, y) * smoothstep(.95, .8, y);
   float sweep = exp(-pow((y - fract(bn * .25)) * 7., 2.)) * step(2.3, T);
-  // the light: one eased notch per beat, a meniscus sloshing on the kick
+  // the fill: one eased notch per beat, a meniscus sloshing on the kick
   float fb = bn - 6.;
   float lvl = .9 * clamp((floor(fb) + smoothstep(0., .3, fract(fb))) / nb, 0., 1.) * step(0., fb);
   float has = step(.005, lvl);
@@ -47,13 +47,13 @@ vec3 fx_pl_s3_pour(Px p, int k) {
   float d2 = length(P - vec2(xb + 2. * sin(hb * 20.), base - fract(T * spd + hb + .5) * lvl * hpx));
   float bub = exp(-abs(d1 - rb) * 1.3) + exp(-abs(d2 - rb * .8) * 1.3);
   col += mix(C2(k), vec3(1.), .5) * bub * liq * .8 * clamp(step(.45, hash(vec2(cx, 11.))) + cg * 2., 0., 1.);
-  // the empty glass holds a slow blush mist; mica flecks twinkle on the hats
+  // the empty hero holds a slow blush mist; mica flecks twinkle on the hats
   col += C2(k) * smoothstep(.5, .9, m) * .16 * (1. - liq) * smoothstep(0., 1.5, T);
   float h = hash(floor(P / 3.) + floor(T * 12.));
   col += mix(C2(k), vec3(1.), .5) * step(.988 - .02 * mHat - .01 * cg, h) * (.5 + 1.5 * mHat) * (.3 + liq);
-  // glass light
+  // rim light
   col += mix(C2(k), C1(k), .2) * (rim * (1.2 + .6 * mBeat + .4 * mHat) + refl * (.35 + .4 * mHat + .5 * cg) + sweep * (refl * 1.3 + .1));
-  // the lipstick kiss pressed onto the glass at tk
+  // the lipstick kiss pressed onto the hero at tk
   float kt = T - tk, pr = step(0., kt), kp = max(kt, 0.);
   vec2 u = (P - vec2(p.box.x, p.box.y + .1 * hpx)) / (.44 * wpx * (1. + .6 * exp(-kp * 14.)));
   u = vec2(.984 * u.x - .179 * u.y, -.179 * u.x - .984 * u.y);   // rotated a little, y up
@@ -68,7 +68,7 @@ vec3 fx_pl_s3_pour(Px p, int k) {
   col = mix(col, vec3(.62, .02, .2) * (1. + .5 * mBeat + .4 * cg) + C2(k) * exp(-dot(g, g)) * (.9 + 1.3 * mHat), ink * .95);
   col += mix(C2(k), vec3(1.), .4) * edgeL * (.8 + .6 * mBeat);
   col += mix(C2(k), vec3(1.), .5) * (exp(-abs(length(u) - kp * 5.) * 6.) * exp(-kp * 3.) + exp(-kp * 6.) * exp(-dot(u, u) * 2.)) * pr * 1.3;
-  // the charge: the cap glints on the snare, a pulse runs up the glass every beat, then a white-hot flash
+  // the charge: the top glints on the snare, a pulse runs up the hero every beat, then a white-hot flash
   col += C2(k) * smoothstep(.86, .9, y) * (.3 + 1.2 * mSnare + 2. * cg * mBeat);
   col += mix(C1(k), C2(k), .5) * exp(-pow((y - fract(bn)) * 6., 2.)) * cg * .9;
   return mix(col, vec3(1., .88, .95) * 2.2, fl);

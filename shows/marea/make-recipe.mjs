@@ -124,7 +124,7 @@ cue('marea_tide', ['hero'], BSOLO, BUILD2, {params: {depth: -1}, colors: SEA, so
 cue('marea_dancer', 'all', BUILD2, SOLOS, {params: {stages: ALL}, colors: AMBER, fadeIn: .05, fadeOut: .2})
 cue('marea_dancer', 'all', SOLOS_END + .3, D, {params: {stages: ALL}, colors: AMBER, fadeIn: .3, fadeOut: 2.5})
 
-// the tide across the room, and in the hero its own water all night (the tide in a hero); one cue at a time
+// the tide across the room, and in the hero its own water all night (a tide in a vessel); one cue at a time
 cue('marea_tide', 'all', 0, BSOLO, {params: {depth: 1}, colors: SEA, fadeIn: 3, fadeOut: .05})
 cue('marea_tide', 'all', BUILD2, SOLOS_END, {params: {depth: 1}, colors: SEA, fadeIn: .05, fadeOut: .05})
 cue('marea_tide', 'all', FINALE, D, {params: {depth: 1}, colors: SEA, fadeIn: .05, fadeOut: 3})
@@ -132,7 +132,7 @@ cue('marea_tide', 'all', FINALE, D, {params: {depth: 1}, colors: SEA, fadeIn: .0
 // OPENING 0-4.4: a sodium streetlamp strikes up red and warms to amber over the wall1; she steps into its light
 cue('marea_leak', ['wall1'], .2, DROP1, {params: {mode: 0, x: .5, y: .06, size: .5}, colors: LAMP, gate: 'energy', fadeIn: .05, fadeOut: 1.2})
 
-// BREAKDOWN 1 16.6-47.8 "we've lost dancing": she stops; rain on the window wall; water light low in the room
+// BREAKDOWN 1 16.6-47.8 "we've lost dancing": she stops; rain on wall2 and wall4; water light low in the room
 cue('rain', ['wall2', 'wall4'], STOP1 + 1, DROP1, {params: {speed: .55, density: .55}, colors: RAIN, intensity: .8, fadeIn: 4, fadeOut: .4})
 cue('caustics', ['wall3', 'block3', 'wall5', 'ledge1', 'ledge2', 'seat1'], STOP1 + 2, DROP1, {params: {scale: 1.2, speed: .45}, colors: DEEP, intensity: .75, fadeIn: 5, fadeOut: .3})
 

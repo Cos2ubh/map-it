@@ -1,6 +1,6 @@
 // Dancers of light (from "Marea", marea_dancer + dancers.js): rotoscoped silhouettes with a backlit rim and a film
 // halation, dancing on the beat on "stages" found in the scan (rows of dancers standing on a floor line: the wall1
-// above the seats back, the block3, the seats, the hero...). Six people are posed on the CPU every frame (the vendored
+// above the seats, the block3, the seats, the hero...). Six people are posed on the CPU every frame (the vendored
 // dancers.js, unchanged); the shader draws every dancer on every stage from those six.
 //
 // The choreography is recipe-level, exactly Marea's format, read from recipe.dancers.<field> or recipe.<field>:

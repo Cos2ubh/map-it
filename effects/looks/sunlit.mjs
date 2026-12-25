@@ -1,4 +1,4 @@
-// sunlit: one day of sunlight through the window in one song (after the design library's "komorebi"). Warm, soft and
+// sunlit: one day of sunlight through a window in one song (after the design library's "komorebi"). Warm, soft and
 // organic, and mostly dark-warm space: a band of sun crosses the room slowly, round sun dapples shimmer on the walls as
 // if through moving leaves, dust drifts in the light, the wall1 glows as if the sun stood behind it, and the slab holds
 // sunlight rippling on water. The light follows the song through a day: dawn in the intro, daylight in the verses,
@@ -14,7 +14,7 @@
 //              walls, thick dust, golden water light; every 8 bars (16 in long drops) the wall1 changes (the words
 //              in gold leaf / petals over the glow / sun dapples on it)
 //   breakdown  the time of day: shade early in the song, sunset and dusk late (a low raking light, fireflies)
-//   hero     amber glass all night; THE SOLO: the last sunbeam caught in it, golden light pouring in a notch per
+//   hero       an amber glow all night; THE SOLO: the last sunbeam caught in it, golden light pouring in a notch per
 //              beat, sparkles rising, full at the peak
 //   callback   at the final peak the sun breaks through once more (a long light leak across the room)
 import {runLook, phrases, compact, clearSolo} from './common.mjs'   // the shared compact / clearSolo
@@ -71,7 +71,7 @@ function spec(has) {
     stageColors: P => [P.gold, P.rose, P.honey],
     names: {intro: 'first light', verse: 'daylight', build: 'the sun breaks through', drop: 'golden hour', peak: 'golden hour', breakdown: 'shade', outro: 'dusk'},
 
-    // the hero all night: amber glass with the sun in it
+    // the hero all night: an amber glow with the sun in it
     hero({cue, P}, a, z) { cue('lamp', ['hero'], a, z, {params: {amount: .5}, colors: [P.ember, P.gold, P.gold], intensity: .75, fadeIn: 3, fadeOut: .05}) },
     // the dead air before a drop: only the hero, glinting in the dark
     stop({cue, P}, a, z) { cue('glitter', ['hero'], a, z, {solo: true, params: {cell: 9, density: 1.6}, colors: [P.cream, P.gold, P.honey], fadeIn: .03, fadeOut: .03}) },

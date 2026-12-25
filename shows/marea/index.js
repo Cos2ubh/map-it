@@ -33,7 +33,7 @@ const boxOf = name => {
   const xs = s.outline.map(p => p[0]), ys = s.outline.map(p => p[1])
   return {x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys)}
 }
-// the wall1's floor line (the seats back in front of it): the dancers stand on it, the tide's "floor" level, the
+// the wall1's floor line (the top of the seats in front of it): the dancers stand on it, the tide's "floor" level, the
 // point the drop of light falls to, and the horizon the sun rises over
 const cu = DANCERS.stages.wall1, cb = boxOf('wall1') ?? boxOf('door')
 const floorLevel = cu ? (H - cu.floor) / H : .38
@@ -50,7 +50,7 @@ const TIDE = {mrTide: {value: new T.Vector4()}, mrVessel: {value: __LAYOUT__.sur
 const show = compose({recipe: {...recipe, cues}, song, drums, features: F, layout: __LAYOUT__, fx: {...fx, ...P1.fx, ...P2.fx, ...P3.fx}})
 
 // the shared stage layer: three 5 s object solos in the lull before the finale, a crescendo of the objects that
-// read best on their own (the wall5 as live bars, the seats's heartbeat, then the whole wall1), the top4 as beacons
+// read best on their own (the wall5 as live bars, the seats' heartbeat, then the whole wall1), the top4 as beacons
 const STAGE = makeStage({song, drums, F, plan: {
   top4: {style: 'beacon', lightAt: 4.4},
   quiet: [[0, 4.2], recipe.solo, ...recipe.cues.filter(c => c.solo).map(c => [c.from, c.to])],

@@ -1,11 +1,11 @@
 // Section s3 of pink-lips: 176.6-270.14 s (the second half: signature effects as callbacks). See .run/brief_pinklips_sections.md.
 //   176.6 breakdown: blush water light; the girl (close-up) blows a kiss that flies out of the slab into the hero on the big kick (180.16)
-//   181.2-201.2 the light-hero solo (pl_s3_pour): the glass drawn in light, light pouring in per beat, a lipstick
-//         print pressed on the glass at the vocal peak (194), the light charging to a white-hot flash
+//   181.2-201.2 the hero solo (pl_s3_pour): its outline drawn in light, pink light pouring in per beat, a lipstick
+//         print pressed on it at the vocal peak (194), the fill charging to a white-hot flash
 //   201.2 chorus 3: a kiss BURST out of the hero, then kisses rain on the walls; the girl: diva, groove, a pose
 //   225.6 finale: the warp tunnel on the wall1, kisses stamped on the walls, chrome sheen on the furniture; the girl vogues
 //   251 outro: "Pink Lips" written in lipstick on the wall1, the girl blows a last kiss onto it, the writing is smeared
-//         away, and the slab switches off on the last hit (270.02)
+//         away, and the slab's picture switches off on the last hit (270.02)
 // block1 + block2: water light (breakdown), sheen + kick ripples (chorus 3, finale), keylight (outro), flashes on the final hits.
 // (Finalizer: every effect keeps ONE shader slot: pl_kiss and lamp cues never overlap; no ribbons, shock, shatter or lips:
 // they cost compile time the show couldn't afford.)
@@ -28,7 +28,7 @@ export default function part(base, {from, to, song, drums, owned}) {
     params: {mode: 2, a: 936, b: 930, c: +(180.16 - k1).toFixed(2)}, colors: KISS})   // lands on the hero on the big kick
   cues.push({fx: 'lamp', on: ['hero'], from: 180.16, to: 181.3, fadeIn: .03, fadeOut: .9, colors: ['#ff2d95', '#ff8fc7', '#ffffff'], intensity: 1.5})
 
-  // ---- the light-hero solo 181.2-201.2 (hero only) ----
+  // ---- the hero solo 181.2-201.2 (hero only) ----
   cues.push({fx: 'pl_s3_pour', on: ['hero'], from: 181.2, to: 201.2, fadeIn: .4, fadeOut: .12, solo: true,
     params: {b0: firstBeat(181.2), beats: 22, kiss: +(194.0 - 181.2).toFixed(2), end: 19.88}, colors: ['#b5179e', '#ff0a78', '#ffd1e8']})
 
@@ -55,7 +55,7 @@ export default function part(base, {from, to, song, drums, owned}) {
   cues.push(girl(251, 258.9, 0, 0))                                  // sultry
   cues.push(girl(258.9, 264.1, 1, 0, {params: {at: +(k2 - 258.9).toFixed(2)}}))
   cues.push({fx: 'pl_kiss', on: 'all', src: 'slab', from: k2, to: 268.8, fadeIn: .05, fadeOut: 1.4, params: {mode: 2, a: 1745, b: 255, c: 1.5}, colors: KISS})
-  cues.push(girl(264.1, 270.14, 3, 0, {params: {screen: 2, at: +(270.02 - 264.1).toFixed(2)}, cue: {fadeIn: .05, fadeOut: .05}}))   // slab off on the last hit
+  cues.push(girl(264.1, 270.14, 3, 0, {params: {screen: 2, at: +(270.02 - 264.1).toFixed(2)}, cue: {fadeIn: .05, fadeOut: .05}}))   // the picture off on the last hit
   const LS = {size: .5, x: .4, y: .5}, LC = ['#e0115f', '#ff5ec4', '#ffd1e8']   // (finalizer: left of the wall1 as in s2, so the last kiss lands to its upper right, not on the k)
   cues.push({fx: 'pl_lipstick', on: ['wall1'], from: 251.62, to: 267.17, fadeIn: .3, fadeOut: .05, params: {...LS, write: 7.06}, colors: LC})
   cues.push({fx: 'pl_lipstick', on: ['wall1'], from: 267.17, to: 269.6, fadeIn: .05, fadeOut: .3, params: {...LS, write: -1.7}, colors: LC})

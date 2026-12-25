@@ -3,7 +3,7 @@ export const fx = {
   nbb_s2_gauge: {
     about: 'A level gauge etched on the hero for its solo: a tick a beat up the right side, a light pumping up to the level on each beat, a hot core on the kicks once full.',
     suits: ['hero'],
-    // seconds: the charge time (match nbb_hero mode 1 so the gauge and the liquid agree)
+    // seconds: the charge time (match nbb_hero mode 1 so the gauge and the charge agree)
     params: {seconds: 18.5, _: 0, __: 0, ___: 0},
     glsl: `vec3 fx_nbb_s2_gauge(Px p, int k) {
   vec3 lime = C0(k), chrome = C1(k);
@@ -18,7 +18,7 @@ export const fx = {
   // each beat a read-out light pumps from the base up to the level
   float ys = lvl * smoothstep(0., .32, mPhase), px = 2. * p.box.w;
   c += mix(lime, vec3(1.), .55) * exp(-pow((y - ys) * px / 3., 2.)) * (1. - smoothstep(.3, .55, mPhase)) * step(y, lvl + .01) * (1. - full) * 1.4;
-  // full: a white-hot core, and a ring running up the glass on every kick
+  // full: a white-hot core, and a ring running up the hero on every kick
   float core = exp(-pow((x - .5) * 7., 2.)) * (.12 + .8 * mKick);
   float ring = exp(-pow((y - mKickAge * 2.2) * 16., 2.)) * exp(-mKickAge * 2.5);
   c += full * (mix(lime, vec3(1.), .35) * core + mix(lime, vec3(1.), .6) * ring * 1.1);

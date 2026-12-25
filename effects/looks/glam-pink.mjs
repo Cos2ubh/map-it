@@ -1,19 +1,19 @@
 // glam-pink: Pink Lips' world. Glossy hot pink, rose and blush on black: the glam girl lives on the slab (slab-girl kit),
-// lipstick kisses stamp and rain over the room (kisses kit), the words in pink chrome, holographic gloss on the wood,
+// lipstick kisses stamp and rain over the room (kisses kit), the words in pink chrome, holographic gloss on the ledges,
 // pink moving heads, gold glitter. For glam pop and dance-pop. Read effects/looks/README.md for the contract.
 // Kits are used when they exist (opts.kitFx), with library fallbacks: slab-girl -> a pink tunnel on the slab, kisses ->
 // floating glossy lips, lipstick -> pink chrome type (the lipstick kit always writes "Pink Lips", so it's only used when
 // the show's words are "Pink Lips").
-//   intro      the slab switches on like an old set and she poses under a spotlight; the words buzz on in pink chrome
+//   intro      the slab flickers on and she poses under a spotlight; the words buzz on in pink chrome
 //              (or are written in lipstick); blush neon traces the room; glitter on the block1 and the block2
 //   verse      she sways on the slab; kisses stamp on the wall1 on the snare under the words; holographic gloss on the
-//              wood; hot neon edges on the beat; gold glitter on the objects
+//              ledges; hot neon edges on the beat; gold glitter on the objects
 //   build      pink beams speed up, glitter thickens, she blows a kiss and it flies from the slab across the room to land
 //              on the wall1 on the drop
 //   drop       kisses rain over the whole room, she dances (groove, diva, vogue by phrase), pink beams, hot neon on the
 //              kick; the wall1 changes every 8 bars, 16 in long drops (the words punching / a wall of kiss stamps / satin key light)
 //   breakdown  her silhouette in a bright spotlight, satin light on the wall1's folds, two slow pink beams
-//   hero     a glossy light hero all night; THE SOLO: gloss, glitter rising inside, a pink glow filling it, its
+//   hero       a glossy pink glow all night; THE SOLO: gloss, glitter rising inside, a pink glow filling it, its
 //              hot neon outline on the last bar
 //   callback   at the final peak she blows the kiss again and it lands on the wall1
 import {runLook, phrases, compact, clearSolo, serial} from './common.mjs'   // the shared compact / clearSolo / serial
@@ -66,10 +66,10 @@ function spec(has, text) {
     stageColors: P => [P.hot, P.rose, P.blush],
     names: {intro: 'spotlight', verse: 'sway', build: 'blow a kiss', drop: 'kisses', peak: 'kisses', breakdown: 'satin', outro: 'goodnight kiss'},
 
-    // a pink light hero glowing all night
+    // the hero glowing pink all night
     hero({cue, P}, a, z) { cue('lamp', ['hero'], a, z, {params: {amount: .6}, colors: [P.berry, P.hot, P.rose], intensity: .8, fadeIn: 2, fadeOut: .05}) },
 
-    // THE HERO SOLO: the light hero alone: a pink glow, glitter rising inside, a moving key light glinting on its glass,
+    // THE HERO SOLO: the hero alone: a pink glow, glitter rising inside, a moving key light glinting on it,
     // its hot neon outline on the last bar
     heroSolo({cue, P, beat}, a, z) {
       const solo = (fx, from, to, x) => cue(fx, ['hero'], from, to, {solo: true, ...x})
@@ -90,7 +90,7 @@ function spec(has, text) {
         sparkle(ctx, OBJ, s.from + .3, s.to, {intensity: .7})
         heads(ctx, s.from + s.len * .4, s.to, 3, .3, {intensity: .35})
       },
-      // she sways; kisses stamp on the wall1 under the words; gloss on the wood; neon on the beat; glitter
+      // she sways; kisses stamp on the wall1 under the words; gloss on the ledges; neon on the beat; glitter
       verse(ctx, s) {
         slab(ctx, s.from, s.to, {mode: 0, move: s.n > 1 ? 1 : 0, screen: 1}, {speed: .45})
         words(ctx, s.from, s.to, {width: .5, y: .14})

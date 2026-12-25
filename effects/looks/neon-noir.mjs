@@ -1,6 +1,6 @@
 // neon-noir: a night city seen through a wet window. Deep black, thin red and cyan light, rain running down the glass,
 // slow searchlights through haze, the song's words as a red neon sign behind the rain, a night drive on the slab (thin
-// rings of tail-light rushing out of the screen, flaring on the kick). Glitch only as punctuation (a drop's first bar,
+// rings of tail-light rushing out of its middle, flaring on the kick). Glitch only as punctuation (a drop's first bar,
 // the last beats of a build); lightning on every drop.
 // For moody, dark-pop, trap and night-drive songs. Read effects/looks/README.md for the contract.
 //   intro      rain fades in on the glass, the red frames buzz on (slab, block1), the sign buzzes on letter by letter, one
@@ -15,7 +15,7 @@
 //              drop's phrases
 //   breakdown  black space: a cyan key light with a red rim sculpts the wall1 and the seats, the sign small at the
 //              top, light rain, slow cold rings on the slab
-//   hero     a dim red lamp all night; THE SOLO: rain inside it, its red neon outline buzzes on, it fills with red
+//   hero       a dim red lamp all night; THE SOLO: rain inside it, its red neon outline buzzes on, it fills with red
 //              light, a glitch on the last bar into the peak
 //   callback   at the final peak the sign dies and buzzes back on, a red key light sweeps the wall1
 import {runLook, phrases, compact, clearSolo} from './common.mjs'   // the shared compact / clearSolo
@@ -46,7 +46,7 @@ function spec(has) {
     ? cue('kit_strips', ['block2'], a, z, {params: {lines: 11, vertical: 0, mode, width: 1.1}, colors: [P.red, P.red, P.red], intensity: .9, ...x})
     : cue('eq', ['block2'], a, z, {colors: [P.red, P.blood, P.red], intensity: .7, ...x})
   const search = ({cue, P}, a, z, n = 2, speed = .2, x = {}) => cue('beams', HAZE, a, z, {params: {fixtures: n, speed}, colors: [P.cyan, P.steel, P.cyan], intensity: .4, fadeIn: 1.5, fadeOut: 1.5, ...x})
-  // the slab: a night drive, thin rings of tail-light rushing out of the screen, flaring on the kick
+  // the slab: a night drive, thin rings of tail-light rushing out of its middle, flaring on the kick
   const drive = ({cue, P}, a, z, speed, x = {}) => cue('ripples', ['slab'], a, z, {params: {speed, rings: 6}, colors: [P.red, P.blood, P.red], intensity: 1.3, fadeIn: .6, ...x})
 
   return {
@@ -59,7 +59,7 @@ function spec(has) {
     stageColors: P => [P.red, P.cyan, P.red],
     names: {intro: 'rain', verse: 'night drive', build: 'searchlights', drop: 'red light', peak: 'red light', breakdown: 'after hours', outro: 'last call'},
 
-    // the hero all night: a dim red lamp, like a hero in a bar window
+    // the hero all night: a dim red lamp, like a glow in a bar window
     hero({cue, P}, a, z) { cue('lamp', ['hero'], a, z, {params: {amount: .55}, colors: [P.blood, P.red, P.red], intensity: .75, fadeIn: 2, fadeOut: .05}) },
 
     // THE HERO SOLO: rain inside it, its red neon outline buzzes on, it fills with red light, a glitch into the peak

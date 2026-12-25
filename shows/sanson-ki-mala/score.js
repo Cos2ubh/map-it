@@ -9,7 +9,7 @@ export const SCENES = {
   breath:   [0, 7],        // darkness, the diya lights
   alaap:    [7, 26.5],     // the mala of beads appears and starts counting
   verse:    [26.5, 66.8],  // liquid gold veins, rose petals, saffron equaliser
-  chorus:   [66.8, 118.5], // whirling spirals, ripples on drum hits, cushions bounce
+  chorus:   [66.8, 118.5], // whirling spirals, ripples on drum hits, seats bounce
   breakdn:  [118.5, 141],  // blackouts on the silences, flames on the wall1
   finale:   [141, 171],    // petal burst + rebuild, mandala portal, full colour
   outro:    [171, 188.15], // mala slows, fade to the diya, diya out
@@ -26,7 +26,7 @@ const layout = __LAYOUT__
 export const NAMES = ['wall1', 'door', 'wall3', 'slab', 'wall5', 'ledge1', 'ledge2', 'block3', 'block1', 'seat1', 'seat2', 'seat3', 'hero', 'slab2', 'block4']
 export const ID = Object.fromEntries(NAMES.map(n => [n, layout.surfaces.find(s => s.name === n)?.id ?? 0]))
 if (!ID.wall1) ID.wall1 = ID.door   // no wall1 in the room: the door is the big canvas now
-if (!ID.seat2) ID.seat2 = ID.seat1   // only the seats arm is in the light now
+if (!ID.seat2) ID.seat2 = ID.seat1   // only seat1 is in the light now
 if (!ID.seat3) ID.seat3 = ID.seat1
 export const MAX_ID = Math.max(12, ...layout.surfaces.map(s => s.id)) + 1
 

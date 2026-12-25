@@ -1,4 +1,4 @@
-// The block1 and the block2 join the room's lime language (2026-12-24): the block2 carries the left wall's
+// The block1 and the block2 join the room's lime language (2026-12-24): the block2 carries the wall2's
 // LED strips (stacking on the kick like a level meter), the block1 gets the slab wall's marquee chase, and both flash
 // on the drop hits. Mostly targets added to existing cues; the few gaps get their own cues of the same effects,
 // timed so no effect has more cues playing at once than before (same shader, same compile time).

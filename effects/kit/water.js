@@ -5,7 +5,7 @@
 //
 // Recipe-level timelines, exactly Marea's format (read from recipe.water.<field> or recipe.<field>):
 //   tide   [[t, level, waves]...]  level = share of the projector height from the bottom, or "floor", "floor+.03",
-//                                   "floor-.1" (the wall1's floor line: the top of the seats back); waves 0..2
+//                                   "floor-.1" (the wall1's floor line: the top of the seats); waves 0..2
 //   vessel [[t, level, waves]...]  the water inside the hero (share of its height)
 // Missing tide: each kit_tide (room) or kit_shimmer cue raises the water to the floor line over its first 4 s
 // (waves 1.1) and lets it fall back over its last 2 s. Missing vessel: the hero half full ([[0, .45, 1]]).

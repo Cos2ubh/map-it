@@ -1,4 +1,4 @@
-// Try the Brio inside the output tab (grants permission, reloads, times getUserMedia).
+// Try the webcam inside the output tab (grants permission, reloads, times getUserMedia).
 // Usage: node camtest.mjs [width] [height]
 import {createRequire} from 'node:module'
 const require = createRequire(new URL('../package.json', import.meta.url))

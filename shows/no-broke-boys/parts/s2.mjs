@@ -30,12 +30,12 @@ export default function part(base, {from, to, song, drums, owned}) {
   flash(D1)
   cat(2, D1, BRK)
   type(3, D1, BRK, {y: .5, size: .84, beat: off(98)}, {fadeIn: .02, fadeOut: .05})
-  // phrase A: the left wall is a kick meter, the wall4 runs dashes, the wall5 an equaliser, the slab frame glitches on snares
+  // phrase A: the wall2 is a kick meter, the wall4 runs dashes, the wall5 an equaliser, the slab frame glitches on snares
   strip('wall2', D1, b(113), {lines: 18, vertical: 0, mode: 0, width: 1.6})
   strip('wall4', D1, b(113), {lines: 3, vertical: 1, mode: 1, width: 1.8})
   cue('eq', ['wall5'], D1, BRK, {colors: [LIME, CHROME, LIME], intensity: .9, fadeIn: .02, fadeOut: .05})
   cue('glitch', ['wall3'], D1, BRK, {params: {amount: .6}, colors: TYPE, intensity: .75, gate: 'snare', fadeIn: .02, fadeOut: .05})
-  // phrase B (from the push hit at 52.79): the left wall turns into upright lines, one scanning across per half beat;
+  // phrase B (from the push hit at 52.79): the wall2 turns into upright lines, one scanning across per half beat;
   // the wall4 becomes a kick meter; a lime pulse on the push
   flash(b(113), ['wall2', 'wall4', 'wall5'], 1.2)
   strip('wall2', b(113), BRK, {lines: 14, vertical: 1, mode: 2, width: 2.2})
@@ -47,7 +47,7 @@ export default function part(base, {from, to, song, drums, owned}) {
   card(1, BRK, CUT, {y: .5, size: .62, tilt: .26}, {fadeIn: .4, fadeOut: .05})
 
   // ---- phrase C 60.12-67.45: lime hit; the cat vogues (a new pose each beat); the card flips every bar under a chrome
-  // strip of the words; the left wall runs dashes, the wall4 scans, the wall3 is a fast marquee
+  // strip of the words; the wall2 runs dashes, the wall4 scans, the wall3 is a fast marquee
   flash(HIT)
   cat(3, HIT, P4)
   type(1, HIT, CUT, {y: .09, size: .5}, {fadeIn: .02, fadeOut: .05})
@@ -68,7 +68,7 @@ export default function part(base, {from, to, song, drums, owned}) {
 
   // ---- BREAKDOWN 74.33-82.8: black space. The card turns slowly like a product shot, big; the cat glides in slow
   // motion. On the held vocal nothing else; when the beat creeps back (78.68) one wall4 line scans; on the snare roll
-  // (81.43) the left wall's upright lines scan twice a beat, the wall4 runs dashes and the slab frame glitches on each snare.
+  // (81.43) the wall2's upright lines scan twice a beat, the wall4 runs dashes and the slab frame glitches on each snare.
   cat(5, CUT, V2, {fadeIn: .3})
   card(0, CUT, V2, {size: .8, y: .45, tilt: .3}, {fadeIn: 1.6, fadeOut: .25})
   strip('wall4', 78.68, 81.43, {lines: 3, vertical: 1, mode: 2, width: 1.4}, {intensity: .45, fadeIn: 1.5})
@@ -78,7 +78,7 @@ export default function part(base, {from, to, song, drums, owned}) {
 
   // ---- VERSE 2 82.8-96.08: an LED wall of dots under the chrome words; the two-step; the marquee back.
   // First half: fine dots, the phrase sliced on the snares. Second half (90.13, the bass starts building): bigger dots,
-  // brighter, the words stamped one a beat, a kick meter rising on the left wall.
+  // brighter, the words stamped one a beat, a kick meter rising on the wall2.
   cat(1, V2, PRES)
   cue('led', ['wall1'], V2, V2B, {params: {cell: 11, plasma: 0}, colors: DOTS, intensity: .38, fadeIn: .8, fadeOut: .05})
   cue('led', ['wall1'], V2B, PRES, {params: {cell: 16, plasma: .25}, colors: DOTS, intensity: .5, fadeIn: .05, fadeOut: .3})
@@ -95,7 +95,7 @@ export default function part(base, {from, to, song, drums, owned}) {
 
   // ---- THE HERO SOLO 97.27-117.27 (timing kept): only the hero. It charges with acid lime a notch a beat through the
   // build, full at 115.8, then flashes on every kick. A second layer (nbb_s2_gauge) draws a chrome level gauge
-  // on the glass: tick marks a beat, a scanning read-out line, and the last 1.5 s a hot lime core.
+  // on the hero: tick marks a beat, a scanning read-out line, and the last 1.5 s a hot lime core.
   cue('nbb_hero', ['hero'], SOLO, END, {params: {mode: 1, seconds: 18.5}, colors: [LIME, CHROME, CHROME], solo: true, fadeIn: .4, fadeOut: .05})
   if (S2.nbb_s2_gauge) cue('nbb_s2_gauge', ['hero'], SOLO, END, {params: {seconds: 18.5}, colors: [LIME, CHROME, CHROME], solo: true, fadeIn: .4, fadeOut: .05})
 
